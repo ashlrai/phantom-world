@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090f1d">
+  <title>The Switchyard · Phantom World</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/world.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <canvas id="yard" aria-label="The Switchyard railway. Use the marked stations or the travel button to move."></canvas>
+  <div id="skyshade"></div>
+  <header>
+    <div class="brand"><img src="/mark.svg" alt="" width="33" height="33"> Phantom World</div>
+    <div id="tray">
+      <button id="crew" hidden>Crew <span id="count"></span></button>
+      <button id="lens" aria-label="Shift evidence" hidden>Shift <kbd>⇧</kbd></button>
+      <button id="sound" aria-label="Toggle sound" aria-pressed="false" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path class="off" d="m17 10 5 5m0-5-5 5"/><path class="on" d="M17 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+      </button>
+      <button id="help" title="How to play" aria-label="How to play">?</button>
+    </div>
+  </header>
+  <main id="entry">
+    <div class="eyebrow"><span></span> The Living Atlas &nbsp;/&nbsp; Chapter I</div>
+    <h1>The Switchyard</h1>
+    <p class="lead">A train waits at the edge of night. Read the signals with your chief and bring the eastern line back to life.</p>
+    <form id="setup">
+      <div id="modes" role="group" aria-label="Room mode">
+        <button type="button" data-mode="duo" aria-pressed="true">Host a duo</button>
+        <button type="button" data-mode="join" aria-pressed="false">Join a crew</button>
+        <button type="button" data-mode="solo" aria-pressed="false">Play solo</button>
+      </div>
+      <div id="keyrow" hidden><label>Seat key<input id="key" autocomplete="off" spellcheck="false" placeholder="Enter the host’s seat key" maxlength="28"></label></div>
+      <div class="pair">
+        <label>Callsign<input id="name" maxlength="16" required value="Echo" autocomplete="off"></label>
+        <label>Chief name<input id="chief" maxlength="16" required value="Pip" autocomplete="off"></label>
+      </div>
+      <div class="pair">
+        <label>Outfit<select id="suit"></select></label>
+        <label>Chief shell<select id="shell"></select></label>
+      </div>
+      <div id="paint" role="group" aria-label="Signal color"></div>
+      <button class="primary" id="enter" type="submit"><span>Create room</span> <b>→</b></button>
+    </form>
+    <p id="entryNote">Two players · One seat key · Local server</p>
+  </main>
+  <div id="attribution">Public replay &nbsp; / &nbsp; Phantom #14518</div>
+  <section id="play" hidden aria-label="Your shift">
+    <div id="route"></div>
+    <div id="tags"></div>
+    <div id="players"></div>
+    <div id="linkstate" role="status" hidden>Reconnecting · Signals paused</div>
+    <div id="invitation" hidden>
+      <small>Second seat open</small>
+      <button id="showKey">Show seat key</button>
+    </div>
+    <article id="mission" class="glass"></article>
+    <section id="controls" aria-label="Field controls">
+      <button id="ping">Mark station</button>
+      <button id="comms">Signal</button>
+    </section>
+    <div id="tips">W A S D &nbsp; Walk &nbsp; · &nbsp; E &nbsp; Travel &nbsp; · &nbsp; Shift &nbsp; Inspect</div>
+  </section>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="sheet" class="glass">
+    <button id="dismiss" aria-label="Close">×</button>
+    <section id="content"></section>
+  </dialog>
+  <noscript>Enable JavaScript to enter the Switchyard.</noscript>
+</body>
+</html>

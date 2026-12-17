@@ -1,0 +1,14 @@
+node_modules
+*.log
+.env*
+.local
+.coverage
+coverage
+__pycache__
+*.pyc
+*.pem
+*.key
+*.bundle
+.DS_Store
+playwright-report
+test-results

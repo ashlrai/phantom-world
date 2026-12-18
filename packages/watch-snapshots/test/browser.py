@@ -98,6 +98,67 @@ def verify_cut_cache(page):
     page.locator('#reset').click()
     page.select_option('#edition','history')
 
+def verify_storage(browser,width):
+    # Trace calls separately from inspecting stored data via the browser context.
+    ctx=browser.new_context(offline=True,has_touch=True,viewport={'width':width,'height':700},
+        storage_state={'cookies':[],'origins':[{'origin':'https://watch.test',
+            'localStorage':[{'name':'other','value':'untouched'}]}]})
+    ctx.add_init_script("""window.calls=[]
+        for(const method of ['getItem','setItem','removeItem','clear','key']){
+            const original=Storage.prototype[method]
+            Storage.prototype[method]=function(...args){
+                calls.push([method,args[0]])
+                return original.apply(this,args)
+            }
+        }""")
+    p=ctx.new_page()
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.route(url,lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8'))
+    p.clock.install(time=1800000000)
+    p.clock.pause_at(1800000001)
+    p.goto(url)
+    p.locator('#play:enabled').wait_for(timeout=4000)
+    def check_clean():
+        assert p.evaluate('window.calls')==[]
+        assert ctx.storage_state()['origins'][0]['localStorage']==[{'name':'other','value':'untouched'}]
+    p.select_option('#edition','synthetic')
+    p.clock.fast_forward(1100)
+    assert p.locator('#seek').input_value()=='1'
+    p.select_option('#edition','history')
+    check_clean()
+    p.reload()
+    p.locator('#play:enabled').wait_for(timeout=4000)
+    assert p.locator('#reset').is_visible() and p.locator('#remember').is_hidden()
+    p.locator('#cuts button').nth(5).tap()
+    check_clean()
+    p.select_option('#edition','synthetic')
+    p.clock.fast_forward(2100)
+    check_clean()
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.locator('#remember').tap()
+    assert 'Saved 00:02' in p.locator('#feedback').text_content()
+    p.clock.fast_forward(1000)
+    p.locator('#load').tap()
+    assert p.locator('#seek').input_value()=='2'
+    p.locator('#follow').tap()
+    p.locator('#reset').tap()
+    assert p.locator('#mode').text_content()=='Simulation'
+    p.clock.fast_forward(1000)
+    assert p.locator('#seek').input_value()=='4'
+    assert p.evaluate('window.calls')==[['setItem',key],['getItem',key],['removeItem',key]]
+    p.evaluate('window.calls=[]')
+    check_clean()
+    p.locator('#remember').tap()
+    p.select_option('#edition','history')
+    p.locator('#cuts button').nth(5).tap()
+    p.locator('#reset').press('Space')
+    assert p.locator('#seek').input_value()=='43'
+    assert p.locator('#mode').text_content()=='Historical replay · Paused'
+    assert p.evaluate('window.calls')==[['setItem',key],['removeItem',key]]
+    p.evaluate('window.calls=[]')
+    check_clean()
+    ctx.close()
+
 def verify_playback(browser, edition):
     # Admit one in-memory navigation. Count every later request, including
     # repeats to the same URL. No remote transport or service worker is used.
@@ -202,7 +263,7 @@ with sync_playwright() as pw:
         assert stored(p) is None
     p.set_viewport_size({'width':1366,'height':900})
     p.select_option('#edition','synthetic')
-    assert 'Cold start' in at('resume') and at('mode')=='Simulation'
+    assert 'Session only' in at('resume') and at('mode')=='Simulation'
     assert 'Synthetic' in at('meta') and 'PHM-DEMO-101' in at('meta')
     p.get_by_text('00:01 / 01:12',exact=True).wait_for(timeout=5000)
     jump(1)
@@ -242,9 +303,15 @@ with sync_playwright() as pw:
     assert int(bar.input_value()) in [35,36,37]
     assert at('mode')=='Replay · Paused'
     jump(4)
-    assert stored(p)=='shift-v2@29'
+    assert stored(p) is None
+    p.locator('#remember').press('Space')
+    assert 'Saved 00:29' in at('feedback') and at('mode')=='Replay · Paused'
+    saved=stored(p)
+    assert saved.startswith('shift-v2@29|')
+    jump(6)
+    assert stored(p)==saved
     state=ctx.storage_state()
-    assert state['cookies']==[] and state['origins'][0]['localStorage']==[{'name':key,'value':'shift-v2@29'}]
+    assert state['cookies']==[] and state['origins'][0]['localStorage']==[{'name':key,'value':saved}]
     ctx.close()
     # Independent browser contexts receive only the preceding synthetic bookmark.
     for i in range(3):
@@ -252,7 +319,9 @@ with sync_playwright() as pw:
         p=open_view(ctx)
         assert 'Historical replay' in at('mode') and not history(p)
         p.select_option('#edition','synthetic')
-        assert at('mode')=='Replay · Paused' and 'Resumed at 00:29' in at('resume')
+        assert at('mode')=='Simulation' and 'Session only' in at('resume')
+        p.locator('#load').press('Enter')
+        assert at('mode')=='Replay · Paused' and 'Resumed at 00:29' in at('feedback')
         assert history(p)==recovered and p.locator('#seek').input_value()=='29'
         assert p.locator('#parcel').evaluate('s=>getComputedStyle(s).animationName')=='none'
         state=ctx.storage_state()
@@ -263,13 +332,25 @@ with sync_playwright() as pw:
         assert p.locator('#follow').evaluate('s=>s.scrollWidth<=s.clientWidth+1')
     p.locator('#reset').click()
     assert stored(p) is None
-    p.evaluate("key=>localStorage.setItem(key,'unexpected-input')",key)
-    p.reload()
-    p.locator('#play:enabled').wait_for(timeout=4000)
-    assert 'Historical replay' in at('mode') and 'Paused' in at('mode')
-    assert not history(p) and 'No receipt' in at('health')
-    p.select_option('#edition','synthetic')
-    assert 'Cold start' in at('resume') and 'unexpected-input' not in p.locator('body').text_content()
+    assert at('mode')=='Replay · Paused' and p.locator('#seek').input_value()=='29'
+    p.locator('#load').click()
+    assert 'No saved point' in at('feedback')
+    for invalid in ['shift-v2@1','unexpected-input','shift-v2@1|1000000000000']:
+        p.evaluate('args=>localStorage.setItem(...args)',[key,invalid])
+        p.reload()
+        p.locator('#play:enabled').wait_for(timeout=4000)
+        assert 'Historical replay' in at('mode') and 'Paused' in at('mode')
+        assert not history(p) and 'No receipt' in at('health')
+        p.select_option('#edition','synthetic')
+        assert at('mode')=='Simulation' and 'Session only' in at('resume')
+        jump(4)
+        p.locator('#load').click()
+        assert 'invalid or expired' in at('feedback') and stored(p)==invalid
+        assert invalid not in p.locator('body').text_content()
+        assert p.locator('#seek').input_value()=='29' and history(p)==recovered
+        p.select_option('#edition','history')
+        p.locator('#reset').click()
+        assert stored(p) is None and 'cleared' in at('feedback')
     p.route(host,lambda r:r.fulfill(content_type='text/html',body=(
         '<iframe width="880" height="800" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+url+'"></iframe>')))
     p.goto(host)
@@ -280,9 +361,15 @@ with sync_playwright() as pw:
     embedded.locator('#edition').select_option('synthetic')
     embedded.locator('#cuts button').nth(6).click()
     assert 'unknown' in embedded.locator('#health').text_content()
-    assert 'storage unavailable' in embedded.locator('#resume').text_content()
+    for action,message in [('remember','not saved'),('load','Cannot resume'),('reset','Could not clear')]:
+        embedded.locator('#'+action).click()
+        assert message in embedded.locator('#feedback').text_content()
+        assert 'unknown' in embedded.locator('#health').text_content()
+    embedded.locator('#cuts button').nth(4).click()
+    assert 'recovered' in embedded.locator('#title').text_content()
     assert p.evaluate('document.querySelector("iframe").contentDocument===null')
     ctx.close()
+    for width in (1366,320):verify_storage(browser,width)
     for edition in ('history','synthetic'):
         verify_playback(browser,edition)
     browser.close()

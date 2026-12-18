@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {createReader,encode,objectKey,makePump} from '../reader.mjs'
-import {catalog,epoch,restore,checkpoint,redact} from '../evidence.mjs'
+import {catalog,epoch,restore,checkpoint,redact,bookmark,readBookmark} from '../evidence.mjs'
 import {prepareChannel} from '../rehearsal.mjs'
 
 const frames=await Promise.all(catalog.map(x=>encode(x.fields)))
@@ -160,6 +160,22 @@ test('every replay cut, backfill and repeated resume preserve evidence boundarie
   }
   for(const input of [null,{},'shift-v2@-1','shift-v2@99','shift-v1@10','shift-v2@010','shift-v2@8x']){
     assert.equal(restore(input),null)
+  }
+})
+
+test('only an explicit, unexpired simulation point can resume',()=>{
+  const now=1800000000000
+  for(let n=0;n<=72;n++){
+    const value=bookmark(n,now)
+    assert.equal(readBookmark(value,now),n)
+    assert.equal(readBookmark(value,now+86400000-1),n)
+    assert.equal(readBookmark(value,now+86400000),null)
+    assert.equal(readBookmark(value,now-1),null)
+    assert.equal(readBookmark(checkpoint(n),now),null)
+  }
+  for(const invalid of [null,{},'',bookmark(1,now)+'|',bookmark(1,now)+'x',
+    'shift-v2@73|'+now,'shift-v2@01|'+now,checkpoint(1)+'|','x'.repeat(1000)]){
+    assert.equal(readBookmark(invalid,now),null)
   }
 })
 

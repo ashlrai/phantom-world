@@ -77,6 +77,16 @@
 <input id="seek" type="range" min="0" max="72" step="1" value="0" disabled>
 <nav id="cuts" aria-label="Jump to replay chapter"></nav>
 <p class="hint">Drag to replay · Space pauses · ← → 5 seconds · <span id="shortcut">Time is compressed</span></p>
+<section class="bookmark" aria-label="Simulation bookmark">
+<div><strong>Simulation bookmark</strong>
+<p id="bookmarkHint">Clear a saved point here without switching to the simulation.</p></div>
+<div class="actions">
+<button id="remember" hidden>Remember</button>
+<button id="load" hidden>Resume</button>
+<button id="reset" aria-label="Clear simulation bookmark">Clear</button>
+</div>
+<p id="feedback" role="status"></p>
+</section>
 </div>
 </section>
 <aside>
@@ -91,7 +101,7 @@
 <ol id="history"></ol>
 </aside>
 </div>
-<footer>Local archive and simulation &nbsp; / &nbsp; No account, room or agent access <button id="reset">Clear resume point</button></footer>
+<footer>Local archive and simulation &nbsp; / &nbsp; No account, room or agent access</footer>
 <noscript>This offline reader requires JavaScript and Web Crypto.</noscript>
 </main>
 <script>/*JS*/</script>

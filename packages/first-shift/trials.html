@@ -1,0 +1,50 @@
+<dialog id="trials" aria-labelledby="trial-title">
+  <div class="trial-top">
+    <div class="kicker">The Upgrade Trials <span>· Synthetic</span></div>
+    <button id="trial-close" aria-label="Close trials">×</button>
+  </div>
+  <div id="trial-step"></div>
+  <h2 id="trial-title" tabindex="-1"></h2>
+  <p id="trial-story"></p>
+  <div id="race">
+    <div class="track-name">House line <output id="house-time"></output></div>
+    <div id="house-line" class="belt"></div>
+    <div class="track-name">Spark <output id="spark-time"></output></div>
+    <div id="spark-line" class="belt"></div>
+    <div id="race-tools" hidden>
+      <div id="pairs"></div>
+      <button id="race-play">Pause</button>
+      <input id="race-seek" type="range" min="0" max="8" step="1" aria-label="Trial tick">
+      <button id="race-step">Step</button>
+    </div>
+    <div id="manifest"></div>
+  </div>
+  <div id="refit" hidden>
+    <label><input type="checkbox" id="copy">Keep the house route</label>
+    <label><input type="checkbox" id="route"><span id="route-label"></span></label>
+    <label><input type="checkbox" id="split">Keep a scanner per chute</label>
+    <label><input type="checkbox" id="stamp">Stamp N or S beside the color</label>
+  </div>
+  <div id="comparison" hidden>
+    <div id="metric"><strong>Dispatch time · ticks</strong>
+      <div>Baseline <b id="baseline"></b></div>
+      <div>Candidate <b id="candidate"></b></div>
+      <div>Change <b id="delta"></b></div>
+    </div>
+    <ul id="gate-list"></ul>
+    <details id="receipt">
+      <summary>Trial receipt</summary>
+      <p id="receipt-caption"></p>
+      <table>
+        <caption>Crate → chute by service tick</caption>
+        <thead><tr><th>Tick</th><th>House</th><th>Spark</th></tr></thead>
+        <tbody id="trace"></tbody>
+      </table>
+    </details>
+  </div>
+  <div class="trial-actions">
+    <button id="advance" class="primary"></button>
+    <button id="rerun" hidden>Replay trial</button>
+    <button id="reset-trials" hidden>Start over</button>
+  </div>
+</dialog>

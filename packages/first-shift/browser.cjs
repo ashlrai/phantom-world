@@ -273,6 +273,10 @@ async function checkReadings(browser) {
 async function test(browser) {
   console.log('Chromium', browser.version(), 'Playwright', require('playwright/package.json').version, html.length, 'bytes');
   await checkReadings(browser);
+  await require('./owner-browser.cjs')(browser, fresh);
+  const trials = require('./trial-browser.cjs');
+  await trials(await fresh(browser, 320, 568, true, true), fits, true);
+  await trials(await fresh(browser, 1280, 800, false, false), fits, false);
   for (const reduced of [false, true]) {
     await firstVisit(browser, 320, 568, true, reduced);
     await firstVisit(browser, 1280, 800, false, reduced);
@@ -301,7 +305,7 @@ async function test(browser) {
   await spectator.close();
   console.log('PASS silent autoplay through check, matching merge and stop at 75s with zero input (virtual clock)');
   const page = await fresh(browser, 1280, 800, false, false);
-  for (const id of ['inspect', 'toggle', 'seek', 'moment']) {
+  for (const id of ['inspect', 'toggle', 'seek', 'moment', 'trial-entry']) {
     await page.keyboard.press('Tab');
     assert.equal(await page.locator('#' + id + ':focus').count(), 1);
   }

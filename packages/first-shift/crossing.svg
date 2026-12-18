@@ -109,6 +109,19 @@
     <path d="M6-13h244v50H6Z" fill="#211f39"/>
     <path d="M14-6h220v29H14Z" fill="url(#windows)"/>
   </g>
+  <!-- Fictional sorting hall. These lights have no bearing on the signal. -->
+  <g id="twin-hall" transform="translate(697 470)">
+    <path d="M0-72l62-25v25l64-25v25l64-25v25l60-25v30" stroke="#93ffe2" fill="none" stroke-width="5"/>
+    <path fill="#53f9d7" d="M6-54h229v14H6zm0 19h229v12H6z"/>
+    <path d="M11-47h223M11-29h223" stroke-width="11" stroke="#164756" stroke-dasharray="5 17"/>
+    <g id="bypass">
+      <path d="M13-65v-52h230v52M48-119v-24h160v24M124-143v-42" fill="none" stroke="#283656" stroke-width="9"/>
+      <path d="M13-65v-52h230v52M48-119v-24h160v24" fill="none" stroke="#ffd987" stroke-width="4"/>
+      <path d="M30-101h190m-160-30h136" stroke="#ffda88" stroke-width="12" stroke-dasharray="12 10"/>
+      <circle cx="124" cy="-180" r="23" fill="#fbd271" opacity=".35"/>
+      <path d="M124-202l5 16 14 6-14 6-5 16-5-16-14-6 14-6z" fill="#fff6bf"/>
+    </g>
+  </g>
   <!-- Wires, gantry and the retractable middle span. -->
   <g stroke="#26223e" fill="none">
     <path stroke-width="3" d="M295 335Q518 422 674 335 987 448 1375 335L1440 350"/>

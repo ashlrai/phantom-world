@@ -93,7 +93,7 @@ const follow = byId('follow');
 const readout = attachCheck(publicCheck, byId('check-status'), byId('revoke'), byId('job-state'));
 
 function inspect() {
-  if (dialog.open || yard.hidden) return;
+  if (document.querySelector('dialog[open]') || yard.hidden) return;
   playback(false);
   const cut = frame(recording, firstShiftNavigation.current === 'home' ? position : signalCuts[signal.index]);
   readout?.();
@@ -109,6 +109,8 @@ function inspect() {
     detail.textContent = row.detail;
     byId('facts').append(term, detail);
   }
+  byId('meet').open = false;
+  byId('meet').hidden = firstShiftNavigation.current !== 'home';
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -129,7 +131,7 @@ let shiftOnly = false;
 document.addEventListener('keydown', (event) => {
   if (event.repeat) return;
   shiftOnly = event.key === 'Shift' && !event.altKey && !event.ctrlKey && !event.metaKey;
-  if (event.altKey || event.ctrlKey || event.metaKey || dialog.open || yard.hidden) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || yard.hidden) return;
   if (event.key.toLowerCase() === 'i') inspect();
   if (event.key === 'Escape' && firstShiftNavigation.current !== 'home') back();
 });
@@ -142,7 +144,7 @@ window.addEventListener('blur', () => { shiftOnly = false; });
 function display(target) {
   const previous = firstShiftNavigation.current;
   firstShiftNavigation.current = target === 'cross' && !signal.cleared ? 'decision' : target;
-  if (dialog.open) dialog.close();
+  document.querySelector('dialog[open]')?.close();
   document.body.dataset.view = firstShiftNavigation.current;
   extra.querySelector('iframe')?.remove();
   const embedded = firstShiftNavigation.current === 'tape' || firstShiftNavigation.current === 'workshop';

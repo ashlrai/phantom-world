@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; style-src {{styles}}; script-src {{scripts}}; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Job queue · First Shift</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 46 34" width="32" height="25" aria-hidden="true"><path fill="currentColor" d="M0 4h16l10 11-5 6L12 11H6zm9 11h4l6 7-4 4zm8 13L37 4h9L22 33zm11-18-3-4 4-5 4 4z"/></svg>Phantom World</div>
+  <button id="film">Watch First Shift →</button>
+</header>
+<main>
+  <div class="top">
+    <h1>Job queue</h1>
+    <div class="switch" role="group" aria-label="Recording">
+      <button id="record" aria-pressed="true">Public replay</button>
+      <button id="demo" aria-pressed="false">Synthetic trial</button>
+    </div>
+  </div>
+  <div id="status"></div>
+  <section id="diorama" aria-label="Illustrated harbor">
+    <div class="sky">{{scene}}</div>
+    <svg id="beacon" viewBox="0 0 60 72" fill="none" aria-hidden="true">
+      <path d="M29 15V4m0 0 20 4-20 5" stroke="#f2cb85" stroke-width="2"/>
+      <path d="M14 26 29 14 44 26v24H14Z" fill="#0a182c" stroke="#ffc365" stroke-width="2"/>
+      <path d="M18 29h22v15H18z" fill="#ffdc9b"/>
+      <path d="M11 45h36l5 27H6Z" fill="#273954"/>
+      <path d="M11 50h36l2 8H9z" fill="#95ffdf"/>
+      <circle cx="29" cy="36" r="22" fill="#ffe893" opacity=".35"/>
+    </svg>
+    <div class="caption">
+      <div id="edition" class="eyebrow"></div>
+      <h2 id="headline">The harbor crossing</h2>
+      <p id="message"></p>
+      <button id="inspect" class="proof">Inspect receipt</button>
+    </div>
+  </section>
+  <section class="deck" aria-label="Playback">
+    <div class="controls">
+      <button id="prev" aria-label="Previous event">‹</button>
+      <button id="play">Replay</button>
+      <button id="next" aria-label="Next event">›</button>
+    </div>
+    <input id="seek" aria-label="Replay event" type="range" min="0" max="1" step="1">
+    <label class="jump"><span class="eyebrow">Jump to</span><select id="jump" aria-label="Jump to event"></select></label>
+  </section>
+  <section id="question" hidden>
+    <strong>Which receipt proves East Pier received A9?</strong>
+    <div class="answers">
+      <button data-answer="release">Release</button>
+      <button data-answer="eligible">Eligibility</button>
+      <button data-answer="deploy">Deploy</button>
+    </div>
+    <p id="answer" role="status"></p>
+  </section>
+  <div class="strip">
+    <div><strong id="clock"></strong><span id="read"></span><span class="age">Stop times · age at cut (m:ss)</span></div>
+    <div class="switch" role="group" aria-label="Queue view">
+      <button id="world" aria-pressed="true">World</button>
+      <button id="list" aria-pressed="false">List</button>
+    </div>
+  </div>
+  <section id="map" aria-label="Inspect a station">
+    <svg class="rails" viewBox="0 0 1000 316" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="route" d="M100 106H900 M330 106C390 106 350 32 414 32H586C650 32 610 106 670 106M330 106C390 106 350 180 414 180H586C650 180 610 106 670 106 M900 106V190Q900 222 866 222H134Q100 222 100 253V282H900"/>
+      </defs>
+      <use href="#route" stroke="#091320" stroke-width="17"/>
+      <use href="#route" stroke="#547192" stroke-width="8"/>
+      <use href="#route" stroke="#142339" stroke-width="4"/>
+      <use href="#route" stroke="#192e44" stroke-width="12" stroke-dasharray="3 9"/>
+      <path d="m0 0 12 7-12 7 4-7Z" transform="translate(190 99)"/>
+      <path d="m0 0 12 7-12 7 4-7Z" transform="translate(790 99)"/>
+      <path d="m0 0 12 7-12 7 4-7Z" transform="translate(505 229) rotate(180)"/>
+      <path d="m0 0 12 7-12 7 4-7Z" transform="translate(590 275)"/>
+    </svg>
+    <div id="stops"></div>
+  </section>
+  <button id="compare" aria-haspopup="dialog">
+    <span>Separate record · npm 4.0.17 vs Git tag</span>
+    <strong id="difference">Compare commits →</strong>
+  </button>
+  <details id="scope">
+    <summary>Unmeasured · Worker, model and resource pool</summary>
+    <p><b>Execution</b> · No Phantom queue, work post, claim, process, lane, model route, load balancer or pool reading. A CI start describes a GitHub job only.</p>
+    <p><b>Product</b> · No front-end, back-end, desktop or website delivery measurement. A site classification is not a build.</p>
+    <p><b>Public record</b> · No linked issue, review decision, artifact, verified signature, matched release, deployment permission, rollout or health check. The separate trial uses fictional receipts.</p>
+  </details>
+  <p class="foot">Select any stop for its evidence. The railway is illustrative. No live connection or job controls.</p>
+  <div id="announce" class="sr" role="status"></div>
+</main>
+<dialog id="receipt" aria-labelledby="station">
+  <div class="receipt-top"><span class="eyebrow" id="kind"></span><button id="close" aria-label="Close receipt" autofocus>×</button></div>
+  <h2 id="station">Station receipt</h2>
+  <p id="reason"></p>
+  <a id="source" href="https://github.com/ashlrai/phantom/pull/14518" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Open exact GitHub receipt →</a>
+  <dl id="details"></dl>
+  <div id="citations" hidden></div>
+  <button id="prior" hidden>See the failed attempt</button>
+  <button id="back">Return to queue</button>
+</dialog>
+<section id="screen" aria-label="First Shift film" hidden></section>
+<script id="material" type="application/json">{{data}}</script>
+<script>{{js}}</script>
+<!-- {{license}} -->
+</body>
+</html>

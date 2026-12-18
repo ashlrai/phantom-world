@@ -7,6 +7,7 @@ const suites = [
   ['Switchyard offline QA', '../qa/switchyard/'],
   ['City layout', '../packages/city-layout/test/'],
   ['Switchyard feedback', '../packages/switchyard-feedback/test/'],
+  ['Signal Crew assets', '../packages/phantom-avatar-kit/test/'],
 ];
 
 for (const [name, relative] of suites) {

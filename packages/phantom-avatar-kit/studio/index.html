@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- LICENSE -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Signal crew · Phantom World</title>
+<style>
+:root{color-scheme:light;--ink:#192e32;--line:#d4d9d2;--paper:#f8f7f0;--quiet:#52645f;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+h1,p{margin:0} h1{font-size:clamp(38px,3.5vw,56px);line-height:1.03;letter-spacing:-.06em;font-weight:700}
+button{cursor:pointer;font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:9px;color:inherit;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;touch-action:manipulation;min-height:43px}
+button:hover{background:#e2e9e3;border-color:#98a8a2}
+button[aria-pressed=true]{background:var(--ink);color:#fffdf5;border-color:var(--ink)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #005e92;outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+header,main,footer{margin:auto;width:min(1470px,94vw)}
+header,footer,.brand,.tools,.switch,.stage-foot,.legend,.inline,.turn,.tabs{display:flex;align-items:center}
+header,footer,.stage-foot,.legend{justify-content:space-between}
+header{height:87px;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.045em;gap:11px}
+.brand svg{width:37px;height:37px}
+.brand small{margin-left:9px;border-left:1px solid #b8bfb9;padding-left:20px}
+.tools{gap:25px}
+.switch{border:0;gap:10px;font-size:14px;font-weight:500}
+.switch i{display:inline-block;width:33px;height:19px;border-radius:99px;background:#b7bfba;padding:3px}
+.switch i:after{content:"";display:block;background:white;border-radius:50%;width:13px;height:13px}
+.switch[aria-checked=true] i{background:#136055}
+.switch[aria-checked=true] i:after{margin-left:14px}
+small,.label,footer,.caption,.scene-name{font:600 11px/1.3 var(--mono);color:var(--quiet);text-transform:uppercase;letter-spacing:.09em}
+.offline{display:flex;align-items:center;gap:8px}
+.offline svg{width:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(301px,26vw,354px);align-items:stretch;gap:clamp(26px,4vw,70px);padding:30px 0}
+.stage{background:radial-gradient(ellipse at 44% 35%,#f5f5e8aa,transparent 60%),linear-gradient(155deg,#e2ece5,#c2d7ce);border-radius:19px;overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate;min-height:clamp(570px,calc(100dvh - 215px),958px)}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(#415f601c .85px,transparent .95px);background-size:20px 20px;mask-image:linear-gradient(110deg,#0009,transparent 42%,#0007)}
+.stage-top,.stage-foot{padding:20px 23px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tabs{background:#fffcf4aa;padding:4px;border-radius:11px;gap:3px}
+.tabs button{min-height:34px;padding:6px 16px;border:0;border-radius:8px;font-size:13px}
+.scene-name{display:flex;align-items:center;gap:9px;color:#314d48}
+.scene-name:before{content:"";height:10px;width:10px;transform:rotate(45deg);border:2px solid #ca4c29}
+.scene{position:relative;flex:1;margin:0;min-height:398px;--base:88%;--unit:250px}
+canvas{position:absolute;width:100%;height:100%;inset:0;display:block;touch-action:pan-y;cursor:grab;outline-offset:-5px!important}
+canvas:active{cursor:grabbing}
+.mark{position:absolute;top:var(--base);transform:translate(-50%,-50%);width:calc(var(--unit)*1.13);height:calc(var(--unit)*.252);border:1px solid #41625d44;border-radius:50%;background:radial-gradient(ellipse at 52% 50%,#213e3952 0%,#38585129 30%,transparent 65%)}
+.mark:before{content:"";display:block;width:94%;height:86%;margin:1.38% auto;border-radius:50%;border:1px dashed #41595340}
+.mark:after{content:"";display:block;border-radius:100%;width:62%;height:48%;position:absolute;left:19%;top:31%;background:radial-gradient(ellipse,#26443e56,transparent 71%)}
+.aim{pointer-events:none;position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid #25484488;border-radius:50%;width:clamp(17px,calc(var(--unit)*.14),38px);aspect-ratio:1}
+.aim:after{content:"";background:#f76936;box-shadow:0 0 0 2px #fff9ea;outline:1px solid #37352c;transform:rotate(45deg);width:42%;height:42%}
+.scene-caption{position:absolute;left:0;top:calc(var(--base) + var(--unit)*.164);transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;gap:7px;font-size:13px;font-weight:650;color:#233936}
+.scene-caption small{color:#445e58;font-size:10px;font-weight:500}
+.stage-foot{padding-top:8px;padding-bottom:16px;color:#324f49}
+.drag{display:flex;align-items:center;gap:8px;font-size:13px}
+.turn{gap:6px}
+.turn button{border:1px solid #405d5536;background:#fffcf48c;padding:7px;min-width:39px;min-height:38px;border-radius:8px}
+.turn button:hover{background:#fff}
+.turn svg{height:17px;width:17px}
+.panel{display:flex;flex-direction:column;justify-content:center;padding:12px 4px 12px 0;gap:26px}
+.intro p{font-size:15px;color:var(--quiet);margin-top:12px;max-width:34ch}
+.label{color:#37504b;margin-bottom:10px;font-size:11px}
+.inline{gap:6px}
+.inline button{flex:1;padding:10px 7px;font-size:13px}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.swatches button{flex-direction:column;padding:11px 4px;font-size:13px;background:transparent}
+.swatches button[aria-pressed=true]{color:var(--ink);background:#e5ede6;box-shadow:0 0 0 1px var(--ink)}
+.swatches button:hover{background:#edf1e9}
+.palette{display:flex;padding-left:6px}
+.palette i{background:var(--sample);width:21px;height:21px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 1.5px var(--paper)}
+.poses{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.poses button{justify-content:flex-start;gap:12px;padding:12px 17px;min-height:52px}
+.poses button[aria-pressed=true] svg{color:#90e5cf}
+.hint{display:flex;align-items:flex-start;gap:9px;font-size:14px;min-height:43px;color:#435953}
+.hint svg{width:17px;margin-top:1px}
+footer{border-top:1px solid var(--line);padding:21px 0 27px;gap:12px;font-size:11px;line-height:1.5;flex-wrap:wrap;letter-spacing:.065em}
+footer strong{font-weight:600;color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:1050px){.scene-name{display:none}.stage{min-height:520px}.scene{min-height:310px}.stage-top,.stage-foot{padding-left:16px;padding-right:16px}.stage-top{justify-content:center}.tools{gap:10px}.drag{font-size:12px}}
+@media(max-width:830px){
+  header{height:73px}.brand{font-size:18px}.brand small,.offline{display:none}
+  main{display:flex;flex-direction:column;gap:9px;padding:15px 0}.stage{min-height:0;height:clamp(383px,87vw,595px)}
+  .stage-top{padding-top:12px;padding-bottom:5px}.stage-foot{padding-bottom:11px;padding-top:4px}
+  .scene{min-height:0}.panel{display:grid;grid-template-columns:1fr 1fr;gap:17px 22px;padding:12px 0}
+  .intro,.hint{grid-column:1/-1}.intro{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.intro p{margin:0;max-width:none}
+  h1{font-size:33px}.scene-name{display:flex}.stage-top{justify-content:space-between}
+  footer{padding:13px 0}.hint{min-height:21px}.choices{grid-row:2/4;grid-column:2}.poses{grid-template-columns:1fr}.poses button{min-height:43px;padding:8px 13px}
+}
+@media(max-width:545px){
+  header,main,footer{width:93vw}.brand svg{width:29px;height:29px}.brand{gap:7px;font-size:16px}.switch{font-size:12px;padding:6px;gap:7px}
+  .stage-top{justify-content:center}.scene-name{display:none}.tabs button{padding-inline:13px}.scene-caption{font-size:12px}.scene-caption small{font-size:9px}
+  .stage{height:clamp(345px,99vw,505px);border-radius:14px}.drag svg{display:none}.turn button{min-width:34px;min-height:34px}
+  .panel{display:flex;gap:18px}.intro{gap:9px}.intro p{font-size:14px}
+  .choices{order:1}.colors{order:2}.target{order:3}.hint{order:4}
+  .poses{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.poses button{flex-direction:column;justify-content:center;gap:4px;font-size:12px;padding:9px 3px}
+  .swatches button{flex-direction:row;gap:7px;font-size:12px}.palette i{width:16px;height:16px}.swatches{gap:6px}
+  .scene-caption{gap:4px}.scene{--base:83%}.hint{font-size:13px}footer{font-size:10px;display:block}footer span{display:block;margin-bottom:5px}
+}
+@media(max-width:375px){.scene-caption small{display:none}.palette i{width:14px;height:14px}.swatches button{gap:5px}.brand{font-size:15px}.drag{font-size:11px}.brand svg{display:none}}
+@media(forced-colors:active){button[aria-pressed=true],button[aria-checked=true]{outline:2px solid Highlight}.switch i{border:1px solid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true" stroke="none" style="stroke:none">
+      <path fill="#1b3438" d="M2 12 20 2l18 10-18 10zM2 16l15 8v14L2 30zm21 8 15-8v14l-15 8z"/>
+      <path fill="#ed6435" d="m20 10 7 4-7 4-7-4z"/>
+    </svg>
+    Phantom World <small>Avatar kit / 01</small>
+  </div>
+  <div class="tools">
+    <small class="offline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v4h18v-4M7 10l5 5 5-5M12 3v12"/></svg>Offline preview</small>
+    <button class="switch" role="switch" aria-checked="false" id="motion">Reduce motion<i aria-hidden="true"></i></button>
+  </div>
+</header>
+<main>
+  <section class="stage" aria-label="Interactive turntable">
+    <div class="stage-top">
+      <div class="tabs" role="group" aria-label="Show avatars" data-key="role">
+        <button data-value="pair">Pair</button><button data-value="human">Designer</button><button data-value="chief">Chief</button>
+      </div>
+      <span class="scene-name">Synthetic cues</span>
+    </div>
+    <div class="scene">
+      <div class="mark" aria-hidden="true"></div><div class="mark" aria-hidden="true"></div>
+      <div class="scene-caption"><small>01</small> Designer</div><div class="scene-caption"><small>02</small> Crew chief</div>
+      <span class="aim" aria-hidden="true" hidden></span><span class="aim" aria-hidden="true" hidden></span>
+      <canvas tabindex="0" role="img" aria-describedby="instructions" aria-label="3D avatars"></canvas>
+    </div>
+    <div class="stage-foot">
+      <span class="drag" id="instructions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5c-4 .5-7 2.5-7 5s5 5 10 5h4m-3-3 3 3-3 3M15 5c4 .5 7 2.5 7 5 0 1-.5 2-2 3"/></svg>Drag or use arrow keys</span>
+      <div class="turn">
+        <button id="left" aria-label="Rotate left" title="Rotate left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+        <button id="home" aria-label="Center view" title="Center view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m0 8v4h4m8 0h4v-4m0-8V4h-4"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button id="right" aria-label="Rotate right" title="Rotate right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="panel" aria-label="Avatar settings">
+    <div class="intro"><h1>Signal crew</h1><p>A human designer and an agent chief, posed with synthetic targets.</p></div>
+    <div class="colors">
+      <div class="label" id="finish-label">Finish</div>
+      <div class="swatches" data-key="preset" role="group" aria-labelledby="finish-label"></div>
+    </div>
+    <div class="choices">
+      <div class="label" id="gesture-label">Gesture</div>
+      <div class="poses" data-key="action" role="group" aria-labelledby="gesture-label">
+        <button data-value="idle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M10 9v6m4-6v6"/></svg>Idle</button>
+        <button data-value="follow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg>Follow</button>
+        <button data-value="point"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg>Point</button>
+        <button data-value="inspect"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="m15 15 6 6M7 9.5h5M9.5 7v5"/></svg>Inspect</button>
+      </div>
+    </div>
+    <div class="target">
+      <div class="label" id="target-label">Target state</div>
+      <div class="inline" data-key="target" role="group" aria-labelledby="target-label">
+        <button data-value="visible">Visible</button><button data-value="hidden">Hidden</button><button data-value="stale">Stale</button>
+      </div>
+    </div>
+    <div class="hint" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg><span id="hint"></span></div>
+  </section>
+</main>
+<footer><span id="budget"></span><span>Procedural geometry &nbsp; / &nbsp; MIT license</span></footer>
+<noscript>The offline viewer requires JavaScript. See README.md for descriptions of both characters.</noscript>
+<!-- SCRIPT -->
+</body>
+</html>

@@ -1,0 +1,1050 @@
+<!doctype html>
+<!-- Original procedural models, rigs, preview and controls for Phantom World.
+MIT License
+
+Copyright (c) 2026 AshlrAI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Signal crew · Phantom World</title>
+<style>
+:root{color-scheme:light;--ink:#192e32;--line:#d4d9d2;--paper:#f8f7f0;--quiet:#52645f;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+h1,p{margin:0} h1{font-size:clamp(38px,3.5vw,56px);line-height:1.03;letter-spacing:-.06em;font-weight:700}
+button{cursor:pointer;font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:9px;color:inherit;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;touch-action:manipulation;min-height:43px}
+button:hover{background:#e2e9e3;border-color:#98a8a2}
+button[aria-pressed=true]{background:var(--ink);color:#fffdf5;border-color:var(--ink)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #005e92;outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+header,main,footer{margin:auto;width:min(1470px,94vw)}
+header,footer,.brand,.tools,.switch,.stage-foot,.legend,.inline,.turn,.tabs{display:flex;align-items:center}
+header,footer,.stage-foot,.legend{justify-content:space-between}
+header{height:87px;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.045em;gap:11px}
+.brand svg{width:37px;height:37px}
+.brand small{margin-left:9px;border-left:1px solid #b8bfb9;padding-left:20px}
+.tools{gap:25px}
+.switch{border:0;gap:10px;font-size:14px;font-weight:500}
+.switch i{display:inline-block;width:33px;height:19px;border-radius:99px;background:#b7bfba;padding:3px}
+.switch i:after{content:"";display:block;background:white;border-radius:50%;width:13px;height:13px}
+.switch[aria-checked=true] i{background:#136055}
+.switch[aria-checked=true] i:after{margin-left:14px}
+small,.label,footer,.caption,.scene-name{font:600 11px/1.3 var(--mono);color:var(--quiet);text-transform:uppercase;letter-spacing:.09em}
+.offline{display:flex;align-items:center;gap:8px}
+.offline svg{width:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(301px,26vw,354px);align-items:stretch;gap:clamp(26px,4vw,70px);padding:30px 0}
+.stage{background:radial-gradient(ellipse at 44% 35%,#f5f5e8aa,transparent 60%),linear-gradient(155deg,#e2ece5,#c2d7ce);border-radius:19px;overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate;min-height:clamp(570px,calc(100dvh - 215px),958px)}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(#415f601c .85px,transparent .95px);background-size:20px 20px;mask-image:linear-gradient(110deg,#0009,transparent 42%,#0007)}
+.stage-top,.stage-foot{padding:20px 23px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tabs{background:#fffcf4aa;padding:4px;border-radius:11px;gap:3px}
+.tabs button{min-height:34px;padding:6px 16px;border:0;border-radius:8px;font-size:13px}
+.scene-name{display:flex;align-items:center;gap:9px;color:#314d48}
+.scene-name:before{content:"";height:10px;width:10px;transform:rotate(45deg);border:2px solid #ca4c29}
+.scene{position:relative;flex:1;margin:0;min-height:398px;--base:88%;--unit:250px}
+canvas{position:absolute;width:100%;height:100%;inset:0;display:block;touch-action:pan-y;cursor:grab;outline-offset:-5px!important}
+canvas:active{cursor:grabbing}
+.mark{position:absolute;top:var(--base);transform:translate(-50%,-50%);width:calc(var(--unit)*1.13);height:calc(var(--unit)*.252);border:1px solid #41625d44;border-radius:50%;background:radial-gradient(ellipse at 52% 50%,#213e3952 0%,#38585129 30%,transparent 65%)}
+.mark:before{content:"";display:block;width:94%;height:86%;margin:1.38% auto;border-radius:50%;border:1px dashed #41595340}
+.mark:after{content:"";display:block;border-radius:100%;width:62%;height:48%;position:absolute;left:19%;top:31%;background:radial-gradient(ellipse,#26443e56,transparent 71%)}
+.aim{pointer-events:none;position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid #25484488;border-radius:50%;width:clamp(17px,calc(var(--unit)*.14),38px);aspect-ratio:1}
+.aim:after{content:"";background:#f76936;box-shadow:0 0 0 2px #fff9ea;outline:1px solid #37352c;transform:rotate(45deg);width:42%;height:42%}
+.scene-caption{position:absolute;left:0;top:calc(var(--base) + var(--unit)*.164);transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;gap:7px;font-size:13px;font-weight:650;color:#233936}
+.scene-caption small{color:#445e58;font-size:10px;font-weight:500}
+.stage-foot{padding-top:8px;padding-bottom:16px;color:#324f49}
+.drag{display:flex;align-items:center;gap:8px;font-size:13px}
+.turn{gap:6px}
+.turn button{border:1px solid #405d5536;background:#fffcf48c;padding:7px;min-width:39px;min-height:38px;border-radius:8px}
+.turn button:hover{background:#fff}
+.turn svg{height:17px;width:17px}
+.panel{display:flex;flex-direction:column;justify-content:center;padding:12px 4px 12px 0;gap:26px}
+.intro p{font-size:15px;color:var(--quiet);margin-top:12px;max-width:34ch}
+.label{color:#37504b;margin-bottom:10px;font-size:11px}
+.inline{gap:6px}
+.inline button{flex:1;padding:10px 7px;font-size:13px}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.swatches button{flex-direction:column;padding:11px 4px;font-size:13px;background:transparent}
+.swatches button[aria-pressed=true]{color:var(--ink);background:#e5ede6;box-shadow:0 0 0 1px var(--ink)}
+.swatches button:hover{background:#edf1e9}
+.palette{display:flex;padding-left:6px}
+.palette i{background:var(--sample);width:21px;height:21px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 1.5px var(--paper)}
+.poses{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.poses button{justify-content:flex-start;gap:12px;padding:12px 17px;min-height:52px}
+.poses button[aria-pressed=true] svg{color:#90e5cf}
+.hint{display:flex;align-items:flex-start;gap:9px;font-size:14px;min-height:43px;color:#435953}
+.hint svg{width:17px;margin-top:1px}
+footer{border-top:1px solid var(--line);padding:21px 0 27px;gap:12px;font-size:11px;line-height:1.5;flex-wrap:wrap;letter-spacing:.065em}
+footer strong{font-weight:600;color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:1050px){.scene-name{display:none}.stage{min-height:520px}.scene{min-height:310px}.stage-top,.stage-foot{padding-left:16px;padding-right:16px}.stage-top{justify-content:center}.tools{gap:10px}.drag{font-size:12px}}
+@media(max-width:830px){
+  header{height:73px}.brand{font-size:18px}.brand small,.offline{display:none}
+  main{display:flex;flex-direction:column;gap:9px;padding:15px 0}.stage{min-height:0;height:clamp(383px,87vw,595px)}
+  .stage-top{padding-top:12px;padding-bottom:5px}.stage-foot{padding-bottom:11px;padding-top:4px}
+  .scene{min-height:0}.panel{display:grid;grid-template-columns:1fr 1fr;gap:17px 22px;padding:12px 0}
+  .intro,.hint{grid-column:1/-1}.intro{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.intro p{margin:0;max-width:none}
+  h1{font-size:33px}.scene-name{display:flex}.stage-top{justify-content:space-between}
+  footer{padding:13px 0}.hint{min-height:21px}.choices{grid-row:2/4;grid-column:2}.poses{grid-template-columns:1fr}.poses button{min-height:43px;padding:8px 13px}
+}
+@media(max-width:545px){
+  header,main,footer{width:93vw}.brand svg{width:29px;height:29px}.brand{gap:7px;font-size:16px}.switch{font-size:12px;padding:6px;gap:7px}
+  .stage-top{justify-content:center}.scene-name{display:none}.tabs button{padding-inline:13px}.scene-caption{font-size:12px}.scene-caption small{font-size:9px}
+  .stage{height:clamp(345px,99vw,505px);border-radius:14px}.drag svg{display:none}.turn button{min-width:34px;min-height:34px}
+  .panel{display:flex;gap:18px}.intro{gap:9px}.intro p{font-size:14px}
+  .choices{order:1}.colors{order:2}.target{order:3}.hint{order:4}
+  .poses{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.poses button{flex-direction:column;justify-content:center;gap:4px;font-size:12px;padding:9px 3px}
+  .swatches button{flex-direction:row;gap:7px;font-size:12px}.palette i{width:16px;height:16px}.swatches{gap:6px}
+  .scene-caption{gap:4px}.scene{--base:83%}.hint{font-size:13px}footer{font-size:10px;display:block}footer span{display:block;margin-bottom:5px}
+}
+@media(max-width:375px){.scene-caption small{display:none}.palette i{width:14px;height:14px}.swatches button{gap:5px}.brand{font-size:15px}.drag{font-size:11px}.brand svg{display:none}}
+@media(forced-colors:active){button[aria-pressed=true],button[aria-checked=true]{outline:2px solid Highlight}.switch i{border:1px solid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true" stroke="none" style="stroke:none">
+      <path fill="#1b3438" d="M2 12 20 2l18 10-18 10zM2 16l15 8v14L2 30zm21 8 15-8v14l-15 8z"/>
+      <path fill="#ed6435" d="m20 10 7 4-7 4-7-4z"/>
+    </svg>
+    Phantom World <small>Avatar kit / 01</small>
+  </div>
+  <div class="tools">
+    <small class="offline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v4h18v-4M7 10l5 5 5-5M12 3v12"/></svg>Offline preview</small>
+    <button class="switch" role="switch" aria-checked="false" id="motion">Reduce motion<i aria-hidden="true"></i></button>
+  </div>
+</header>
+<main>
+  <section class="stage" aria-label="Interactive turntable">
+    <div class="stage-top">
+      <div class="tabs" role="group" aria-label="Show avatars" data-key="role">
+        <button data-value="pair">Pair</button><button data-value="human">Designer</button><button data-value="chief">Chief</button>
+      </div>
+      <span class="scene-name">Synthetic cues</span>
+    </div>
+    <div class="scene">
+      <div class="mark" aria-hidden="true"></div><div class="mark" aria-hidden="true"></div>
+      <div class="scene-caption"><small>01</small> Designer</div><div class="scene-caption"><small>02</small> Crew chief</div>
+      <span class="aim" aria-hidden="true" hidden></span><span class="aim" aria-hidden="true" hidden></span>
+      <canvas tabindex="0" role="img" aria-describedby="instructions" aria-label="3D avatars"></canvas>
+    </div>
+    <div class="stage-foot">
+      <span class="drag" id="instructions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5c-4 .5-7 2.5-7 5s5 5 10 5h4m-3-3 3 3-3 3M15 5c4 .5 7 2.5 7 5 0 1-.5 2-2 3"/></svg>Drag or use arrow keys</span>
+      <div class="turn">
+        <button id="left" aria-label="Rotate left" title="Rotate left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+        <button id="home" aria-label="Center view" title="Center view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m0 8v4h4m8 0h4v-4m0-8V4h-4"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button id="right" aria-label="Rotate right" title="Rotate right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="panel" aria-label="Avatar settings">
+    <div class="intro"><h1>Signal crew</h1><p>A human designer and an agent chief, posed with synthetic targets.</p></div>
+    <div class="colors">
+      <div class="label" id="finish-label">Finish</div>
+      <div class="swatches" data-key="preset" role="group" aria-labelledby="finish-label"></div>
+    </div>
+    <div class="choices">
+      <div class="label" id="gesture-label">Gesture</div>
+      <div class="poses" data-key="action" role="group" aria-labelledby="gesture-label">
+        <button data-value="idle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M10 9v6m4-6v6"/></svg>Idle</button>
+        <button data-value="follow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg>Follow</button>
+        <button data-value="point"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg>Point</button>
+        <button data-value="inspect"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="m15 15 6 6M7 9.5h5M9.5 7v5"/></svg>Inspect</button>
+      </div>
+    </div>
+    <div class="target">
+      <div class="label" id="target-label">Target state</div>
+      <div class="inline" data-key="target" role="group" aria-labelledby="target-label">
+        <button data-value="visible">Visible</button><button data-value="hidden">Hidden</button><button data-value="stale">Stale</button>
+      </div>
+    </div>
+    <div class="hint" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg><span id="hint"></span></div>
+  </section>
+</main>
+<footer><span id="budget"></span><span>Procedural geometry &nbsp; / &nbsp; MIT license</span></footer>
+<noscript>The offline viewer requires JavaScript. See README.md for descriptions of both characters.</noscript>
+<script>
+"use strict";
+(()=>{
+// SPDX-License-Identifier: MIT
+// Rigid pivots in metres. +Y is up, +Z is forward. No clock, scene or data source.
+const roles = Object.freeze(['human', 'chief']);
+const actions = Object.freeze(['idle', 'follow', 'point', 'inspect']);
+const periods = Object.freeze({ idle: 4.8, follow: 1.12, point: 3.6, inspect: 3.2 });
+
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const tau = 2 * Math.PI;
+
+// This consumes an explicit presentation cue, never a work status. Missing cues fail closed.
+function resolveAction(cue) {
+  if (!cue || !actions.includes(cue.action) || cue.action === 'idle') return 'idle';
+  const t = cue.target;
+  return t?.visible === true && t.current === true && t.known === true && Number.isFinite(t.bearing)
+    && Math.abs(t.bearing) <= Math.PI / 2
+    && (t.elevation === undefined || (Number.isFinite(t.elevation) && Math.abs(t.elevation) <= Math.PI / 2))
+    ? cue.action : 'idle';
+}
+
+// Y-X-Z order allows pitch in the direction selected by yaw.
+function quat(x = 0, y = 0, z = 0) {
+  const a = Math.sin(x / 2), b = Math.sin(y / 2), c = Math.sin(z / 2);
+  const i = Math.cos(x / 2), j = Math.cos(y / 2), k = Math.cos(z / 2);
+  return [a*j*k + i*b*c, i*b*k - a*j*c, i*j*c - a*b*k, i*j*k + a*b*c];
+}
+
+function createRig(role) {
+  if (!roles.includes(role)) throw new RangeError('Expected human or chief');
+  const human = role === 'human';
+  const hip = human ? .655 : .45, thigh = human ? .27 : .173, shin = human ? .26 : .157;
+  const arm = human ? .251 : .198, forearm = human ? .208 : .167;
+  const joints = [];
+  const add = (name, parent, x, y, z = 0) => {
+    const p = joints.findIndex(j => j.name === parent);
+    const offset = [x, y, z];
+    const origin = offset.map((v, i) => v + (p >= 0 ? joints[p].origin[i] : 0));
+    joints.push({name, parent: p, offset, origin});
+  };
+  add('hips', null, 0, hip);
+  add('spine', 'hips', 0, human ? .062 : .036);
+  add('head', 'spine', 0, human ? .455 : .342);
+  add('eyes', 'head', 0, human ? .221 : .223, human ? .258 : .253);
+  for (const sign of [-1, 1]) {
+    const side = sign < 0 ? 'right' : 'left';
+    add(side+'Thigh', 'hips', sign * (human ? .111 : .118), 0);
+    add(side+'Knee', side+'Thigh', 0, -thigh);
+    add(side+'Foot', side+'Knee', 0, -shin);
+    add(side+'Arm', 'spine', sign * (human ? .24 : .23), human ? .35 : .26);
+    add(side+'Elbow', side+'Arm', 0, -arm);
+    add(side+'Hand', side+'Elbow', 0, -forearm);
+    add(side+'Index', side+'Hand', sign * .013, human ? -.078 : -.067, .034);
+  }
+  add('folio','spine',0,human ? .184 : .153,human ? -.185 : -.251);
+  return {role, joints, thigh, shin, arm, forearm};
+}
+
+// The host owns root motion. A cycle covers stride metres on level ground.
+function stride(rig) { return (rig.thigh + rig.shin) * 1.02; }
+
+function samplePose(rig, cue = {}, seconds = 0, {reducedMotion = false, distance} = {}) {
+  const action = resolveAction(cue), human = rig.role === 'human';
+  const poses = rig.joints.map(({offset}) => ({t: [...offset], q: [0,0,0,1], s: [1,1,1]}));
+  const named = Object.create(null);
+  rig.joints.forEach(({name}, i) => { named[name] = poses[i]; });
+  const set = (name, ...xyz) => { named[name].q = quat(...xyz); };
+  const follow = action === 'follow', point = action === 'point', inspect = action === 'inspect';
+  const t = action === 'idle' ? null : cue.target;
+  const yaw = t ? t.bearing : 0, tilt = t?.elevation ?? 0;
+  const duration = periods[action];
+  const time = Number.isFinite(seconds) ? (seconds % duration) / duration : 0;
+  const cycles = follow && Number.isFinite(distance) ? (distance % stride(rig)) / stride(rig) : time;
+  const phase = reducedMotion || cycles === 0 ? 0 : (cycles < 0 ? cycles+1 : cycles) * tau;
+  const wave = Math.sin(phase), breath = reducedMotion ? 0 : Math.sin(phase * 2);
+  const lean = inspect ? .23 : follow ? .12 : point ? -.035 : .018;
+  const twist = point ? .33*yaw : inspect ? .34*yaw : follow ? .085*wave : .035*wave;
+  set('spine', lean + .012*breath, twist, inspect ? -.045 : .014*wave);
+  set('head', (inspect ? .38 : -.035) - .48*tilt - .36*lean + .026*breath,
+    clamp(yaw*(inspect ? .42 : .79) - twist, -.86, .86) + (follow ? 0 : wave*.072),
+    (inspect ? .15 : .02) + .033*wave);
+  if (inspect) {
+    // A blank field book, stowed on the back for the other three actions.
+    named.folio.t = [0, human ? .301 : .224, human ? .426 : .346];
+    set('folio', .73 + .03*wave);
+  }
+  if (!reducedMotion && !follow) {
+    const blink = clamp(1 - Math.abs(phase - 4.7) * 7.6, 0, 1);
+    named.eyes.s[1] = 1 - blink * .91;
+  }
+
+  // Analytic two-link legs. The stance foot moves linearly backwards while
+  // the other foot lifts and returns. The ankle cancels both joint rotations.
+  const L = rig.thigh + rig.shin;
+  const drop = (follow ? .061 - .043 * wave*wave : inspect ? .043 : .01) * L;
+  named.hips.t[1] -= drop;
+  for (const sign of [-1, 1]) {
+    const side = sign < 0 ? 'right' : 'left';
+    const active = sign === (yaw < 0 ? -1 : 1);
+    const step = ((phase / tau + (sign < 0 ? .5 : 0)) % 1 + 1) % 1;
+    const swing = step >= .5;
+    const u = swing ? 2*step-1 : 2*step;
+    const z = follow ? stride(rig) * (swing ? -.25 + .5*u*u*(3-2*u) : .25 - .5*u)
+      : (inspect ? -.075 : point ? .06 : .033) * (active ? 1 : -1) * L;
+    const lift = follow && swing ? .15 * L * Math.sin(Math.PI*u)**2 : 0;
+    const y = L - drop - lift;
+    const knee = Math.acos(clamp((y*y + z*z - rig.thigh**2 - rig.shin**2)/(2*rig.thigh*rig.shin), -1, 1));
+    const thigh = -Math.atan2(z, y) - Math.atan2(rig.shin*Math.sin(knee), rig.thigh + rig.shin*Math.cos(knee));
+    set(side+'Thigh', thigh);
+    set(side+'Knee', knee);
+    // Cancel the leg in X before the small toe-out rotation in local Y.
+    // Reversing this order rolls a planted sole through the floor.
+    const a = -.5*(thigh+knee), b = sign*.0475;
+    named[side+'Foot'].q = [Math.sin(a)*Math.cos(b), Math.cos(a)*Math.sin(b),
+      Math.sin(a)*Math.sin(b), Math.cos(a)*Math.cos(b)];
+    let shoulder = [.14 + .021*wave, 0, sign*.135], elbow = [-.32], hand = [.11];
+    if (follow) {
+      shoulder = [.055 + sign * .47 * Math.cos(phase), 0, sign*.12];
+      elbow = [-.48 + sign*.12*wave];
+    } else if (point && active) {
+      // The elbow, wrist and index contribute -.254 radians together.
+      shoulder = [-Math.PI/2 + .254 - clamp(tilt,-.65,.65) - lean*Math.cos(yaw-twist)
+        + .009*wave, yaw - twist, sign*.024];
+      elbow = [-.214];
+      hand = [.045];
+    } else if (inspect) {
+      shoulder = [-.865, -.205*sign, sign*.08];
+      elbow = [-1.127];
+      hand = [-.135, -.1*sign];
+    }
+    set(side+'Arm', ...shoulder);
+    set(side+'Elbow', ...elbow);
+    set(side+'Hand', ...hand);
+    set(side+'Index', point && active ? -.085 : 1.52);
+  }
+  return {action, poses};
+}
+
+// SPDX-License-Identifier: MIT
+// Indexed, rigid geometry in model-space rest coordinates, ready for a bone palette.
+
+
+const bevel = [[-.5,.78],[-.39,1],[.39,1],[.5,.78]];
+const oval = [[-.5,.4],[-.31,.87],[0,1],[.32,.85],[.5,.39]];
+const tube = [[-.5,1],[.5,1]];
+const cache = new Map();
+const unit = (x,y,z) => { const r = Math.hypot(x,y,z) || 1; return [x/r, y/r, z/r]; };
+
+function ring(count, exponent) {
+  const key = count + '/' + exponent;
+  if (cache.has(key)) return cache.get(key);
+  const signed = t => Math.sign(t)*Math.abs(t)**exponent;
+  const points = Array.from({length:count}, (_,i) => {
+    const a = 2*Math.PI*(i+.5)/count;
+    return [signed(Math.cos(a)), signed(Math.sin(a))];
+  });
+  const w = Math.max(...points.map(p => p[0])), d = Math.max(...points.map(p => p[1]));
+  const loop = points.map(([x,z]) => [x/w, z/d]);
+  cache.set(key, loop);
+  return loop;
+}
+
+function geometry(rig, palette) {
+  const positions = [], normals = [], indices = [], joints = [], slots = [];
+  const keys = Object.keys(palette);
+  let joint;
+  function attach(name) {
+    joint = rig.joints.findIndex(j => j.name === name);
+    if (joint < 0) throw new RangeError('Unknown joint '+name);
+  }
+  // Each horizontal section specifies [height, width, depth?, lateral shift?, forward shift?].
+  function loft(color, center, size, sections, count=8, exponent=.58, rotation=[]) {
+    const [w,h,d] = size, [a,b,c] = rig.joints[joint].origin;
+    const [qx,qy,qz,qw] = quat(...rotation);
+    const slot = keys.indexOf(color);
+    if (slot < 0) throw new RangeError('Unknown finish '+color);
+    const loop = ring(count, exponent);
+    const layers = sections.map(([level, width, depth=width, dx=0, dz=0]) =>
+      loop.map(([u,v]) => {
+        const x = w*(u*width*.5+dx), y = h*level, z = d*(v*depth*.5+dz);
+        const tx = 2*(qy*z-qz*y), ty = 2*(qz*x-qx*z), tz = 2*(qx*y-qy*x);
+        return [a+center[0]+x+qw*tx+qy*tz-qz*ty,
+          b+center[1]+y+qw*ty+qz*tx-qx*tz, c+center[2]+z+qw*tz+qx*ty-qy*tx];
+      }));
+    function vertex(p,n) {
+      positions.push(...p);
+      normals.push(...n);
+      joints.push(joint);
+      slots.push(slot);
+      return joints.length-1;
+    }
+    const normal = (a,b,c) => {
+      const x=b[0]-a[0], y=b[1]-a[1], z=b[2]-a[2];
+      const i=c[0]-a[0], j=c[1]-a[1], k=c[2]-a[2];
+      return unit(y*k-z*j, z*i-x*k, x*j-y*i);
+    };
+    function face(points) {
+      const n = normal(...points.slice(0,3));
+      const vs = points.map(p => vertex(p,n));
+      for(let i=1;i<vs.length-1;i++) indices.push(vs[0],vs[i],vs[i+1]);
+    }
+    const last = layers.length-1;
+    if (last === 1) {
+      face(layers[0]);
+      face([...layers[1]].reverse());
+      for(let i=0;i<count;i++) {
+        const j=(i+1)%count;
+        face([layers[0][i],layers[1][i],layers[1][j],layers[0][j]]);
+      }
+      return;
+    }
+    const rows = layers.map((layer,l) => layer.map((p,i) => {
+      const prev=layer[(i+count-1)%count], next=layer[(i+1)%count];
+      if (l===0 || l===last) return vertex(p, l===0 ? normal(prev,p,next) : normal(next,p,prev));
+      const up=layers[l+1][i], down=layers[l-1][i];
+      const n1=normal(p,up,next), n2=normal(p,prev,up);
+      const n3=normal(p,next,down), n4=normal(p,down,prev);
+      return vertex(p,unit(...n1.map((n,k) => n+n2[k]+n3[k]+n4[k])));
+    }));
+    for(let i=1;i<count-1;i++) {
+      indices.push(rows[0][0],rows[0][i],rows[0][i+1],rows[last][0],rows[last][i+1],rows[last][i]);
+    }
+    for(let l=0;l<last;l++) for(let i=0;i<count;i++) {
+      const j=(i+1)%count, b=rows[l], t=rows[l+1];
+      indices.push(b[i],t[i],t[j], b[i],t[j],b[j]);
+    }
+  }
+  // A hollow eyewire with real openings and a continuous front rim.
+  function rim(m,[x,y,z],r,width,depth,count=12) {
+    const [a,b,c] = rig.joints[joint].origin;
+    const first = joints.length;
+    for(let i=0;i<count;i++) {
+      const t=Math.PI*2*i/count, cos=Math.cos(t), sin=Math.sin(t);
+      for(const [rad,dz,n] of [[r,1,1],[r-width,1,-1],[r-width,-1,-1],[r,-1,1]]) {
+        positions.push(a+x+rad*cos,b+y+rad*sin,c+z+dz*depth*.5);
+        normals.push(...unit(n*cos,n*sin,dz*1.6));
+        joints.push(joint);
+        slots.push(keys.indexOf(m));
+      }
+      const u=first+i*4, v=first+(i+1)%count*4;
+      for(let j=0;j<4;j++) {
+        const k=(j+1)%4;
+        indices.push(u+j,v+j,v+k, u+j,v+k,u+k);
+      }
+    }
+  }
+  const block = (m,c,s,r) => loft(m,c,s,tube,4,1,r);
+  const drum = (m,c,s,r,n=8) => loft(m,c,s,tube,n,1,r);
+  const shell = (m,c,s,r,n=8,e=.48) => loft(m,c,s,bevel,n,e,r);
+  const pod = (m,c,s,r,n=8,e=1) => loft(m,c,s,oval,n,e,r);
+  function finish() {
+    if(joints.length>65535) throw new RangeError('Vertex limit exceeded');
+    // Different pow implementations leave noise on mathematically zero axes.
+    // Canonicalize only those components (including -0) before packing float32.
+    const packedNormals = Float32Array.from(normals, n => Math.abs(n) < 1e-12 ? 0 : n);
+    return {positions:new Float32Array(positions), normals:packedNormals,
+      indices:new Uint16Array(indices), joints:new Uint8Array(joints), slots:new Uint8Array(slots), keys};
+  }
+  return {attach, loft, rim, block, drum, shell, pod, finish};
+}
+
+// SPDX-License-Identifier: MIT
+// Compose Y-up rig transforms directly into a column-major skinning palette.
+// Positions are in the bind pose. No inverse bind matrix is needed by the caller.
+function skinMatrices(rig, pose, out = new Float32Array(rig.joints.length*16)) {
+  for (let i=0; i<rig.joints.length; i++) {
+    const {t, q:[x,y,z,w], s} = pose.poses[i];
+    const n = i*16, p = rig.joints[i].parent*16;
+    out[n]   = (1 - 2*(y*y+z*z))*s[0];
+    out[n+1] = 2*(x*y+w*z)*s[0];
+    out[n+2] = 2*(x*z-w*y)*s[0];
+    out[n+4] = 2*(x*y-w*z)*s[1];
+    out[n+5] = (1 - 2*(x*x+z*z))*s[1];
+    out[n+6] = 2*(y*z+w*x)*s[1];
+    out[n+8] = 2*(x*z+w*y)*s[2];
+    out[n+9] = 2*(y*z-w*x)*s[2];
+    out[n+10]= (1 - 2*(x*x+y*y))*s[2];
+    out[n+12]=t[0]; out[n+13]=t[1]; out[n+14]=t[2];
+    out[n+3]=out[n+7]=out[n+11]=0; out[n+15]=1;
+    if (p < 0) continue;
+    for (let j=n;j<n+16;j+=4) {
+      const a=out[j], b=out[j+1], c=out[j+2], d=out[j+3];
+      out[j]   = out[p]*a   + out[p+4]*b + out[p+8]*c  + out[p+12]*d;
+      out[j+1] = out[p+1]*a + out[p+5]*b + out[p+9]*c  + out[p+13]*d;
+      out[j+2] = out[p+2]*a + out[p+6]*b + out[p+10]*c + out[p+14]*d;
+    }
+  }
+  for (let i=0;i<rig.joints.length;i++) {
+    const [x,y,z]=rig.joints[i].origin;
+    const n=i*16;
+    for(let j=n;j<n+3;j++) out[j+12]-=out[j]*x+out[j+4]*y+out[j+8]*z;
+  }
+  return out;
+}
+
+function vertexColors(avatar) {
+  const colors = avatar.mesh.keys.map(k => parseInt(avatar.palette[k].slice(1),16));
+  const bytes = new Uint8Array(avatar.mesh.slots.length * 3);
+  avatar.mesh.slots.forEach((slot,i) => {
+    const rgb = colors[slot];
+    bytes[i*3]=rgb>>16;
+    bytes[i*3+1]=rgb>>8;
+    bytes[i*3+2]=rgb;
+  });
+  return bytes;
+}
+
+// SPDX-License-Identifier: MIT
+// Two original workshop characters. All dimensions and profiles are authored here.
+
+
+
+
+const core = {ink:'#172434', rubber:'#273c47', metal:'#658488', ceramic:'#fff2d9',
+  brass:'#f5b853', glass:'#102736', light:'#80ffe0', chalk:'#fffbea',
+  hair:'#34262d', skin:'#bd6540', blush:'#873c2d', leather:'#854028'};
+const finishes = {
+  foundry:{coat:'#ee6136', cloth:'#234856', signal:'#ff502c', trim:'#7fccc0'},
+  quay:{coat:'#218e92', cloth:'#263559', signal:'#ffab20', trim:'#ffc76c'},
+  berry:{coat:'#a83e61', cloth:'#343254', signal:'#fe7051', trim:'#a3e6cc'},
+};
+const presets = Object.freeze(Object.keys(finishes));
+const slots = Object.freeze([...Object.keys(core), ...Object.keys(finishes.foundry)]);
+const face = [Math.PI/2], side = [0,0,Math.PI/2];
+const signs = [-1,1];
+
+function designer({attach, loft, pod, shell, block, drum, rim}) {
+  attach('head');
+  loft('skin',[0,.231,.01],[.543,.519,.507],
+    [[-.5,.48,.62,0,.05],[-.405,.82,.85,0,.035],[-.2,.98,.985],[.13,1,1],[.36,.91],[.5,.59]],12,.71);
+  // A low chignon, a swept forelock and a pencil just behind the right ear.
+  pod('hair',[0,.297,-.129],[.617,.585,.422],[.07],12,.78);
+  pod('hair',[0,.45,-.005],[.608,.328,.558],[-.14],12,.85);
+  drum('brass',[-.122,.56,-.175],[.282,.049,.275],[.01,0,.24],10);
+  pod('hair',[-.148,.61,-.182],[.306,.248,.285],[0,0,.27],10);
+  pod('hair',[-.1,.427,.177],[.447,.19,.205],[.12,-.11,.246],10);
+  pod('hair',[.196,.416,.14],[.202,.197,.216],[.1,0,-.52]);
+  for(const s of signs) {
+    pod('skin',[s*.267,.186,.005],[.101,.143,.098],[],6);
+    pod('hair',[s*.257,.323,.073],[.091,.228,.164],[.32],6);
+    block('hair',[s*.109,.335,.26],[.083,.019,.021],[0,s*.23,-s*.09]);
+    rim('ink',[s*.115,.219,.284],.108,.018,.021,14);
+    block('ink',[s*.238,.23,.155],[.022,.021,.268],[0,-s*.19]);
+    drum('brass',[s*.218,.232,.29],[.026,.015,.026],face,6);
+  }
+  block('brass',[0,.222,.29],[.048,.017,.019]);
+  pod('skin',[0,.165,.264],[.065,.066,.068],[],6);
+  for(const s of signs) block('blush',[s*.024,.101,.258],[.054,.012,.012],[0,s*.08,s*.19]);
+  drum('brass',[-.314,.291,-.026],[.027,.262,.027],[.45,0,.078],6);
+  drum('signal',[-.324,.408,.031],[.03,.038,.03],[.45,0,.078],6);
+  attach('eyes');
+  for(const s of signs) {
+    pod('ink',[s*.108,-.003,.002],[.044,.078,.033],[],6);
+    block('chalk',[s*.108-.006,.012,.018],[.011,.015,.005]);
+  }
+  attach('spine');
+  drum('skin',[0,.44,0],[.2,.153,.195],[],10);
+  loft('coat',[0,.18,0],[.449,.486,.342],
+    [[-.5,.85],[-.441,1],[-.31,.979],[.329,.945],[.441,.781],[.5,.563]],8,.43);
+  shell('cloth',[0,.398,0],[.335,.115,.303],[],8,.71);
+  block('brass',[0,.147,.17],[.018,.367,.014]);
+  // Canvas lapels, diagonal strap, pocket, swatch and stitched hem.
+  for(const s of signs) {
+    block('coat',[s*.072,.345,.167],[.118,.093,.041],[.017,s*.1,s*.42]);
+    block('leather',[s*.143,.054,.172],[.107,.092,.028],[0,s*.14]);
+    block('brass',[s*.143,.082,.185],[.028,.015,.014],[0,s*.14]);
+  }
+  block('ceramic',[.003,.193,.2],[.055,.554,.025],[0,0,-.774]);
+  block('leather',[.129,.327,.213],[.081,.068,.027],[0,0,-.774]);
+  block('brass',[.129,.327,.23],[.042,.03,.014],[0,0,-.774]);
+  block('cloth',[-.119,.252,.177],[.109,.076,.015]);
+  block('trim',[-.115,.26,.189],[.061,.015,.008]);
+  // A folded pattern in a capped case crosses the back.
+  drum('leather',[0,.173,-.207],[.117,.698,.117],[0,0,-.87]);
+  for(const s of signs) drum('brass',[s*.257,.173+s*.217,-.207],[.13,.055,.13],[0,0,-.87]);
+}
+
+function chief({attach, loft, pod, shell, drum, block}) {
+  attach('head');
+  // Enamel bell silhouette with an inset smoked lens and offset semaphore flag.
+  loft('ceramic',[0,.226,-.012],[.694,.505,.524],
+    [[-.5,.74,.8],[-.413,.966,.949],[-.225,1],[.232,.956,.969],[.395,.857,.883],[.5,.641,.629]],12,.425);
+  shell('metal',[0,.221,.203],[.594,.108,.334],face,12,.482);
+  shell('glass',[0,.223,.227],[.562,.105,.3],face,12,.461);
+  for(const s of signs) {
+    drum('rubber',[s*.337,.193,-.015],[.227,.054,.227],side,10);
+    drum('brass',[s*.369,.193,-.015],[.171,.037,.171],side,10);
+    drum('signal',[s*.392,.193,-.015],[.1,.018,.1],side);
+    block('ceramic',[s*.403,.193,-.015],[.009,.018,.065],[s*.65]);
+    block('metal',[s*.116,.047,.233],[.074,.017,.018],[0,s*.19]);
+  }
+  shell('rubber',[-.137,.46,-.021],[.146,.07,.138]);
+  drum('brass',[-.137,.541,-.021],[.045,.139,.045],[],6);
+  shell('signal',[-.212,.604,-.021],[.231,.105,.074],[0,0,-.147],8,.38);
+  block('ceramic',[-.257,.606,.017],[.036,.087,.01],[0,0,-.147]);
+  // Split brass registration mark above the lens.
+  for(const s of signs) block('brass',[s*.027,.409,.224],[.065,.023,.025],[.31,0,-s*.43]);
+  for(const s of signs) {
+    block('metal',[s*.123,.143,-.268],[.124,.018,.015],[0,-s*.11]);
+    block('metal',[s*.123,.187,-.268],[.124,.018,.015],[0,-s*.11]);
+  }
+  drum('brass',[0,.284,-.276],[.082,.015,.082],face);
+  block('metal',[0,.284,-.286],[.048,.011,.008],[0,0,.66]);
+  attach('eyes');
+  for(const s of signs) shell('light',[s*.097,0,.029],[.061,.108,.029],[],8,.94);
+  attach('spine');
+  drum('rubber',[0,.335,0],[.213,.149,.219],[],10);
+  loft('cloth',[0,.125,0],[.448,.381,.348],
+    [[-.5,.754],[-.4,.92],[-.25,.95],[.267,1],[.428,.895],[.5,.7]],8,.51);
+  shell('ceramic',[0,.134,.102],[.365,.294,.17],[],8,.48);
+  shell('signal',[0,.309,0],[.438,.084,.396],[0,0,.039],10,.74);
+  block('signal',[-.142,.25,.189],[.085,.171,.046],[0,0,-.286]);
+  for(let i=0;i<2;i++) for(const s of signs)
+    block('brass',[s*.041,.091+i*.056,.198],[.097,.032,.022],[0,0,-s*.44]);
+  shell('rubber',[0,.168,-.166],[.276,.271,.129]);
+  for(let i=0;i<3;i++) block('metal',[0,.116+i*.049,-.239],[.177,.016,.02]);
+}
+
+function limbs({attach, drum, shell, block, pod}, rig) {
+  const h = rig.role === 'human', {thigh, shin, arm, forearm} = rig;
+  attach('folio');
+  shell('leather',[0,0,0],[.327,.227,.043]);
+  block('ceramic',[0,0,-.023],[.302,.207,.016]);
+  block('brass',[-.115,0,.022],[.019,.221,.009]);
+  block('brass',[-.115,0,-.033],[.019,.207,.012]);
+  block('brass',[0,0,.024],[.063,.063,.009],[0,0,Math.PI/4]);
+  block('leather',[0,0,.03],[.032,.032,.007],[0,0,Math.PI/4]);
+  block('signal',[.078,-.077,-.032],[.021,.12,.013]);
+  attach('hips');
+  shell('cloth',[0,-.025,0],[h?.412:.382,h?.186:.142,h?.312:.265]);
+  for(const s of signs) {
+    const sideName = s<0?'right':'left';
+    const on = part => attach(sideName+part);
+    on('Thigh');
+    shell(h?'cloth':'metal',[0,-thigh*.442,0],[h?.198:.122,thigh*1.27,h?.268:.129]);
+    on('Knee');
+    shell(h?'cloth':'ceramic',[0,-shin*.447,0],[h?.185:.167,shin*1.27,h?.221:.179]);
+    if(h) block('rubber',[0,-.024,.107],[.125,.108,.03]);
+    else drum('brass',[0,-.025,.09],[.074,.02,.074],face);
+    on('Foot');
+    shell('rubber',[0,h?-.0845:-.0795,.043],[.211,.081,.339]);
+    shell(h?'leather':'cloth',[0,h?-.039:-.038,.039],[.206,.128,.332],[],8,.57);
+    block(h?'brass':'signal',[0,-.019,.208],[.111,.029,.017]);
+    block('rubber',[0,-.065,.209],[.143,.02,.018]);
+    on('Arm');
+    if(!h) drum('metal',[0,-arm*.426,0],[.096,arm*1.16,.096]);
+    shell(h?'coat':'ceramic',[0,-arm*(h?.388:.213),0],[h?.174:.18,arm*(h?1.328:.907),h?.236:.203]);
+    block(h?'trim':'signal',[s*.09,-arm*.328,0],[.013,.038,.123]);
+    on('Elbow');
+    if(!h) pod('rubber',[0,0,0],[.137,.137,.139],[],6);
+    shell(h?'coat':'ceramic',[0,-forearm*.43,0],[.152,forearm*1.18,.175]);
+    shell(h?'ceramic':'signal',[0,-forearm*.85,0],[.169,.081,.19]);
+    on('Hand');
+    const glove = h?'leather':'rubber';
+    shell(glove,[0,-.045,0],[.12,h?.139:.121,.134]);
+    pod(glove,[-s*.047,-.047,.052],[.064,.084,.076],[],6);
+    on('Index');
+    shell(glove,[0,-.063,0],[.05,.133,.049],[],6,.8);
+  }
+}
+
+function selectPalette(preset='foundry', colors={}) {
+  if (!presets.includes(preset)) throw new RangeError('Unknown preset');
+  for(const [slot,hex] of Object.entries(colors)) {
+    if (!slots.includes(slot) || typeof hex !== 'string' || !/^#[a-f\d]{6}$/i.test(hex))
+      throw new RangeError('Expected a known finish and #rrggbb');
+  }
+  return Object.freeze({...core,...finishes[preset],...colors});
+}
+
+function createAvatar({role='human', preset='foundry', colors={}}={}) {
+  const rig = createRig(role);
+  const palette = selectPalette(preset,colors);
+  const mesh = geometry(rig,palette);
+  if(role==='human') designer(mesh);
+  else chief(mesh);
+  limbs(mesh,rig);
+  return {rig,preset,palette,mesh:mesh.finish()};
+}
+
+
+// SPDX-License-Identifier: MIT
+// Only the standalone viewer uses this renderer. The avatar kit owns no drawing loop.
+
+
+function startStage(canvas) {
+  const gl = canvas.getContext('webgl2', {antialias:true,alpha:true});
+  const draw = gl ? gpuStage(gl) : cpuStage(canvas);
+  return (entries, seconds, reducedMotion, pitch, scale, floor) => {
+    const ratio = Math.min(window.devicePixelRatio || 1, gl ? 2 : 1.25, 1850/canvas.clientWidth);
+    const width = Math.max(1,Math.round(canvas.clientWidth*ratio));
+    const height = Math.max(1,Math.round(canvas.clientHeight*ratio));
+    if(canvas.width!==width || canvas.height!==height) {
+      canvas.width=width;
+      canvas.height=height;
+    }
+    for(const e of entries) {
+      const pose=samplePose(e.avatar.rig, e.cue, seconds, {reducedMotion});
+      e.skin=skinMatrices(e.avatar.rig,pose,e.skin);
+    }
+    draw(entries,pitch,scale*ratio,floor*ratio,width,height);
+  };
+}
+
+function gpuStage(gl) {
+  const program = gl.createProgram();
+  function attach(type,source) {
+    const s=gl.createShader(type);
+    gl.shaderSource(s,source);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program,s);
+    gl.deleteShader(s);
+  }
+  attach(gl.VERTEX_SHADER,`#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 point;
+    layout(location=1) in vec3 normal;
+    layout(location=2) in vec3 color;
+    layout(location=3) in float joint;
+    layout(location=4) in vec2 finish;
+    uniform mat4 skin[19];
+    uniform vec4 frame;
+    uniform vec2 angles;
+    out vec3 N;
+    out vec3 base;
+    out vec2 surface;
+    out float height;
+    void main() {
+      mat4 m=skin[int(joint)];
+      float a=cos(angles.x), b=sin(angles.x), c=cos(angles.y), d=sin(angles.y);
+      mat3 yaw=mat3(a,0.,-b, 0.,1.,0., b,0.,a);
+      vec3 pos=yaw*(m*vec4(point,1.)).xyz;
+      N=yaw*transpose(inverse(mat3(m)))*normal;
+      base=color;
+      height=pos.y;
+      surface=finish;
+      gl_Position=vec4(pos.x*frame.x+frame.z,(pos.y*c-pos.z*d)*frame.y+frame.w,
+        -.32*(pos.y*d+pos.z*c),1.);
+    }`);
+  attach(gl.FRAGMENT_SHADER,`#version 300 es
+    precision highp float;
+    in vec3 N;
+    in vec3 base;
+    in vec2 surface;
+    in float height;
+    out vec4 pixel;
+    void main() {
+      vec3 n=normalize(N);
+      vec3 key=normalize(vec3(-.62,.78,.67));
+      vec3 halfway=normalize(key+vec3(0.,.18,1.));
+      float light=max(dot(key,n),0.);
+      float edge=pow(max(0.,dot(n,normalize(vec3(.85,.55,-.52)))),3.);
+      float gloss=pow(max(0.,dot(n,halfway)),mix(16.,57.,surface.x));
+      vec3 ambient=mix(vec3(.52,.47,.45),vec3(.78,.83,.86),n.y*.5+.5);
+      vec3 lit=base*(ambient+light*vec3(.415,.39,.35));
+      lit+=edge*vec3(.35,.3,.22)+gloss*mix(.054,.28,surface.x);
+      lit*=.82+.18*smoothstep(.0,.19,height);
+      pixel=vec4(mix(lit,base,surface.y),1.);
+    }`);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  const uniform = key => gl.getUniformLocation(program,key);
+  const skin=uniform('skin[0]'), frame=uniform('frame'), angles=uniform('angles');
+  const models = new Map();
+  function prepare(avatar) {
+    const mesh = avatar.mesh;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buffers=[];
+    function upload(data,target=gl.ARRAY_BUFFER) {
+      const b=gl.createBuffer();
+      buffers.push(b);
+      gl.bindBuffer(target,b);
+      gl.bufferData(target,data,gl.STATIC_DRAW);
+    }
+    function attribute(loc,data,count,type=gl.FLOAT,normalized=false) {
+      upload(data);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc,count,type,normalized,0,0);
+    }
+    const finishes = new Uint8Array(mesh.slots.length*2);
+    mesh.slots.forEach((s,i) => {
+      const name=mesh.keys[s];
+      finishes[i*2]=['ceramic','glass','metal','brass','signal'].includes(name) ? 205 : 0;
+      finishes[i*2+1]=name==='light' ? 255 : 0;
+    });
+    attribute(0,mesh.positions,3);
+    attribute(1,mesh.normals,3);
+    attribute(2,vertexColors(avatar),3,gl.UNSIGNED_BYTE,true);
+    attribute(3,mesh.joints,1,gl.UNSIGNED_BYTE);
+    attribute(4,finishes,2,gl.UNSIGNED_BYTE,true);
+    upload(mesh.indices,gl.ELEMENT_ARRAY_BUFFER);
+    return {vao,buffers};
+  }
+  return (entries,pitch,scale,floor,width,height) => {
+    gl.viewport(0,0,width,height);
+    gl.clearColor(0,0,0,0);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(program);
+    for(const [a,{vao,buffers}] of models) {
+      if(entries.some(e => e.avatar===a)) continue;
+      gl.deleteVertexArray(vao);
+      for(const b of buffers) gl.deleteBuffer(b);
+      models.delete(a);
+    }
+    for(const {avatar,skin:bones,yaw,x} of entries) {
+      if(!models.has(avatar)) models.set(avatar,prepare(avatar));
+      gl.bindVertexArray(models.get(avatar).vao);
+      gl.uniformMatrix4fv(skin,false,bones);
+      gl.uniform4f(frame,2*scale/width,2*scale/height,x*2-1,1-floor*2/height);
+      gl.uniform2f(angles,yaw,pitch);
+      gl.drawElements(gl.TRIANGLES,avatar.mesh.indices.length,gl.UNSIGNED_SHORT,0);
+    }
+  };
+}
+
+// Portable software path with a depth buffer when WebGL is disabled.
+function cpuStage(canvas) {
+  const ctx=canvas.getContext('2d');
+  const models = new WeakMap();
+  let pixels, depth;
+  return (entries,pitch,scale,floor,w,h) => {
+    if(!pixels || pixels.width!==w || pixels.height!==h) {
+      pixels=ctx.createImageData(w,h);
+      depth=new Float32Array(w*h);
+    }
+    const data=pixels.data;
+    data.fill(0);
+    depth.fill(-10);
+    const cp=Math.cos(pitch), sp=Math.sin(pitch);
+    for (const {avatar,skin:m,yaw,x:offset} of entries) {
+      const {positions:p,normals:n,indices:idx,joints:b}=avatar.mesh;
+      if(!models.has(avatar)) models.set(avatar,{v:new Float32Array(b.length*4),colors:vertexColors(avatar)});
+      const {v,colors}=models.get(avatar);
+      const cy=Math.cos(yaw), sy=Math.sin(yaw);
+      for(let i=0;i<b.length;i++) {
+        const k=b[i]*16, j=i*3, l=i*4;
+        const X=p[j], Y=p[j+1], Z=p[j+2];
+        const x=m[k]*X+m[k+4]*Y+m[k+8]*Z+m[k+12];
+        const y=m[k+1]*X+m[k+5]*Y+m[k+9]*Z+m[k+13];
+        const z=m[k+2]*X+m[k+6]*Y+m[k+10]*Z+m[k+14];
+        const a=m[k]*n[j]+m[k+4]*n[j+1]+m[k+8]*n[j+2];
+        const d=m[k+1]*n[j]+m[k+5]*n[j+1]+m[k+9]*n[j+2];
+        const c=m[k+2]*n[j]+m[k+6]*n[j+1]+m[k+10]*n[j+2];
+        const rz=cy*z-sy*x;
+        v[l]=offset*w+scale*(cy*x+sy*z);
+        v[l+1]=floor-scale*(cp*y-sp*rz);
+        v[l+2]=cp*rz+sp*y;
+        v[l+3]=.65+.15*d+.34*Math.max(0,-.62*(a*cy+c*sy)+.78*d+.67*(c*cy-a*sy));
+      }
+      for(let f=0;f<idx.length;f+=3) {
+        const a=4*idx[f], b=4*idx[f+1], c=4*idx[f+2], base=3*idx[f];
+        const x=v[a], y=v[a+1], xx=v[b], yy=v[b+1], xxx=v[c], yyy=v[c+1];
+        const det=(xx-x)*(yyy-y)-(xxx-x)*(yy-y);
+        if(det>=-.00001) continue;
+        const x0=Math.max(0,Math.floor(Math.min(x,xx,xxx))), x1=Math.min(w-1,Math.ceil(Math.max(x,xx,xxx)));
+        const y0=Math.max(0,Math.floor(Math.min(y,yy,yyy))), y1=Math.min(h-1,Math.ceil(Math.max(y,yy,yyy)));
+        for(let j=y0;j<=y1;j++) for(let i=x0;i<=x1;i++) {
+          const dx=i+.5-x, dy=j+.5-y;
+          const t=(dx*(yyy-y)-dy*(xxx-x))/det, u=(dy*(xx-x)-dx*(yy-y))/det, s=1-t-u;
+          if(t<0 || u<0 || s<0) continue;
+          const z=s*v[a+2]+t*v[b+2]+u*v[c+2], loc=j*w+i;
+          if(z<=depth[loc]) continue;
+          depth[loc]=z;
+          const light=s*v[a+3]+t*v[b+3]+u*v[c+3], o=loc*4;
+          data[o]=light*colors[base];
+          data[o+1]=light*colors[base+1];
+          data[o+2]=light*colors[base+2];
+          data[o+3]=255;
+        }
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+  };
+}
+
+// SPDX-License-Identifier: MIT
+
+
+
+const el = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+const scene = canvas.parentElement;
+const marks = document.querySelectorAll('.mark');
+const aims = document.querySelectorAll('.aim');
+const labels = document.querySelectorAll('.scene-caption');
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+const models = roles.map(role => createAvatar({role}));
+const opts = {role:'pair', preset:'foundry', action:'idle', target:'visible'};
+let drawStage=startStage(canvas), reduced=media.matches, orbit=0, pitch=.137;
+let entries=[], frame=0, scale=1, floor=0, start=performance.now(), elapsed=0, lastPaint=-100;
+const descriptions = {
+  idle:'At rest. Choose a gesture to see how it responds to the target.',
+  follow:'Walking in place. The host controls travel through the world.',
+  point:'Each hand points at a synthetic marker. Hide the target to return to idle.',
+  inspect:'The crew consults a blank field book. No work status is inferred.'
+};
+const names=['Human designer with a pencil and brass spectacles','Porcelain crew chief with a signal flag and luminous eyes'];
+
+for(const preset of presets) {
+  const btn=document.createElement('button');
+  btn.dataset.value=preset;
+  const row=document.createElement('span');
+  row.className='palette';
+  row.setAttribute('aria-hidden','true');
+  const palette=selectPalette(preset);
+  for(const key of ['cloth','coat','trim']) {
+    const dot=document.createElement('i');
+    dot.style.setProperty('--sample',palette[key]);
+    row.append(dot);
+  }
+  btn.append(row,preset[0].toUpperCase()+preset.slice(1));
+  document.querySelector('.swatches').append(btn);
+}
+
+// Project a synthetic marker along the requested bearing from the index joint.
+// It belongs to this turntable only, never to the model or the work record.
+function aim(e) {
+  const {bearing,elevation}=e.cue.target, rig=e.avatar.rig;
+  const index=rig.joints.findIndex(j=>j.name===(bearing<0?'rightIndex':'leftIndex'));
+  const m=e.skin, k=index*16;
+  const [x,y,z]=rig.joints[index].origin;
+  const [sx,sy,sz]=[0,1,2].map(i=>x*m[k+i]+y*m[k+4+i]+z*m[k+8+i]+m[k+12+i]);
+  const distance=.263, reach=distance*Math.cos(elevation);
+  const ax=sx*Math.cos(e.yaw)+sz*Math.sin(e.yaw)+reach*Math.sin(e.yaw+bearing);
+  const ay=sy+distance*Math.sin(elevation);
+  const az=sz*Math.cos(e.yaw)-sx*Math.sin(e.yaw)+reach*Math.cos(e.yaw+bearing);
+  const el=aims[e.i];
+  el.style.left=e.x*canvas.clientWidth+ax*scale+'px';
+  el.style.top=floor-(ay*Math.cos(pitch)-az*Math.sin(pitch))*scale+'px';
+}
+
+function render() {
+  if(!entries.length || document.hidden) return;
+  for(const e of entries) e.yaw=orbit+e.rest;
+  drawStage(entries,elapsed,reduced,pitch,scale,floor);
+  if(resolveAction(entries[0].cue)==='point') entries.forEach(aim);
+}
+
+function animate(now) {
+  frame=0;
+  if(reduced || document.hidden) return;
+  if(now-lastPaint>=1000/32) {
+    elapsed=(now-start)*.001;
+    lastPaint=now;
+    render();
+  }
+  frame=requestAnimationFrame(animate);
+}
+
+function schedule() {
+  cancelAnimationFrame(frame);
+  frame=0;
+  start=performance.now()-elapsed*1000;
+  render();
+  if(!reduced && !document.hidden) frame=requestAnimationFrame(animate);
+}
+
+function layout() {
+  const w=canvas.clientWidth, h=canvas.clientHeight;
+  if(!w || !h) return;
+  const pair=entries.length===2;
+  const pointing=resolveAction(entries[0].cue)==='point';
+  const height=opts.role==='chief'?1.51:1.94;
+  scale=Math.min((h-43)/(height+.17),w/(pointing?(pair?4.05:2.34):(pair?3.6:1.91)));
+  floor=(h+height*scale-.18*scale-14)/2;
+  const spread=Math.min(.235,scale*(pointing?.847:.74)/w);
+  scene.style.setProperty('--unit',scale+'px');
+  scene.style.setProperty('--base',floor+'px');
+  for(const e of entries) {
+    e.x=pair ? .5+(e.i===0?-spread:spread) : .5;
+    marks[e.i].style.left=labels[e.i].style.left=100*e.x+'%';
+  }
+  render();
+}
+
+function update() {
+  document.querySelectorAll('[data-key]').forEach(group => {
+    for (const btn of group.querySelectorAll('button'))
+      btn.setAttribute('aria-pressed', String(opts[group.dataset.key]===btn.dataset.value));
+  });
+  el('motion').setAttribute('aria-checked',String(reduced));
+  const pair=opts.role==='pair';
+  entries=[];
+  models.forEach((model,i) => {
+    const show=pair || model.rig.role===opts.role;
+    marks[i].hidden=labels[i].hidden=!show;
+    aims[i].hidden=true;
+    if(!show) return;
+    const sign=i===0?1:-1;
+    const cue={action:opts.action,target:{
+      known:true, visible:opts.target!=='hidden', current:opts.target!=='stale',
+      bearing:sign*(opts.action==='point'?1.02:.31), elevation:opts.action==='point'?.075:0,
+    }};
+    aims[i].hidden=resolveAction(cue)!=='point';
+    if(model.preset!==opts.preset)
+      models[i]={...model,preset:opts.preset,palette:selectPalette(opts.preset)};
+    entries.push({avatar:models[i],cue,rest:sign*(pair?.295:.23),i});
+  });
+  const action=resolveAction(entries[0].cue);
+  const reason=opts.target==='hidden'?'hidden':'stale';
+  const hint=opts.target!=='visible' ? 'Idle because the target is '+reason+'. The selected gesture is held back.'
+    : reduced && action==='follow' ? 'A still stride represents follow with reduced motion on.' : descriptions[action];
+  el('hint').textContent=hint;
+  const tris=entries.reduce((sum,e)=>sum+e.avatar.mesh.indices.length/3,0);
+  el('budget').textContent=entries.length+(pair?' avatars':' avatar')+'  /  '+tris.toLocaleString('en-US')+' triangles  /  0 textures';
+  canvas.setAttribute('aria-label',entries.map(e=>names[e.i]).join(' and ')+'. '+
+    opts.preset+' finish. Gesture '+action+'. '+(reduced?'Still pose.':''));
+  canvas.dataset.action=action;
+  layout();
+  schedule();
+}
+
+document.querySelectorAll('[data-key]').forEach(group=>group.addEventListener('click', event=>{
+  const button=event.target.closest('button');
+  if(!button || opts[group.dataset.key]===button.dataset.value) return;
+  opts[group.dataset.key]=button.dataset.value;
+  if(group.dataset.key==='action') elapsed=0;
+  update();
+}));
+el('motion').addEventListener('click',()=>{reduced=!reduced;update()});
+media.addEventListener('change',event=>{reduced=event.matches;update()});
+document.addEventListener('visibilitychange',schedule);
+canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();cancelAnimationFrame(frame)});
+canvas.addEventListener('webglcontextrestored',()=>{drawStage=startStage(canvas);schedule()});
+const rotate=step=>{orbit=(orbit+step)%(2*Math.PI);render()};
+const center=()=>{orbit=0;pitch=.137;render()};
+el('left').onclick=()=>rotate(-Math.PI/8);
+el('right').onclick=()=>rotate(Math.PI/8);
+el('home').onclick=center;
+canvas.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft') rotate(-Math.PI/12);
+  else if(e.key==='ArrowRight') rotate(Math.PI/12);
+  else if(e.key==='Home') center();
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown') {
+    pitch=Math.max(.04,Math.min(.42,pitch+(e.key==='ArrowUp'?.055:-.055)));
+    render();
+  } else return;
+  e.preventDefault();
+});
+let drag;
+canvas.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0) return;
+  drag={x:event.clientX,y:event.clientY,orbit,pitch,id:event.pointerId};
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drag || drag.id!==e.pointerId) return;
+  orbit=drag.orbit+(e.clientX-drag.x)*6/canvas.clientWidth;
+  pitch=Math.max(.04,Math.min(.42,drag.pitch+(e.clientY-drag.y)*.002));
+  render();
+});
+canvas.addEventListener('lostpointercapture',()=>{drag=null});
+new ResizeObserver(layout).observe(canvas);
+update();
+
+})();
+</script>
+</body>
+</html>

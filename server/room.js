@@ -40,12 +40,17 @@ export class Rooms {
   }
 
   create(body) {
-    exact(body, 'mode', 'profile');
+    const observe=Object.hasOwn(body ?? {},'observe');
+    if (observe) {
+      exact(body,'mode','profile','observe');
+      check(this.mirror && this.mirror.pin===body.observe, 'Invalid observer capability.',403);
+      check(![...this.rooms].some(r=>r.observe),'An observer room is already open.',409);
+    } else exact(body,'mode','profile');
     check(['solo', 'duo'].includes(body.mode));
     check(this.rooms.size < MAX_ROOMS, 'The yard is full. Try again later.', 503);
     const owner = profile(body.profile);
     const room = {
-      players: [], members: [], lastActive: this.now(), mode: body.mode, key: null,
+      observe, players: [], members: [], lastActive: this.now(), mode: body.mode, key: null,
       step: 0, run: 1, misses: 0, events: [], seq: 0, revision: 0, eventId: 0, sent: 0
     };
     if (body.mode === 'duo') {
@@ -96,7 +101,7 @@ export class Rooms {
     const complete = room.step === stations.length;
     const current = Math.min(room.step, stations.length - 1);
     return {
-      protocol: 1, seq: room.seq, revision: room.revision, seat: member.seat, mode: room.mode,
+      protocol: 1, serverTime: this.now(), seq: room.seq, revision: room.revision, seat: member.seat, mode: room.mode,
       key: member.seat === 0 ? room.key : null, players: room.players,
       game: {
         step: room.step, run: room.run, misses: room.misses, complete,
@@ -105,7 +110,7 @@ export class Rooms {
       },
       events: room.events,
       evidence: { ...recording, frames: recording.frames.slice(0, current + 1) },
-      mirror: this.mirror?.snapshot() ?? null
+      mirror: room.observe ? this.mirror.snapshot() : null
     };
   }
 

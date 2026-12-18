@@ -27,6 +27,7 @@
     <div class="eyebrow"><span></span> The Living Atlas &nbsp;/&nbsp; Chapter I</div>
     <h1>The Switchyard</h1>
     <p class="lead">A train waits at the edge of night. Read the signals with your chief and bring the eastern line back to life.</p>
+    <p id="observerMode" hidden>Host view · Read-only observer attached</p>
     <form id="setup">
       <div id="modes" role="group" aria-label="Room mode">
         <button type="button" data-mode="duo" aria-pressed="true">Host a duo</button>
@@ -50,6 +51,7 @@
   <div id="attribution">Public replay &nbsp; / &nbsp; Phantom #14518</div>
   <section id="play" hidden aria-label="Your shift">
     <div id="route"></div>
+    <button id="feed" hidden></button>
     <div id="tags"></div>
     <div id="players"></div>
     <div id="linkstate" role="status" hidden>Reconnecting · Signals paused</div>

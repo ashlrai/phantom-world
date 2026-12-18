@@ -1,6 +1,7 @@
 import { stations, suits, shells, tints, signs, distance, onFloor, reach, floor } from './map.js';
 import { request, subscribe } from './net.js';
 import { createScene } from './art/index.js';
+import { visualState, viewOfMirror } from './projection.js';
 import { instrument } from './sound.js';
 
 const $ = id => document.getElementById(id);
@@ -32,6 +33,11 @@ function link(label, url) {
   return a;
 }
 
+const observerPin=/^#observe=([A-Za-z0-9_-]{32})$/.exec(location.hash)?.[1];
+if(observerPin) {
+  history.replaceState(null,'',location.pathname);
+  $('observerMode').hidden=false;
+}
 const scene = createScene($('yard'));
 const sound = instrument();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,6 +46,23 @@ let latest = 0, dialog = '', messageTimer, prevHud = '', busy = false;
 const keys = new Set();
 const names = [], labels = [], route = [], sprites = [];
 const memory = 'phantom-world:seat:v1';
+let receivedAt=0, observerView=null, priorFeed='';
+function syncMirror() {
+  if (!state || !online) { observerView=null; $('feed').hidden=true; return; }
+  const at=state.serverTime+Math.max(0,performance.now()-receivedAt);
+  observerView=viewOfMirror(state.mirror,at);
+  $('feed').hidden=!observerView;
+  if (observerView) {
+    const labels={exercise:'Exercise','signed-observer':'Observer','unsigned-export':'Export',unavailable:'Feed'};
+    const next=JSON.stringify(observerView);
+    if (next!==priorFeed || !$('feed').textContent) {
+      priorFeed=next;
+      $('feed').textContent=labels[observerView.source]+' · '+observerView.status;
+      if (dialog==='mirror' || dialog==='shift') fillSheet();
+    }
+  }
+}
+setInterval(syncMirror,250);
 const myActor = () => state.players[state.seat];
 const target = () => stations[state.game.step];
 
@@ -61,6 +84,7 @@ $('sheet').addEventListener('click', e => { if (e.target === $('sheet') && e.off
 $('dismiss').onclick = dismiss;
 $('help').onclick = () => openSheet('help');
 $('crew').onclick = () => openSheet('crew');
+$('feed').onclick = () => openSheet('mirror');
 $('lens').onclick = () => openSheet('shift');
 $('comms').onclick = () => openSheet('signal');
 $('showKey').onclick = () => openSheet('key');
@@ -106,8 +130,12 @@ function fillSheet() {
     page.append(links);
     note('17 Dec 2026 · Recorded GitHub events. Later pulses are withheld at Relay to exercise an unknown state. Opening a source reveals the outcome.');
     page.append(el('h3','Phantom mirror'));
-    if (!state.mirror) note('No opted-in feed. Compute and live fleet work are unknown.');
-    else describeMirror(page, state.mirror);
+    if (!observerView) note('No opted-in feed. Compute and live fleet work are unknown.');
+    else page.append(actions(button('Inspect separate feed',()=>openSheet('mirror'))));
+  } else if (dialog === 'mirror') {
+    heading('Read-only · Separate from replay','Phantom mirror');
+    if(!online || !observerView) note('Connection lost. All live signals are unknown.');
+    else describeMirror(page,observerView);
   } else if (dialog === 'key') {
     heading('Duo · Private to this room', 'Second seat');
     if (state.key) {
@@ -148,11 +176,37 @@ function fillSheet() {
 }
 
 function describeMirror(page, mirror) {
-  page.append(row('Read-only feed', mirror.status));
+  const origin = { exercise:'Synthetic exercise', 'signed-observer':'Signed observer',
+    'unsigned-export':'Unsigned host export', unavailable:'No observation' };
+  page.append(row('Source',origin[mirror.source]),row('Work',mirror.status),el('p',mirror.reason));
+  if (mirror.source!=='signed-observer') page.append(el('p','Unverified input. No evidence of a completed job or publication.'));
+  if(mirror.attempt) page.append(row('Revision / attempt',mirror.revision+' / '+mirror.attempt),
+    row('Candidate',mirror.head.slice(0,12)),row('Worker claim',mirror.claimed?'observed':'unknown'));
+  if(mirror.commit) page.append(row('Observer-reported merge',mirror.commit.slice(0,12)));
+  page.append(el('h3','Opted-in compute'));
+  if(!mirror.nodes.length) page.append(el('p','No current capacity observation.'));
+  for (const n of mirror.nodes) {
+    page.append(row('Node '+n.slot, n.status));
+    if(n.capacity) {
+      const {busy,lanes,free}=n.capacity;
+      const meter=el('div',undefined,'meter'), fill=el('i');
+      fill.style.width=(lanes ? 100*busy/lanes : 0)+'%';
+      meter.append(fill);
+      page.append(meter,el('p',busy+' busy · '+free+' free · '+lanes+' observed lanes'));
+    }
+  }
+  if(mirror.clocks) {
+    page.append(el('h3','Recorded medians'));
+    for(const [name,ms] of Object.entries(mirror.clocks.medians)) {
+      page.append(row(name.replaceAll('_',' '),ms===null?'unmeasured':ms+' ms'));
+    }
+  }
+  page.append(el('p','This feed is independent of player actions. It cannot dispatch work or change the replay.'));
 }
 
 function selectMode(selected) {
   mode = selected;
+  $('observerMode').hidden = !observerPin || mode==='join';
   for (const tab of $('modes').children) tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
   $('keyrow').hidden = mode !== 'join';
   $('key').required = mode === 'join';
@@ -188,7 +242,7 @@ $('setup').onsubmit = async e => {
   $('enter').disabled = true;
   try {
     const join = mode === 'join';
-    const room = await request(join ? 'join' : 'create', { ...join ? { key: $('key').value.trim() } : { mode }, profile: profile() });
+    const room = await request(join ? 'join' : 'create', { ...join ? { key: $('key').value.trim() } : { mode, ...(observerPin ? { observe:observerPin } : {}) }, profile: profile() });
     $('key').value = '';
     connect(room.token);
   } catch (e) { toast(e.message); }
@@ -230,6 +284,7 @@ function snapshot(next) {
   const last = next.events.at(-1);
   const changed = !online || first || latest !== last.id || next.players.some((p,i) => state.players[i]?.online !== p.online);
   state = next; online = true;
+  receivedAt=performance.now(); syncMirror();
   if (first) {
     $('entry').hidden = true; $('play').hidden = false; $('crew').hidden = $('lens').hidden = false;
     document.body.classList.add('playing');
@@ -247,7 +302,7 @@ function snapshot(next) {
   }
   latest = last.id;
   if (dialog === 'key' && !state.key) dismiss();
-  if (dialog && (changed || dialog === 'shift')) fillSheet();
+  if (dialog && changed) fillSheet();
   updateHud(changed);
 }
 
@@ -373,7 +428,7 @@ function draw(ms) {
     if (a.moving) a.heading = Math.atan2(dx,dz);
     return a;
   }) : [{ ...profile(), x:0, z:1.7, seat:0, online:true, heading:0 }];
-  scene.draw({ width:innerWidth, height:innerHeight, time:reduced.matches ? 0 : ms / 1000, dt,
+  scene.draw({ ...visualState(state,online,observerView), width:innerWidth, height:innerHeight, time:reduced.matches ? 0 : ms / 1000, dt,
     actors, lobby:!state, step:state?.game.step ?? 0, shift:dialog === 'shift', online });
   if (state) {
     for (const [i,s] of stations.entries()) position(labels[i], scene.project(s.x, 1.4, s.z));
@@ -391,4 +446,4 @@ function draw(ms) {
 }
 requestAnimationFrame(draw);
 const saved = sessionStorage.getItem(memory);
-if (saved) connect(saved);
+if (saved && !observerPin) connect(saved);

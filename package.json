@@ -1,7 +1,7 @@
 {
   "name": "phantom-world",
   "version": "0.1.0",
-  "description": "A read-only multiplayer companion to Phantom. Chapter I · The Switchyard",
+  "description": "A read-only multiplayer companion to Phantom. Chapter I \u00b7 The Switchyard",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -12,6 +12,7 @@
     "start": "node server/main.js",
     "test": "node --test test/*.test.js",
     "replay": "node scripts/replay.js",
-    "smoke": "node scripts/two-clients.js"
+    "smoke": "node scripts/two-clients.js",
+    "observe:demo": "node scripts/demo.js"
   }
 }

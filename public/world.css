@@ -133,3 +133,9 @@ dialog::backdrop{background:#0209158c;backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .playing #attribution{bottom:106px}
+
+#observerMode{margin:11px 0;color:var(--mint);font-size:13px}
+#feed{position:absolute;top:81px;left:var(--edge);font:12px var(--mono);color:var(--mint);box-shadow:0 3px 16px #04142755}
+#content .meter{height:6px;background:#273750;border-radius:4px;margin:10px 0;overflow:hidden}
+#content .meter i{display:block;background:var(--mint);height:100%}
+@media(max-width:860px){#feed{top:117px;font-size:10px;padding:5px 8px;min-height:30px}}

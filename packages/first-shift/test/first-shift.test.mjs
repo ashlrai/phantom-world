@@ -70,14 +70,17 @@ test('signal uses the matching recorded cut, keeps the rail closed on unknown an
   }
 });
 
-test('first visit uses one existing moment and one fixed, isolated source link', () => {
+test('first visit uses one existing moment and two fixed, isolated source links', () => {
   assert.equal(edition.split('id="moment"').length, 2);
   assert.ok(edition.includes('const publicCheck = null;'));
   const links = [...edition.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>/g)];
-  assert.equal(links.length, 1);
+  assert.equal(links.length, 2);
   assert.equal(links[0][1], 'https://github.com/ashlrai/phantom/pull/14518');
-  assert.match(links[0][0], /rel="noopener noreferrer"/);
-  assert.match(links[0][0], /referrerpolicy="no-referrer"/);
+  assert.equal(links[1][1], 'https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937');
+  for (const [anchor] of links) {
+    assert.match(anchor, /rel="noopener noreferrer"/);
+    assert.match(anchor, /referrerpolicy="no-referrer"/);
+  }
   assert.doesNotMatch(edition, /\bfetch\(|XMLHttpRequest|WebSocket/);
 });
 

@@ -22,9 +22,9 @@
   </header>
   <div class="deck">
     <section id="home">
-      <div class="kicker"><i></i>Public replay <span>/</span> Phantom #14518</div>
+      <div class="kicker"><i></i>Public replay <span>/</span> <strong id="job-state">Recorded only</strong></div>
       <h1 tabindex="-1">First Shift</h1>
-      <p>A test passes. The train still waits. What opens the crossing?</p>
+      <p>Phantom #14518 passed a test. Why did the train wait?</p>
       <div class="player">
         <div class="current"><span id="cue"></span><span id="clock"></span></div>
         <div class="transport">
@@ -97,16 +97,17 @@
   </div>
   <p id="reason"></p>
   <div class="receipt-card">
-    <div class="source">ashlrai/phantom · 17 Dec 2026 UTC</div>
+    <div class="source">GitHub · ashlrai/phantom · 17 Dec 2026 UTC</div>
     <p>Phantom updated a test to recognize a cached build.</p>
-    <a id="source-link" href="https://github.com/ashlrai/phantom/pull/14518"
-       target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">View #14518 on GitHub <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M3 15 15 3M4 3h11v11"/>
-      </svg></a>
-    <span id="source-text" hidden>github.com/ashlrai/phantom/pull/14518</span>
+    <div class="citations">
+      <a id="source-link" href="https://github.com/ashlrai/phantom/pull/14518"
+         target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">PR #14518</a>
+      <a id="job-link" href="https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937"
+         target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Fast gate job</a>
+    </div>
   </div>
   <div class="readout">
-    <output id="check-status">Offline replay · No current check</output>
+    <output id="check-status">Recorded job · Offline replay, no live feed</output>
     <button id="revoke" hidden>Clear check</button>
   </div>
   <button id="follow" class="primary" hidden>Replay from 0:42 <span aria-hidden="true">→</span></button>

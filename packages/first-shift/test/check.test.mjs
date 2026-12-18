@@ -2,40 +2,17 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { job, exerciseClock } from '../../public-phantom-feed/fixture.mjs';
+import { fixture, buildFixture } from './public-build.mjs';
 
-const here = file => new URL(file, import.meta.url);
-const source = readFileSync(here('../check.js'), 'utf8');
-const fixture = { ...job, runner_name: 'NEVER_FORWARD', steps: [{ name: 'NEVER_FORWARD' }] };
-
-// Run the real one-shot builder with a synthetic response and a frozen clock.
-function build(raw, status = 200) {
-  const code = `
-    import assert from 'node:assert/strict';
-    Date.now = () => ${exerciseClock};
-    let calls = 0;
-    globalThis.fetch = async (url, options) => {
-      calls++;
-      assert.equal(url, 'https://api.github.com/repos/ashlrai/phantom/actions/jobs/154739757937');
-      assert.equal(options.credentials, 'omit');
-      assert.equal(options.redirect, 'manual');
-      return new Response(${JSON.stringify(JSON.stringify(raw))}, {
-        status: ${status}, headers: {'content-type':'application/json', date:new Date(Date.now()).toUTCString()}
-      });
-    };
-    await import(process.argv[1]);
-    assert.equal(calls, 1);
-  `;
-  const html = execFileSync(process.execPath, ['--input-type=module', '-e', code,
-    here('../build.mjs').href, '--stdout', '--public-check'], { encoding: 'utf8' });
-  assert.doesNotMatch(html, /NEVER_FORWARD/);
+const source = readFileSync(new URL('../check.js', import.meta.url), 'utf8');
+function build(raw, status) {
+  const html = buildFixture(raw, status);
   return JSON.parse(html.split('const publicCheck = ')[1].split(';')[0]);
 }
 
 function mount(snapshot) {
-  const status = {}, clear = { hidden: true };
+  const status = {}, label = {}, clear = { hidden: true };
   const events = {};
   const on = (name, fn) => { events[name] = fn; };
   let now = exerciseClock;
@@ -45,8 +22,8 @@ function mount(snapshot) {
     performance: { now: () => 0 }, clearTimeout() {},
     setTimeout(fn) { events.timer = fn; },
   });
-  const open = attach(snapshot, status, clear);
-  return { status, clear, events, open, advance(ms) { now += ms; } };
+  const open = attach(snapshot, status, clear, label);
+  return { status, label, clear, events, open, advance(ms) { now += ms; } };
 }
 
 const sample = build(fixture);
@@ -66,11 +43,13 @@ test('expiry, clock rollback and revocation are terminal for a view', () => {
   const view = mount(sample);
   view.advance(59999);
   view.open();
-  assert.match(view.status.textContent, /Historical job result · success/);
+  assert.equal(view.label.textContent, 'Recorded job');
+  assert.match(view.status.textContent, /Completed 2026-12-17T22:53:05.000Z · success/);
   view.advance(1);
   view.events.timer();
   assert.match(view.status.textContent, /^Stale · Current check unknown$/);
   assert.ok(view.clear.hidden);
+  assert.equal(view.label.textContent, 'Stale');
   view.advance(-1000);
   view.open();
   assert.match(view.status.textContent, /^Stale/);
@@ -87,4 +66,19 @@ test('expiry, clock rollback and revocation are terminal for a view', () => {
   lost.events.pagehide();
   lost.events.pageshow();
   assert.match(lost.status.textContent, /^Disconnected/);
+});
+
+test('only a fresh in-progress reading can describe activity at read time', () => {
+  const running = { ...fixture, status: 'in_progress', completed_at: null, conclusion: null };
+  const view = mount(build(running));
+  assert.equal(view.label.textContent, 'Job live at read');
+  view.advance(60000);
+  view.events.timer();
+  assert.equal(view.label.textContent, 'Stale');
+  assert.doesNotMatch(view.status.textContent, /progress/);
+  const pending = build({ ...running, status: 'queued', started_at: null });
+  assert.equal(mount(pending).label.textContent, 'Job pending at read');
+  assert.equal(mount(build({}, 403)).label.textContent, 'Offline or unavailable');
+  // A stale job conclusion is a historical event, distinct from an expired read.
+  assert.equal(mount(build({ ...fixture, conclusion: 'stale' })).label.textContent, 'Recorded job');
 });

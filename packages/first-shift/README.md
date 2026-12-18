@@ -4,7 +4,9 @@ Open **First-Shift.html** in a modern browser that permits local HTML. The porta
 
 ## First visit
 
-Choose **Why wait? 0:42** to pause on the successful Fast gate check. The rail stays down. Choose **View #14518 on GitHub** to open the [public change](https://github.com/ashlrai/phantom/pull/14518) in a separate tab. The change taught a test to recognize a cached build. Only this explicit link leaves the offline document. Embedded editions show a selectable citation instead.
+Choose **Why wait? 0:42** to pause on the successful Fast gate check. The rail stays down. Choose **Fast gate job** to open the [exact public receipt](https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937) or **PR #14518** to open the [change](https://github.com/ashlrai/phantom/pull/14518) that taught a test to recognize a cached build. Only these deliberate visits leave the offline document. Each opens a separate tab. Embedded editions show selectable citations instead.
+
+The train always follows a **Public replay**. The label next to it describes only the separate GitHub job reading. **Recorded only** means no read was requested. **Recorded job** means a fresh read returned an earlier completion. **Job live at read** requires a fresh in-progress response and describes that instant only. Queued work is pending. **Stale** means a reading expired. **Offline or unavailable** means no usable reading arrived. Shift Evidence shows the times and the same fixed sources in every state. There is no continuous feed.
 
 Or select **Replay from 0:42** and watch for 14 seconds. The same candidate is recorded as merged at 0:56. Press Shift to compare the full head with the distinct merge commit. Closing the inspector without replay keeps the current position paused.
 
@@ -44,7 +46,7 @@ node build.mjs
 node --test test/*.test.mjs
 ```
 
-The build also supports `--stdout` for exact UTF-8 bytes. Use `node browser.cjs` with existing Playwright and Chromium, optionally setting `CHROMIUM_PATH`. This test uses a fresh offline context per viewport and fulfills the initial document from the builder’s bytes. The first-visit test intercepts the explicitly selected source in an isolated tab, verifies the exact destination, empty referrer and absent opener, and serves local text. No external request is sent. The spectator check advances a virtual clock through the full film.
+The build also supports `--stdout` for exact UTF-8 bytes. Use `node browser.cjs` with existing Playwright and Chromium, optionally setting `CHROMIUM_PATH`. This test uses a fresh offline context per viewport and fulfills the initial document from the builder’s bytes. The first-visit tests intercept both explicitly selected sources in isolated tabs, verify exact destinations, empty referrers and absent openers, and serve local text. Synthetic job responses exercise unavailable, completed and in-progress states, clearing and expiry at 320 and 1280 pixels. No external request is sent. The spectator check advances a virtual clock through the full film.
 
 The browser test reports first contentful paint and time from a real browser click event to the second animation frame with both choices visible. It counts activations, checks control bounds and tests focus, both answers, receipts, touch, keyboard, reduced motion, browser history and both embedded tools. These synthetic measurements exclude reading and decision time. They do not establish human comprehension or performance on physical phones.
 

@@ -81,12 +81,16 @@ reduced.onchange = () => {
 };
 
 // Sandboxed sibling editions cannot open tabs. Keep a selectable citation there.
-const sourceLink = byId('source-link');
-sourceLink.hidden = window.top !== window;
-byId('source-text').hidden = !sourceLink.hidden;
+if (window.top !== window) {
+  for (const link of document.querySelectorAll('.citations a')) {
+    const citation = document.createElement('span');
+    citation.textContent = link.href;
+    link.replaceWith(citation);
+  }
+}
 const holdAt = signalCuts[1];
 const follow = byId('follow');
-const readout = attachCheck(publicCheck, byId('check-status'), byId('revoke'));
+const readout = attachCheck(publicCheck, byId('check-status'), byId('revoke'), byId('job-state'));
 
 function inspect() {
   if (dialog.open || yard.hidden) return;

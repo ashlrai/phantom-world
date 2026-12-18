@@ -1,0 +1,203 @@
+// Run against exactly the portable bytes, with no server and no external requests.
+'use strict';
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { existsSync } = require('node:fs');
+const { join } = require('node:path');
+const { chromium } = require('playwright');
+
+const html = execFileSync(process.execPath, [join(__dirname, 'build.mjs'), '--stdout']);
+const url = 'http://127.0.0.1/First-Shift.html';
+const errors = [];
+const executablePath = process.env.CHROMIUM_PATH ||
+  (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+
+async function fresh(browser, width, height, mobile, reduced, clock = false) {
+  const page = await browser.newPage({
+    viewport: { width, height }, isMobile: mobile, hasTouch: mobile, offline: true,
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.setDefaultTimeout(4000);
+  page.on('console', (message) => {
+    if (['error', 'warning'].includes(message.type())) errors.push(message.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('websocket', () => errors.push('Unexpected socket'));
+  let loads = 0;
+  await page.route('**/*', (route) => {
+    if (route.request().url() === url && route.request().method() === 'GET' && !loads++) {
+      return route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
+    }
+    errors.push('Unexpected request ' + route.request().url());
+    return route.abort();
+  });
+  if (clock) await page.clock.install();
+  await page.goto(url);
+  if (!clock) await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length);
+  await page.evaluate(() => {
+    window.actions = [];
+    document.addEventListener('click', () => window.actions.push(performance.now()), true);
+  });
+  return page;
+}
+
+async function fits(page, selector) {
+  const visible = await page.locator(selector).evaluateAll((elements) => elements.every((button) => {
+    const box = button.getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= innerHeight && box.height >= 44 &&
+      box.left >= 0 && box.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+  }));
+  assert.ok(visible, 'Expected full-size visible controls ' + selector);
+}
+
+async function measure(page, mobile) {
+  assert.equal(await page.locator('#toggle').getAttribute('aria-label'), 'Pause replay');
+  assert.equal(await page.locator('iframe, audio, video, dialog[open]').count(), 0);
+  assert.match(await page.locator('#home').innerText(), /public replay/i);
+  await fits(page, '#play,#neighbor,#inspect,#toggle');
+  const play = page.getByRole('button', { name: /Contributor/i });
+  if (mobile) await play.tap();
+  else await play.click();
+  await page.locator('#decision').waitFor();
+  const stats = await page.evaluate(() => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve({
+      fcp: performance.getEntriesByName('first-contentful-paint')[0].startTime,
+      actions: window.actions.length, latency: Math.round(performance.now() - window.actions[0]),
+      scroll: window.scrollY,
+    })));
+  }));
+  assert.equal(stats.actions, 1);
+  assert.equal(stats.scroll, 0);
+  assert.equal(await page.locator('#decision button').count(), 2);
+  await fits(page, '#decision button');
+  const size = page.viewportSize();
+  console.log(size.width + 'x' + size.height, mobile ? 'touch' : 'mouse', 'FCP', stats.fcp,
+    'ms, 1 activation, 0 scroll, activation to second animation frame', stats.latency, 'ms');
+}
+
+async function rehearsal(page, mobile) {
+  const act = (selector) => mobile ? page.tap(selector) : page.click(selector);
+  const rail = () => page.locator('#yard.open').count();
+  await act('[data-choice=check]');
+  await page.locator('#hold').waitFor();
+  assert.equal(await rail(), 0);
+  await act('#inspect');
+  assert.equal(await page.locator('#facts dt').count(), 4);
+  assert.match(await page.locator('#reason').innerText(), /test result/);
+  await act('#close');
+  await act('#retry');
+  await page.locator('#decision').waitFor();
+  await act('[data-choice=merge]');
+  await page.locator('#cross').waitFor();
+  assert.equal(await rail(), 1);
+  await page.keyboard.press('Shift');
+  assert.equal(await page.locator('#facts dt').count(), 5);
+  assert.match(await page.locator('#facts').innerText(), /90d71f5cd4aba3c1d2cd7fef645094e900983418/);
+  await page.keyboard.press('Escape');
+  await act('#again');
+  await page.locator('#decision').waitFor();
+  await act('#back');
+  await page.locator('#home').waitFor();
+  assert.equal(await page.locator('#play:focus').count(), 1);
+}
+
+async function evidence(page) {
+  await page.waitForFunction(() => Number(document.querySelector('#seek').value) >= 1);
+  await page.click('#toggle');
+  const seek = page.locator('#seek');
+  await seek.press('Home');
+  for (const [at, count, clock] of [[0, 1, '22:50:40'], [9, 2, '22:50:44'], [18, 3, '22:51:02'],
+    [30, 3, '22:51:02'], [42, 4, '22:53:05'], [55, 4, '22:53:05'], [56, 5, '22:56:30'], [0, 1, '22:50:40']]) {
+    await seek.fill(String(at));
+    assert.equal(await page.locator('#clock').textContent(), clock + ' UTC');
+    assert.equal(await page.locator('#yard.open').count(), Number(at >= 56));
+    await page.keyboard.press('i');
+    assert.equal(await page.locator('#facts dt').count(), count);
+    assert.equal((await page.locator('#facts').innerText()).includes('90d71f5c'), at >= 56);
+    await page.keyboard.press('Escape');
+  }
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  await seek.press('End');
+  await page.click('#toggle');
+  assert.equal(await seek.inputValue(), '0');
+  await page.click('#toggle');
+}
+
+async function siblings(page) {
+  await page.click('#home [data-open=tape]');
+  const tape = page.frameLocator('iframe[title="Shift Tape"]');
+  await tape.locator('#play').click();
+  await tape.locator('#scrub').press('End');
+  await tape.locator('#inspect').click();
+  assert.match(await tape.locator('#facts').innerText(), /90d71f5cd4/);
+  await page.click('#return');
+  await page.locator('#home').waitFor();
+  assert.equal(await page.locator('iframe').count(), 0);
+  await page.click('#neighbor');
+  const workshop = page.frameLocator('iframe[title="Factory Workshop"]');
+  const next = workshop.locator('#next');
+  await next.click();
+  assert.equal(await workshop.locator('#repos input:checked').count(), 0);
+  await workshop.locator('#repos label').first().click();
+  await next.click();
+  await next.click();
+  assert.match(await workshop.locator('#json').textContent(), /local-simulation/);
+  await page.click('#return');
+  await page.locator('#home').waitFor();
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+}
+
+async function test(browser) {
+  console.log('Chromium', browser.version(), 'Playwright', require('playwright/package.json').version, html.length, 'bytes');
+  for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true], [360, 740, true], [1280, 720, false], [320, 568, true], [844, 390, true]]) {
+    const page = await fresh(browser, width, height, mobile, width === 360);
+    await measure(page, mobile);
+    if (width === 360) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+    await rehearsal(page, mobile);
+    if (width === 1440 || width === 390) {
+      await evidence(page);
+      await siblings(page);
+    }
+    await page.close();
+  }
+  const spectator = await fresh(browser, 1280, 800, false, false, true);
+  await spectator.clock.fastForward(43000);
+  assert.equal(await spectator.locator('#cue').innerText(), 'One check passed');
+  assert.equal(await spectator.locator('#yard.open').count(), 0);
+  await spectator.clock.fastForward(15000);
+  assert.equal(await spectator.locator('#yard.open').count(), 1);
+  await spectator.clock.fastForward(19000);
+  assert.equal(await spectator.locator('#toggle').getAttribute('aria-label'), 'Play replay');
+  assert.equal(await spectator.locator('#seek').inputValue(), '75');
+  assert.equal(await spectator.evaluate(() => window.actions.length), 0);
+  await spectator.close();
+  console.log('PASS silent autoplay through check, matching merge and stop at 75s with zero input (virtual clock)');
+  const page = await fresh(browser, 1280, 800, false, false);
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#play:focus').count(), 1);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await page.locator('#hold').waitFor();
+  await page.goBack();
+  await page.locator('#decision').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#home').waitFor();
+  await page.close();
+  assert.deepEqual(errors, []);
+  console.log('PASS both outcomes, inspector cutoffs, replay controls, reduced motion, keyboard, touch, Back');
+  console.log('PASS embedded Shift Tape playback and receipts, Workshop enrollment and review, zero unexpected requests or warnings');
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath });
+  try {
+    await test(browser);
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

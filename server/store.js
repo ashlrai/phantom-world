@@ -43,6 +43,7 @@ function privatePath(path, directory) {
   if (process.getuid && (s.uid !== process.getuid() || (s.mode & 0o077) !== 0)) {
     throw Error('Use a private directory owned by the current user.');
   }
+  return s;
 }
 
 function one(result) {
@@ -81,16 +82,14 @@ export function openStore(dir, { provision = false } = {}) {
   if (provision) mkdirSync(dir, { recursive: true, mode: 0o700 });
   privatePath(dir, true);
   const path = join(dir, 'switchyard.sqlite');
-  let fresh = false;
   if (provision) {
     try {
       closeSync(openSync(path, 'wx', 0o600));
-      fresh = true;
     } catch (e) {
       if (e.code !== 'EEXIST') throw e;
     }
   }
-  privatePath(path, false);
+  const before = privatePath(path, false);
   const db = new DatabaseSync(path);
   const writer = transactions(db);
   try {
@@ -98,7 +97,20 @@ export function openStore(dir, { provision = false } = {}) {
     // SQLite releases the lock on process death and recovers its own hot journal.
     db.exec('PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA locking_mode=EXCLUSIVE;');
     writer.run(() => {
-      if (fresh) db.exec(schema);
+      // A first bootstrap can stop between private file creation and schema
+      // commit. Only provisioning may initialize a still-empty, locked file.
+      // BEGIN EXCLUSIVE can make page_count report one on a zero-byte file.
+      const locked = privatePath(path, false);
+      if (locked.dev !== before.dev || locked.ino !== before.ino) throw Error('Room store changed.');
+      if (
+        provision &&
+        before.size === 0 &&
+        locked.size === 0 &&
+        db.prepare('PRAGMA application_id').get().application_id === 0 &&
+        db.prepare('PRAGMA user_version').get().user_version === 0 &&
+        !db.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get()
+      )
+        db.exec(schema);
       if (
         db.prepare('PRAGMA application_id').get().application_id !== 1347899981 ||
         db.prepare('PRAGMA user_version').get().user_version !== 1
@@ -120,12 +132,15 @@ export function openStore(dir, { provision = false } = {}) {
     const row = lookup.get(room, recipient, id);
     return row ? JSON.parse(row.receipt) : null;
   }
+  const exists = db.prepare('SELECT 1 FROM rooms WHERE id=?');
+  const hasRoom = (id) => Boolean(exists.get(id));
   return {
+    hasRoom,
     close: () => db.close(),
     get paused() {
       return writer.paused;
     },
-    provision() {
+    provision(deliver) {
       if (!provision) throw Error('Provisioning is offline only.');
       return writer.run(() => {
         if (db.prepare('SELECT COUNT(*) AS n FROM rooms').get().n >= 64) throw Error('Room limit reached.');
@@ -137,7 +152,12 @@ export function openStore(dir, { provision = false } = {}) {
         );
         const add = db.prepare('INSERT INTO members(room,seat,digest) VALUES (?,?,?)');
         keys.forEach((key, seat) => add.run(id, seat, verifier(key)));
-        return { id, keys };
+        const pair = { id, keys };
+        // Synchronous delivery is part of provisioning. Never commit a pair
+        // if the CLI couldn't hand off both keys. In-process callers may use
+        // the returned pair directly.
+        if (deliver !== undefined && deliver(pair) !== true) throw Error('Incomplete key delivery.');
+        return pair;
       });
     },
     load() {
@@ -188,7 +208,7 @@ export function openStore(dir, { provision = false } = {}) {
       writer.run(() => one(db.prepare('DELETE FROM rooms WHERE id=? AND version=?').run(room, version)));
     },
     watermark(room) {
-      if (!db.prepare('SELECT id FROM rooms WHERE id=?').get(room)) throw Error('Unknown observer room.');
+      if (!hasRoom(room)) throw Error('Unknown observer room.');
       return {
         read() {
           const value = db.prepare('SELECT mark FROM watermarks WHERE room=?').get(room);

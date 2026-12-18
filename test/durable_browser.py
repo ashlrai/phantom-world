@@ -15,15 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def stop(server, force=False):
-    if server.poll() is None:
-        if os.name == "posix":
-            # Stop the whole isolated npm process group, including its Node child.
-            os.killpg(server.pid, signal.SIGKILL if force else signal.SIGTERM)
-        elif force:
-            server.kill()
-        else:
-            server.terminate()
-        server.wait(timeout=12)
+    early = server.poll()
+    if early is not None:
+        raise AssertionError(f"Room process exited before stop was requested ({early})")
+    if os.name == "posix":
+        # npm is the process-group leader. The Node test checks the child
+        # service's own graceful exit independently of this wrapper.
+        sig = signal.SIGKILL if force else signal.SIGTERM
+        os.killpg(server.pid, sig)
+        expected = {-sig} if force else {-sig, 128 + sig, 0}
+    else:
+        server.terminate()  # On Windows kill() is also TerminateProcess.
+        expected = {1}  # Windows TerminateProcess
+    code = server.wait(timeout=12)
+    if code not in expected:
+        raise AssertionError(f"Unexpected room process exit ({code})")
 
 
 def launch(directory, observer_args, port=0):
@@ -42,7 +48,8 @@ def launch(directory, observer_args, port=0):
         match = re.search(r"http://127\.0\.0\.1:(\d+)", line)
         if match:
             return server, int(match.group(1))
-    stop(server)
+    if server.poll() is None:
+        stop(server)
     raise RuntimeError("The room server did not start.")
 
 
@@ -129,7 +136,8 @@ def main():
 
                 def restart(force):
                     nonlocal server
-                    stop(server, force)
+                    previous, server = server, None
+                    stop(previous, force)
                     for tab in (a, b):
                         expect(tab.locator("#mission h2")).to_have_text("Signals unknown", timeout=10000)
                     server, _ = launch(directory, observer_args, port)
@@ -247,7 +255,8 @@ def main():
                 assert not errors, errors
                 print("PASS · separate browsers · hard and graceful restart · four handoffs · 500/500 · replay · sign in again")
         finally:
-            stop(server)
+            if server is not None:
+                stop(server)
 
 
 if __name__ == "__main__":

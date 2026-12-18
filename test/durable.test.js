@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { once, EventEmitter } from 'node:events';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { closeSync, mkdtempSync, openSync, rmSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +34,104 @@ function prepare(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return { dir, first, second };
 }
+
+test(
+  'Only provisioning may recover a private, empty first bootstrap under the writer lock',
+  optional,
+  async (t) => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const dir = mkdtempSync(join(tmpdir(), 'world-bootstrap-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const path = join(dir, 'switchyard.sqlite');
+    writeFileSync(path, '', { mode: 0o600 });
+    assert.throws(() => openStore(dir), /Unknown room schema/);
+    const holder = new DatabaseSync(path);
+    try {
+      holder.exec('BEGIN EXCLUSIVE');
+      assert.throws(() => openStore(dir, { provision: true }), { code: 'ERR_SQLITE_ERROR' });
+    } finally {
+      holder.close();
+    }
+    assert.equal(readFileSync(path).length, 0);
+    const store = openStore(dir, { provision: true });
+    try {
+      assert.equal(store.load().length, 0);
+      store.provision();
+      assert.equal(store.load().length, 1);
+    } finally {
+      store.close();
+    }
+
+    // Even an object-free SQLite database with a real header is not a blank file.
+    const foreign = mkdtempSync(join(tmpdir(), 'world-unrelated-'));
+    t.after(() => rmSync(foreign, { recursive: true, force: true }));
+    const file = join(foreign, 'switchyard.sqlite');
+    writeFileSync(file, '', { mode: 0o600 });
+    const db = new DatabaseSync(file);
+    try {
+      db.exec('VACUUM');
+    } finally {
+      db.close();
+    }
+    const original = readFileSync(file);
+    assert.ok(original.length > 0);
+    assert.throws(() => openStore(foreign, { provision: true }), /Unknown room schema/);
+    assert.deepEqual(readFileSync(file), original);
+    writeFileSync(file, 'unrecognized storage');
+    assert.throws(() => openStore(foreign, { provision: true }));
+    assert.equal(readFileSync(file, 'utf8'), 'unrecognized storage');
+  },
+);
+
+test(
+  'Failed CLI output and incomplete delivery roll back both member verifiers and the pair',
+  optional,
+  (t) => {
+    const { dir, first, second } = prepare(t);
+    const cli = fileURLToPath(new URL('../scripts/provision-room.js', import.meta.url));
+    const sink = join(dir, 'read-only-output');
+    writeFileSync(sink, '');
+    const fd = openSync(sink, 'r');
+    try {
+      const failed = spawnSync(process.execPath, [cli, dir], {
+        stdio: ['ignore', fd, 'pipe'],
+        encoding: 'utf8',
+        timeout: 8000,
+      });
+      assert.equal(failed.status, 1);
+      assert.ok(failed.stderr.includes('Could not deliver both member keys.'));
+      assert.ok(!/Host key|Peer key|[A-Za-z0-9_-]{43}/.test(failed.stderr));
+    } finally {
+      closeSync(fd);
+    }
+    const store = openStore(dir, { provision: true });
+    try {
+      assert.throws(() => store.provision(() => false), /Incomplete key delivery/);
+      assert.deepEqual(
+        store
+          .load()
+          .map((r) => r.id)
+          .sort(),
+        [first.id, second.id].sort(),
+      );
+    } finally {
+      store.close();
+    }
+    const retry = spawnSync(process.execPath, [cli, dir], { encoding: 'utf8', timeout: 8000 });
+    assert.equal(retry.status, 0);
+    const issued = Array.from(retry.stdout.matchAll(/(?:Host|Peer) key +([A-Za-z0-9_-]{43})/g), (m) => m[1]);
+    assert.equal(new Set(issued).size, 2);
+    const reopened = openStore(dir);
+    try {
+      const records = reopened.load();
+      assert.equal(records.length, 3);
+      const created = records.find((r) => r.id !== first.id && r.id !== second.id);
+      assert.ok(created.members.every((m) => m.digest === verifier(issued[m.seat])));
+    } finally {
+      reopened.close();
+    }
+  },
+);
 
 class Channel extends EventEmitter {
   write(line) {
@@ -149,6 +247,32 @@ test(
   },
 );
 
+async function stopChild(child, signal = 'SIGTERM') {
+  assert.equal(child.exitCode, null, 'Server exited before stop was requested.');
+  assert.equal(child.signalCode, null, 'Server was killed before stop was requested.');
+  const done = once(child, 'close');
+  assert.ok(child.kill(signal), 'Server did not receive the requested stop.');
+  const [code, killed] = await done;
+  if (process.platform === 'win32') {
+    // Windows may terminate the process directly instead of delivering a signal.
+    assert.ok(killed === signal || (killed === null && code === 1));
+  } else if (signal === 'SIGKILL') {
+    assert.equal(killed, 'SIGKILL');
+    assert.equal(code, null);
+  } else {
+    assert.equal(code, 0);
+    assert.equal(killed, null);
+  }
+}
+
+test('Restart checks reject an already-exited child even on a zero exit code', async () => {
+  for (const status of [0, 7]) {
+    const child = spawn(process.execPath, ['-e', 'process.exit(' + status + ')'], { stdio: 'ignore' });
+    await once(child, 'close');
+    await assert.rejects(stopChild(child), /Server exited before stop/);
+  }
+});
+
 // Exercise the actual command-line entry point in a child process. No public
 // listener, browser session, external identity service or external database.
 async function launch(dir, room, path) {
@@ -188,15 +312,14 @@ async function launch(dir, room, path) {
       }
     });
   });
+  let stopping;
   return {
     url,
-    async stop(signal) {
-      if (child.exitCode !== null || child.signalCode !== null) return;
-      const done = once(child, 'exit');
-      child.kill(signal);
-      const [code, killed] = await done;
-      if (process.platform !== 'win32' && signal === 'SIGKILL') assert.equal(killed, 'SIGKILL');
-      if (process.platform !== 'win32' && !signal) assert.equal(code, 0);
+    get output() {
+      return output;
+    },
+    stop(signal) {
+      return (stopping ??= stopChild(child, signal));
     },
   };
 }
@@ -329,11 +452,25 @@ test(
       await a.send({ type: 'close' });
       await b.state(401);
       await server.stop();
+      // Restart with exactly the old observer arguments after deleting its
+      // selected room. The surviving pair must stay available and unobserved.
+      server = await launch(dir, first.id, path);
+      [a, b, c, d] = clients();
+      await a.state(401);
+      await b.state(401);
+      await Promise.all([c.connect(), d.connect()]);
+      assert.equal((await c.state()).roomId, second.id);
+      assert.equal((await c.state()).mirror, null);
+      assert.equal((await d.state()).mirror, null);
+      await server.stop();
+      assert.match(server.output, /Observer offline/);
+      // A later, explicit selection of the other room is still honored.
       server = await launch(dir, second.id, path);
       [a, b, c, d] = clients();
       await a.enter(host, 401);
       await b.state(401);
       assert.equal((await c.state()).roomId, second.id);
+      assert.equal((await c.state()).mirror.status, 'running');
     } finally {
       await server.stop();
     }

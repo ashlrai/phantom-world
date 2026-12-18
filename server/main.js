@@ -50,7 +50,11 @@ if (dir) {
     process.exit(1);
   }
 }
-if (values.observe) {
+if (values.observe && store && !store.hasRoom(observeRoom)) {
+  // A closed pair must never redirect its observer to a surviving pair.
+  // Skip both file and key access, and do not schedule a poll.
+  console.error('Observer offline. The selected room no longer exists. No observer is attached.');
+} else if (values.observe) {
   try {
     mirror = await fileObserver(values.observe, values['observer-key'], store?.watermark(observeRoom));
   } catch {

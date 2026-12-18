@@ -4,7 +4,7 @@ The normal `npm start` experience stays in memory and supports Node 22.0.0 witho
 
 ## Play a saved shift
 
-1. With the service stopped, run `node scripts/provision-room.js .local/rooms` once. This prints a random room ID, one host key and a different peer key. Keep the terminal private. Save each key separately. The service cannot recover a lost key. Running the command again creates a different pair.
+1. With the service stopped, run `node scripts/provision-room.js .local/rooms` once. This prints a random room ID, one host key and a different peer key. Keep the terminal private. Wait for a successful exit and save each key separately. Discard any displayed keys if the command fails. The service cannot recover a lost key. Running the command again creates a different pair.
 2. Run `npm start -- --room-dir .local/rooms`. Open [the loopback page](http://127.0.0.1:4173) in two independent browser profiles. Enter the host key first, then the peer key in the other profile. Choose different callsigns. Each key fixes one seat and its first successful sign-in fixes that seat's profile.
 3. The host operates Intake. Each safe choice before Crossing saves a handoff to the other member. Press **Accept handoff** as that member, travel with **E** and choose a line. Each person can leave the game while waiting. The receiver can accept while the sender is offline.
 4. Stop and restart the service with the same directory and port. Open tabs reconnect automatically. Return from a new tab using the original key. Players respawn at the entrance. The shift, score, paired marks and pending or accepted handoff survive.
@@ -24,6 +24,9 @@ The normal `npm start` experience stays in memory and supports Node 22.0.0 witho
 
 | Event | What players see and how to recover |
 | --- | --- |
+| First provisioning stopped after creating an empty database file | Retry provisioning in the same private directory. Only provisioning may initialize a zero-byte, unmarked file after taking the exclusive lock. Other unrecognized databases are refused |
+| Key output fails or is incomplete | The command exits with an error and rolls back the pair. A successful write confirms the operating system accepted the bytes. It cannot confirm a person saved them |
+| The selected observer room was closed | Startup reports the observer offline and restores all other pairs without a feed. Only an explicit selection of an existing room can reattach observation |
 | Temporary busy error with no committed change | HTTP 503 and a short retry interval. The existing shift stays in place. Reconnect and inspect the current turn before manually retrying |
 | Receipt insertion fails after the progress update | Both writes roll back. No speculative score, acceptance event or handoff is broadcast |
 | Confirmation lost after a commit | Reconnect to read the saved revision. A repeat acceptance by the original recipient returns the same receipt without awarding points |
@@ -58,7 +61,7 @@ Presence, movement targets, signals, event messages, connection sequence numbers
 
 ## Verify
 
-Run `npm test` for the repository suites and the [six saved-room checks](../test/durable.test.js). They use synthetic inputs, a temporary SQLite file, controlled persistence failures, independent clients and real child process restarts. On Node 22.13 and later in the 22.x line, a missing SQLite adapter fails the suite. On Node 22.0.0, the six tests explicitly report why they skip. `npm run smoke` exercises the transient service.
+Run `npm test` for the repository suites and the [saved-room checks](../test/durable.test.js). They use synthetic inputs, a temporary SQLite file, controlled persistence failures, independent clients and real child process restarts. On Node 22.13 and later in the 22.x line, a missing SQLite adapter fails the suite. On Node 22.0.0, SQLite-dependent tests report why they skip. Child exit checks run on both versions. `npm run smoke` exercises the transient service.
 
 With Python Playwright and Chromium installed, run `python3 test/durable_browser.py`. On POSIX the browser test launches `npm start`, on Windows it runs the same Node entry point directly. Two independent Chromium processes play four handoffs through forced and normal restarts, replay and sign-in recovery.
 

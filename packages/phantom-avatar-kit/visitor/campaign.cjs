@@ -33,7 +33,7 @@ async function check(browser,width) {
         return fn.apply(this,args)
       }
     }
-    Object.defineProperty(navigator,'mediaDevices',{get(){console.error('unexpected microphone API')}})
+    Object.defineProperty(navigator,'mediaDevices',{get(){console.error('unexpected microphone API'); return null}})
   })
   const shot=async name=>{
     if (out) await page.screenshot({path:join(out,width+'-'+name+'.png'),fullPage:true})

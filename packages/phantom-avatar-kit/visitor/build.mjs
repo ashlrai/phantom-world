@@ -23,7 +23,8 @@ export async function buildCard() {
     '../studio-lobby/operator.mjs','../studio-lobby/session.mjs','../studio-lobby/stage.mjs'])
   const js = '\n"use strict";\n(()=>{\n'+kit+'\nconst {Mesh,drawOperator}=(()=>{\n'+mesh+
     '\nreturn {Mesh,drawOperator}})()\nconst {suits,shells,tints}='+JSON.stringify({suits,shells,tints})+'\n'+stage+'\n{\n'+await bundle(['trials.mjs','proxy.mjs','brief.mjs','proposal.mjs','handoff.mjs','bench.mjs','card.mjs'])+'\n}\n})();\n'
-  if (/^\s*(?:import|export)\s/m.test(js) || /<\/script/i.test(js)) throw Error('Unexpected source syntax')
+  const unbundled = js.split('\n').some(line=>/^(?:import|export)\b/.test(line.trimStart()))
+  if (unbundled || /<\/script/i.test(js)) throw Error('Unexpected source syntax')
   const palette = tints.map((hex,i)=>{
     if (!lobbyTintLabel(hex) || !/^#[0-9a-f]{6}$/.test(hex)) throw Error('Unknown signal')
     return '[data-signal="'+i+'"]{--signal:'+hex+'}'

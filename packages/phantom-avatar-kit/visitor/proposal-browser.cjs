@@ -18,7 +18,7 @@ async function check(browser,width) {
   p.on('console',e=>{if(e.type()==='error') failures.push(e.text())})
   await p.evaluate(()=>{
     for (const [obj,fields] of [[navigator,['mediaDevices','clipboard']],[window,['localStorage','indexedDB','sessionStorage']]]) {
-      for (const key of fields) Object.defineProperty(obj,key,{get(){console.error('Unexpected '+key)}})
+      for (const key of fields) Object.defineProperty(obj,key,{get(){console.error('Unexpected '+key); return null}})
     }
   })
   await p.setContent(html)

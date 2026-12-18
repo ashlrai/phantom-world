@@ -8,6 +8,8 @@ The server owns all game state. Network presence, replay cursor and external obs
 
 ## Room protocol v1
 
+This section describes the default in-memory service. The opt-in [saved pair service](durable-rooms.md) uses the same loopback transport with preassigned membership, explicit handoff acceptance and transactional recovery.
+
 | HTTP operation | Authorization | Result |
 | --- | --- | --- |
 | `POST /api/create` | Local visitor, plus a separate host capability for an observer room | New solo or duo, owner session, one-use seat key for a duo |

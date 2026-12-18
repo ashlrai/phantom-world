@@ -1,37 +1,29 @@
-import { randomBytes } from 'node:crypto';
-import { advance, distance, onFloor, reach, shells, signs, stations, suits, tints } from '../public/map.js';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { advance, distance, onFloor, reach, signs, stations } from '../public/map.js';
 import { recording } from './archive.js';
-import { promptFor, resolveSwitch } from './chapter.js';
+import { promptFor } from './chapter.js';
+import { check, exact, acceptId, newShift, transition } from './shift.js';
+import { Membership, token, profile, distinct } from './membership.js';
+import { connectStream, disconnect, broadcast } from './presence.js';
+export { check, exact } from './shift.js';
 
 const MAX_ROOMS = 64;
 const IDLE_TTL = 30 * 60_000;
-const token = () => randomBytes(32).toString('base64url');
 const newKey = () => randomBytes(10).toString('hex').toUpperCase().match(/.{4}/g).join('-');
-export function check(ok, message = 'Invalid request', status = 400) {
-  if (!ok) throw Object.assign(new Error(message), { status });
-}
-export function exact(obj, ...keys) {
-  check(
-    obj !== null &&
-      typeof obj === 'object' &&
-      !Array.isArray(obj) &&
-      Object.keys(obj).length === keys.length &&
-      keys.every((k) => Object.hasOwn(obj, k)),
-  );
-}
-
-function profile(p) {
-  exact(p, 'name', 'chief', 'shell', 'tint', 'suit');
-  for (const name of [p.name, p.chief]) {
-    check(
-      typeof name === 'string' &&
-        /^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,15}$/u.test(name) &&
-        name.trim() === name,
-      'Use 1–16 letters or numbers for each name.',
-    );
-  }
-  check(shells.includes(p.shell) && suits.includes(p.suit) && tints.includes(p.tint), 'Invalid outfit.');
-  return { name: p.name, chief: p.chief, shell: p.shell, tint: p.tint, suit: p.suit };
+function emptyRoom(mode, now, observe) {
+  return {
+    mode,
+    observe,
+    players: [],
+    members: [],
+    lastActive: now,
+    key: null,
+    seq: 0,
+    sent: 0,
+    eventId: 0,
+    events: [],
+    ...newShift(now),
+  };
 }
 
 function spawn(p, seat) {
@@ -39,16 +31,50 @@ function spawn(p, seat) {
 }
 
 export class Rooms {
-  constructor({ now = Date.now, mirror = null } = {}) {
+  constructor({ now = Date.now, mirror = null, store = null, observeRoom = null } = {}) {
     this.now = now;
     this.mirror = mirror;
     this.rooms = new Set();
     this.sessions = new Map();
     this.keys = new Map();
     this.lastTick = now();
+    this.epoch = randomUUID();
+    this.store = store;
+    if (!store) return;
+    this.membership = new Membership();
+    for (const { id, version, members, shift } of store.load()) {
+      const room = { ...emptyRoom('duo', now(), !!mirror && id === observeRoom), id, version, ...shift };
+      this.membership.register(room, members);
+      this.rooms.add(room);
+      for (const m of members) {
+        if (m.profile) this.attach(room, m.profile, m.digest);
+      }
+      check(!room.revision || room.members.length === 2, 'Invalid persisted membership.');
+      if (room.members.length) this.event(room, 0, 'restored', 'Saved shift restored. Waiting for crew.');
+    }
+  }
+
+  // Repeating enrollment restores the same seat. Neither a callsign nor a
+  // client-provided role can create a principal or replace another player.
+  enter(bearer, body) {
+    this.requireReady();
+    check(this.store, 'Member sign-in unavailable.', 404);
+    const { room, seat, digest } = this.membership.identify(bearer);
+    exact(body, 'profile');
+    const p = profile(body.profile);
+    if (!room.members[seat]) {
+      check(room.members.length === seat, 'The host must enter first.', 409);
+      if (seat) distinct(room.players[0], p);
+      this.store.enroll(room.id, seat, digest, p);
+      this.attach(room, p, digest);
+      this.event(room, seat, 'arrival', p.name + ' entered with ' + p.chief + '.');
+      this.emit(room);
+    }
+    return { seat, state: this.view(room.members[seat]) };
   }
 
   create(body) {
+    check(!this.store, 'This service requires a member key.', 403);
     const observe = Object.hasOwn(body ?? {}, 'observe');
     if (observe) {
       exact(body, 'mode', 'profile', 'observe');
@@ -58,24 +84,7 @@ export class Rooms {
     check(['solo', 'duo'].includes(body.mode));
     check(this.rooms.size < MAX_ROOMS, 'The yard is full. Try again later.', 503);
     const owner = profile(body.profile);
-    const room = {
-      observe,
-      players: [],
-      members: [],
-      lastActive: this.now(),
-      mode: body.mode,
-      key: null,
-      step: 0,
-      paired: [],
-      switchedAt: this.now(),
-      run: 1,
-      misses: 0,
-      events: [],
-      seq: 0,
-      revision: 0,
-      eventId: 0,
-      sent: 0,
-    };
+    const room = emptyRoom(body.mode, this.now(), observe);
     if (body.mode === 'duo') {
       room.key = newKey();
       this.keys.set(room.key, room);
@@ -85,35 +94,51 @@ export class Rooms {
   }
 
   join(body) {
+    check(!this.store, 'This service requires a member key.', 403);
     exact(body, 'key', 'profile');
     check(typeof body.key === 'string' && body.key.length <= 32);
     const room = this.keys.get(body.key.toUpperCase().trim());
     check(room, 'This seat key is invalid or has already been used.', 403);
     const guest = profile(body.profile);
-    check(
-      guest.name.normalize('NFKC').toLowerCase() !== room.players[0].name.normalize('NFKC').toLowerCase(),
-      'Choose a different callsign from the other player.',
-      409,
-    );
+    distinct(room.players[0], guest);
     this.keys.delete(room.key);
     room.key = null;
     return this.add(room, guest);
   }
 
-  add(room, p) {
+  attach(room, p, identity) {
     const seat = room.players.length;
     const actor = spawn(p, seat);
-    const member = { seat, actor, room, streams: new Set(), token: token(), allowance: 40, last: this.now() };
+    const member = {
+      seat,
+      actor,
+      room,
+      streams: new Set(),
+      token: identity,
+      allowance: 40,
+      last: this.now(),
+    };
     room.players.push(actor);
     room.members.push(member);
     this.sessions.set(member.token, member);
+    return member;
+  }
+
+  add(room, p) {
+    const member = this.attach(room, p, token());
+    const { seat } = member;
     this.event(room, seat, 'arrival', p.name + ' entered with ' + p.chief + '.');
     this.emit(room);
     return { token: member.token, seat, state: this.view(member) };
   }
 
+  requireReady() {
+    check(!this.store?.paused, 'Room storage needs a restart. Signals paused.', 503);
+  }
+
   auth(bearer) {
-    const member = this.sessions.get(bearer);
+    this.requireReady();
+    const member = this.sessions.get(this.store ? this.membership.identify(bearer).digest : bearer);
     check(member, 'Session ended. Open a new room.', 401);
     return member;
   }
@@ -141,6 +166,7 @@ export class Rooms {
     const current = Math.min(room.step, stations.length - 1);
     return {
       protocol: 1,
+      ...(this.store && { roomId: room.id, epoch: this.epoch }),
       serverTime: this.now(),
       seq: room.seq,
       revision: room.revision,
@@ -150,6 +176,7 @@ export class Rooms {
       players: room.players,
       game: {
         step: room.step,
+        ...(this.store && { handoff: room.handoff }),
         switchedAt: room.switchedAt,
         run: room.run,
         misses: room.misses,
@@ -173,62 +200,58 @@ export class Rooms {
   }
 
   connect(member, stream) {
-    check(member.streams.size < 3, 'Too many tabs for this seat.', 429);
-    member.streams.add(stream);
-    member.actor.online = true;
-    member.room.lastActive = this.now();
-    stream.once('error', () => stream.destroy());
-    stream.once('close', () => {
-      if (!member.streams.delete(stream)) return;
-      if (member.streams.size === 0) {
-        member.actor.online = false;
-        member.actor.target = null;
-        member.room.lastActive = this.now();
-        if (this.rooms.has(member.room)) this.emit(member.room);
-      }
+    this.requireReady();
+    check(this.sessions.get(member.token) === member, 'Session ended.', 401);
+    connectStream(member, stream, () => {
+      member.room.lastActive = this.now();
+      if (this.rooms.has(member.room)) this.emit(member.room);
     });
+    member.room.lastActive = this.now();
     this.emit(member.room);
   }
 
   emit(room) {
+    if (this.store?.paused) return;
     room.seq++;
     room.sent = this.now();
-    for (const m of room.members) {
-      if (!m.streams.size) continue;
-      const line = JSON.stringify(this.view(m)) + '\n';
-      for (const stream of m.streams) {
-        if (stream.writableEnded || stream.destroyed) continue;
-        if (stream.writableLength > 128 * 1024) stream.destroy();
-        else stream.write(line);
-      }
-    }
+    for (const m of room.members) if (m.streams.size) broadcast(m, this.view(m));
   }
 
-  disconnect(member) {
-    // HTTP 'close' may arrive after end(). Detach all the seat's streams
-    // before broadcasting a leave or allowing a replacement to connect.
-    const active = [...member.streams];
-    member.streams.clear();
-    member.actor.online = false;
-    member.actor.target = null;
-    for (const stream of active) if (!stream.writableEnded && !stream.destroyed) stream.end();
+  // Process shutdown detaches ephemeral resources. Only an explicit game close
+  // removes the durable pair and invalidates both membership verifiers.
+  detach(room) {
+    this.rooms.delete(room);
+    this.keys.delete(room.key);
+    this.membership?.revoke(room);
+    for (const m of room.members) {
+      this.sessions.delete(m.token);
+      disconnect(m);
+    }
   }
 
   close(room) {
-    this.rooms.delete(room);
-    this.keys.delete(room.key);
-    for (const m of room.members) {
-      this.sessions.delete(m.token);
-      this.disconnect(m);
-    }
+    this.store?.remove(room.id, room.version);
+    this.detach(room);
+  }
+
+  shutdown() {
+    for (const room of this.rooms) this.detach(room);
+    this.store?.close();
   }
 
   tick() {
+    if (this.store?.paused) {
+      // Stop issuing snapshots from a possibly stale in-memory copy. Reconnects
+      // receive 503 and retain their credentials until a clean restart.
+      for (const room of this.rooms)
+        for (const member of room.members) if (member.streams.size) disconnect(member);
+      return;
+    }
     const now = this.now();
     const dt = Math.min(0.2, Math.max(0, (now - this.lastTick) / 1000));
     this.lastTick = now;
     for (const room of this.rooms) {
-      if (!room.players.some((p) => p.online) && now - room.lastActive >= IDLE_TTL) {
+      if (!this.store && !room.players.some((p) => p.online) && now - room.lastActive >= IDLE_TTL) {
         this.close(room);
         continue;
       }
@@ -239,13 +262,14 @@ export class Rooms {
   }
 
   command(member, body) {
+    this.requireReady();
     const { room, actor, seat } = member;
     const now = this.now();
     member.allowance = Math.min(40, member.allowance + (now - member.last) / 50);
     member.last = now;
     check(member.allowance >= 1, 'Slow down a little.', 429);
     member.allowance--;
-    check(this.sessions.has(member.token), 'Session ended.', 401);
+    check(this.sessions.get(member.token) === member, 'Session ended.', 401);
     check(actor.online, 'Reconnect to the room first.', 409);
     switch (body?.type) {
       case 'walk':
@@ -269,55 +293,50 @@ export class Rooms {
         check(signs.includes(body.sign));
         this.event(room, seat, 'signal', body.sign);
         break;
-      case 'choose': {
-        exact(body, 'type', 'choice', 'revision');
-        check(body.choice === 0 || body.choice === 1);
-        check(body.revision === room.revision && room.step < stations.length, 'Switch already changed.', 409);
-        check(this.activeSeat(room) === seat, 'Wait for your handoff.', 403);
+      case 'accept':
+      case 'choose':
+      case 'replay': {
+        if (body.type === 'accept') {
+          check(this.store, 'No pending handoff.', 409);
+          const receipt = this.store.receipt(room.id, seat, acceptId(body));
+          if (receipt) return receipt;
+        }
+        check(!this.store || room.members.length === 2, 'Wait for both members to enter.', 409);
         const station = stations[room.step];
-        check(distance(actor, station) <= reach, 'Move closer to ' + station.name + '.', 409);
-        const result = resolveSwitch(room.step, body.choice);
-        room.revision++;
-        const paired = result.passed && this.support(room)?.ready;
-        if (paired) room.paired.push(room.step);
-        this.event(
-          room,
+        const { next, receipt, event, message } = transition(room, body, {
           seat,
-          result.passed ? 'pass' : 'miss',
-          paired ? 'Linked! ' + result.message : result.message,
-          station.id,
-        );
-        if (result.passed) {
-          room.step++;
-          room.switchedAt = now;
-        } else room.misses++;
-        break;
+          now,
+          durable: !!this.store,
+          duo: room.mode === 'duo',
+          near: station && distance(actor, station) <= reach,
+          paired: this.support(room)?.ready,
+        });
+        // Apply only after the store transaction succeeds. No client sees a
+        // handoff that could disappear on a failed write or process restart.
+        if (this.store) {
+          this.store.commit(room.id, room.version, next, receipt);
+          room.version++;
+        }
+        if (event === 'restart') {
+          room.events = [];
+          for (const p of room.players) Object.assign(p, spawn(p, p.seat), { online: p.online });
+        }
+        if (event !== 'restart') this.event(room, seat, event, message, station?.id);
+        Object.assign(room, next);
+        if (event === 'restart') this.event(room, seat, event, message);
+        this.emit(room);
+        return receipt;
       }
-      case 'replay':
-        exact(body, 'type', 'revision');
-        check(seat === 0, 'Only the host can restart.', 403);
-        check(
-          body.revision === room.revision && room.step === stations.length,
-          'Finish this run first.',
-          409,
-        );
-        room.revision++;
-        room.run++;
-        room.switchedAt = now;
-        room.step = room.misses = 0;
-        room.paired = [];
-        room.events = [];
-        for (const p of room.players) Object.assign(p, spawn(p, p.seat), { online: p.online });
-        this.event(room, seat, 'restart', 'New shift. The rail is waiting.');
-        break;
       case 'leave':
+        check(!this.store, 'Sign out locally to keep your seat.', 403);
         exact(body, 'type');
         check(seat === 1, 'A host must close the room.', 403);
         this.sessions.delete(member.token);
-        this.disconnect(member);
+        disconnect(member);
         this.event(room, seat, 'departure', actor.name + ' left the room.');
         break;
       case 'reopen': {
+        check(!this.store, 'Member seats cannot be reassigned.', 403);
         exact(body, 'type');
         check(seat === 0 && room.mode === 'duo', 'Only the host can reopen a seat.', 403);
         const guest = room.members[1];

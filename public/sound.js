@@ -1,6 +1,3 @@
-// yard-mixer.js mirrors packages/switchyard-feedback/src/sound.mjs. The chapter
-// serves only public/*.js modules. test/sound.test.js checks the two stay equal.
-import { createMixer } from './yard-mixer.js';
 import { stations } from './map.js';
 
 // The archive has already matched the job to its tested head. Pin the selected
@@ -140,7 +137,8 @@ export function instrument(changed, unavailable) {
       const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       const context = new Audio({ latencyHint: 'interactive' });
       session = current = { context };
-      await context.resume();
+      // Resume in the gesture and load the server's fixed mixer alias only on opt-in.
+      const [{ createMixer }] = await Promise.all([import('./yard-mixer.js'), context.resume()]);
       if (session !== current) return;
       if (context.state !== 'running' || document.hidden) return mute(true);
       current.mixer = createMixer(context);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -11,11 +11,9 @@ import { makeServer } from '../server/http.js';
 import { Rooms } from '../server/room.js';
 import { loadStore, requirement } from '../server/store-runtime.js';
 
-const source = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-
-test('the chapter serves the original mixer through the existing public JS allowlist', async (t) => {
-  const mixer = source('../packages/switchyard-feedback/src/sound.mjs');
-  assert.equal(source('../public/yard-mixer.js'), mixer);
+test('the chapter serves only the canonical mixer through one fixed JavaScript alias', async (t) => {
+  const mixer = readFileSync(new URL('../packages/switchyard-feedback/src/sound.mjs', import.meta.url));
+  assert.equal(existsSync(new URL('../public/yard-mixer.js', import.meta.url)), false);
   const app = makeServer();
   app.server.listen(0, '127.0.0.1');
   await once(app.server, 'listening');
@@ -24,8 +22,15 @@ test('the chapter serves the original mixer through the existing public JS allow
   const response = await fetch(url + '/yard-mixer.js');
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/javascript/);
-  assert.equal((await response.text()).replaceAll('\r\n', '\n'), mixer);
-  assert.equal((await fetch(url + '/packages/switchyard-feedback/src/sound.mjs')).status, 404);
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), mixer);
+  for (const path of [
+    '/packages/switchyard-feedback/src/sound.mjs',
+    '/packages/switchyard-feedback/src/feedback.mjs',
+    '/yard-mixer.js/feedback.mjs',
+    '/yard-mixer.js?file=feedback.mjs',
+  ]) {
+    assert.equal((await fetch(url + path)).status, 404, path);
+  }
 });
 
 // Use the room's actual projection and event ordering. No stored seat or live observer.

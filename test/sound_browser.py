@@ -56,6 +56,13 @@ window.AudioContext = class extends Native {
 
 def exercise(browser, url, renderer, captures):
     errors = []
+    mixer_requests = []
+
+    def check_request(req):
+        if not req.url.startswith(url):
+            errors.append("unexpected origin")
+        if req.url == url + "yard-mixer.js":
+            mixer_requests.append(req.url)
 
     def page(width, height):
         context = browser.new_context(viewport=dict(width=width, height=height),
@@ -63,7 +70,7 @@ def exercise(browser, url, renderer, captures):
         context.add_init_script(PROBE + f"localStorage.setItem('yard:render','{renderer}')")
         p = context.new_page()
         p.on("pageerror", lambda error: errors.append(str(error)))
-        p.on("request", lambda req: None if req.url.startswith(url) else errors.append("unexpected origin"))
+        p.on("request", check_request)
         p.set_default_timeout(15000)
         p.goto(url)
         expect(p.locator("#yard")).to_have_attribute("data-renderer", renderer)
@@ -90,9 +97,10 @@ def exercise(browser, url, renderer, captures):
     p.locator("#cueVolume").evaluate("(e) => { e.value = 37; e.dispatchEvent(new Event('input')); }")
     shot(p, "controls")
     p.click("#dismiss")
-    assert audit(p)["count"] == 0
+    assert audit(p)["count"] == 0 and not mixer_requests
     speaker.press("Enter")
     expect(speaker).to_have_attribute("aria-pressed", "true")
+    assert len(mixer_requests) == 1
     assert audit(p)["starts"] == [12] and 0.37 in audit(p)["levels"]
     p.keyboard.press("Shift")
     expect(p.locator("#sheetCue")).to_contain_text("falling tone")
@@ -153,6 +161,8 @@ def exercise(browser, url, renderer, captures):
     speaker.click()
     expect(speaker).to_have_attribute("aria-pressed", "true")
     assert audit(p)["starts"] == prior + [12]
+    assert len(mixer_requests) == 1
+    print("PASS · no mixer request before opt-in, one local module reused after audio interruption")
     print("PASS · interrupted audio requires a new gesture and resumes with ambience only")
 
     # A reconnected seat with the result already visible gets no bell.
@@ -238,6 +248,18 @@ def exercise(browser, url, renderer, captures):
     shot(mobile, "muted-check")
     assert audit(mobile)["count"] == 0
     mobile.context.close()
+    # A failed optional import must leave the chapter playable with captions.
+    fallback = page(390, 844)
+    fallback.route(url + "yard-mixer.js", lambda route: route.abort())
+    fallback.click("#sound")
+    expect(fallback.locator("#toast")).to_contain_text("unavailable")
+    expect(fallback.locator("#sound")).to_have_attribute("aria-pressed", "false")
+    assert audit(fallback)["closed"] == 1 and not audit(fallback)["starts"]
+    fallback.click("#lens")
+    expect(fallback.locator("#sheetCue")).to_contain_text("falling tone")
+    expect(fallback.locator("#content")).to_contain_text("queued")
+    fallback.context.close()
+    print("PASS · unavailable mixer leaves Shift, evidence and captions usable")
     assert not errors, errors
     print("PASS · muted touch, denied/broken output, captions, canceled unlock, hidden, reconnect, merge and finish")
 

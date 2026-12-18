@@ -63,3 +63,13 @@ test('Single offline folder, explicit routes, unchanged offline editions and no 
   assert.match(run(cwd).stderr,/EEXIST/);
   assert.equal(readFileSync(entry,'utf8'),html);
 });
+
+test('Browser proof accepts only named flags and refuses folder arguments before loading the archive',t=>{
+  const cwd=directory(t);
+  for(const args of [['sample-folder'],['--extracted','another-folder'],['--proof','--proof']]) {
+    const result=spawnSync(process.execPath,[source('browser.cjs'),...args],{cwd,encoding:'utf8'});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/Folder arguments are not accepted/);
+  }
+  assert.deepEqual(readdirSync(cwd),[]);
+});

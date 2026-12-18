@@ -2,9 +2,12 @@
 const assert=require('node:assert/strict');
 const {existsSync,readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
+const flags=process.argv.slice(2);
+if(flags.some(flag=>flag!=='--extracted' && flag!=='--proof') || new Set(flags).size!==flags.length) {
+  throw Error('Only --extracted and --proof are supported. Folder arguments are not accepted.');
+}
+const root=flags.includes('--extracted') ? resolve('review','Phantom-World-Offline') : resolve('Phantom-World-Offline');
 const {chromium}=require('playwright');
-
-const root=resolve(process.argv[2]||'Phantom-World-Offline');
 const base='http://127.0.0.1:38219/';
 const start=base+'START.html';
 const trips=['First-Shift','First-Shift-Queue','Local-Co-op','Lantern-Hill'];
@@ -16,7 +19,7 @@ async function fits(page) {
 }
 const job='https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937';
 async function proof(page,name) {
-  if(process.argv.includes('--proof')) {
+  if(flags.includes('--proof')) {
     await page.screenshot({path:'Routes-'+page.viewportSize().width+'-'+name+'.png',fullPage:true});
   }
 }
@@ -118,7 +121,7 @@ async function run(browser,width,touch) {
       const card=page.getByRole('link',{name:new RegExp('^'+labels[i])});
       const box=await card.boundingBox();
       assert.ok(box.width>=44 && box.height>=44 && box.y>=0 && box.y+box.height<=height,trip+JSON.stringify(box));
-      if(process.argv.includes('--proof') && i===0 && touch) await page.screenshot({path:'Routes-'+width+'.png'});
+      if(flags.includes('--proof') && i===0 && touch) await page.screenshot({path:'Routes-'+width+'.png'});
       if(touch) await card.tap();
       else {
         for(let step=0;step<=i;step++) await page.keyboard.press('Tab');

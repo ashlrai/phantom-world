@@ -32,10 +32,10 @@ Open **Phantom-World-Offline/START.html**. To test an archive with existing Pyth
 python3 -m zipfile -c Phantom-World-Offline.zip Phantom-World-Offline
 python3 -m zipfile -t Phantom-World-Offline.zip
 python3 -m zipfile -e Phantom-World-Offline.zip review
-node packages/district-walkthrough/offline-start/browser.cjs review/Phantom-World-Offline
+node packages/district-walkthrough/offline-start/browser.cjs --extracted
 ```
 
-The browser check intercepts the extracted bytes in an offline Chromium context. No web server runs. Optional `--proof` after the folder writes the start card, first receipt and explanation at both widths. A single selection means one tap or one Enter on the focused link. Tab traversals and follow-up actions inside the destination are separate. The test checks the first action inside each edition, including both links to the same recorded job, the shared practice receipt, the local explanation and the first Forge choice. It checks browser Back, touch target bounds, unexpected requests and enlarged text. It cannot establish file policy support or human comprehension.
+The browser check reads the fixed `review/Phantom-World-Offline` folder with `--extracted`. Omit that flag to check the fresh `Phantom-World-Offline` build. Folder arguments are refused. Chromium receives those bytes offline in memory. No web server runs. Optional `--proof` writes the start card, first receipt and explanation at both widths. A single selection means one tap or one Enter on the focused link. Tab traversals and follow-up actions inside the destination are separate. The test checks the first action inside each edition, including both links to the same recorded job, the shared practice receipt, the local explanation and the first Forge choice. It checks browser Back, touch target bounds, unexpected requests and enlarged text. It cannot establish file policy support or human comprehension.
 
 ## Two windows on one computer
 

@@ -1,0 +1,15 @@
+{
+  "kind": "factory-workshop",
+  "version": 1,
+  "goal": "write-docs",
+  "scope": {
+    "repositories": [
+      "loom-demo/beacon",
+      "loom-demo/spindle"
+    ]
+  },
+  "compute": {
+    "mode": "local-simulation",
+    "units": 15
+  }
+}

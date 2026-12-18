@@ -4,10 +4,13 @@ import { fileURLToPath } from 'node:url';
 
 const suites = [
   ['Switchyard', '../test/'],
+  ['Fleet observatory', '../packages/fleet-observatory/test/'],
+  ['Shift Tape', '../packages/shift-tape/test/'],
   ['Switchyard offline QA', '../qa/switchyard/'],
   ['City layout', '../packages/city-layout/test/'],
   ['Switchyard feedback', '../packages/switchyard-feedback/test/'],
   ['Signal Crew assets', '../packages/phantom-avatar-kit/test/'],
+  ['Factory Workshop', '../packages/factory-workshop/test/'],
 ];
 
 for (const [name, relative] of suites) {

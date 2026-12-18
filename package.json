@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node server/main.js",
-    "test": "node --test test/*.test.js",
+    "test": "node scripts/test-platform.js",
     "replay": "node scripts/replay.js",
     "smoke": "node scripts/two-clients.js",
     "observe:demo": "node scripts/demo.js"

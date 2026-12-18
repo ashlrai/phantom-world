@@ -1,0 +1,29 @@
+import { readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const suites = [
+  ['Switchyard', '../test/'],
+  ['Switchyard offline QA', '../qa/switchyard/'],
+  ['City layout', '../packages/city-layout/test/'],
+  ['Switchyard feedback', '../packages/switchyard-feedback/test/'],
+];
+
+for (const [name, relative] of suites) {
+  const directory = new URL(relative, import.meta.url);
+  const files = readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.test\.(?:js|mjs|cjs)$/.test(entry.name))
+    .map((entry) => entry.name)
+    .sort()
+    .map((file) => fileURLToPath(new URL(encodeURIComponent(file), directory)));
+  if (files.length === 0) {
+    console.error(name + ': no native tests found');
+    process.exit(1);
+  }
+  console.log('\n' + name + ' · ' + files.length + ' test files');
+  const run = spawnSync(process.execPath, ['--test', ...files], {
+    cwd: fileURLToPath(directory), stdio: 'inherit',
+  });
+  if (run.error) console.error(run.error.message);
+  if (run.status !== 0) process.exit(run.status ?? 1);
+}

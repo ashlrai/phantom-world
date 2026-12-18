@@ -78,31 +78,51 @@ async function measure(page, mobile) {
 async function rehearsal(page, mobile) {
   const act = (selector) => mobile ? page.tap(selector) : page.click(selector);
   const rail = () => page.locator('#yard.open').count();
+  const panel = page.locator('#decision [role=status]');
+  const feedback = async (state, message) => {
+    assert.equal(await panel.getAttribute('data-feedback'), state);
+    assert.equal(await panel.getAttribute('aria-atomic'), 'true');
+    assert.match(await panel.innerText(), message);
+    assert.ok(await panel.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+    }));
+  };
+  await feedback('awaiting', /signal standing by/i);
   for (const [count, notice] of [[3, /no new receipt/i], [4, /not a merge/i]]) {
     await act('[data-choice=clear]');
-    assert.match(await page.locator('#signal-result').innerText(), notice);
+    await feedback('blocked', notice);
+    await fits(page, '#decision button');
     assert.equal(await rail(), 0);
     await act('#inspect');
     assert.equal(await page.locator('#facts dt').count(), count);
     assert.doesNotMatch(await page.locator('#facts').innerText(), /90d71f5c/);
     await act('#close');
     await act('[data-choice=hold]');
+    await feedback('held', /train held.*next recorded receipt/is);
     assert.equal(await rail(), 0);
   }
   await act('#inspect');
   assert.equal(await page.locator('#facts dt').count(), 5);
   await act('#close');
   await act('[data-choice=hold]');
+  await feedback('held', /train held.*matching merge/is);
   assert.equal(await rail(), 0);
   await act('[data-choice=clear]');
   await page.locator('#cross').waitFor();
   assert.equal(await rail(), 1);
+  assert.match(await page.locator('#cross [data-feedback=clear]').innerText(), /crossing cleared.*matching merge verified/is);
+  assert.equal(await page.locator('#cross h2:focus').count(), 1);
+  if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  }
   await page.keyboard.press('Shift');
   assert.equal(await page.locator('#facts dt').count(), 5);
   assert.match(await page.locator('#facts').innerText(), /90d71f5cd4aba3c1d2cd7fef645094e900983418/);
   await page.keyboard.press('Escape');
   await act('#again');
   await page.locator('#decision').waitFor();
+  await feedback('awaiting', /signal standing by/i);
   await act('#back');
   await page.locator('#home').waitFor();
   assert.equal(await page.locator('#play:focus').count(), 1);

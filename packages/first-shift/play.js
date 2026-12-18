@@ -23,7 +23,8 @@ let anchor;
 let resumeReplay = false;
 const triggers = new Map();
 let extras;
-let signal = { index: 0, cleared: false };
+const initialSignal = Object.freeze({ index: 0, cleared: false, feedback: 'awaiting', message: 'The rail is closed.' });
+let signal = initialSignal;
 
 function timecode(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -175,7 +176,8 @@ window.onpopstate = (event) => {
   playback(false);
   display(event.state?.firstShift || 'home');
 };
-function paintSignal(previous) {
+function paintSignal() {
+  const verdict = { awaiting: 'Signal standing by', held: 'Train held', blocked: 'Crossing not cleared' };
   const cut = frame(recording, signalCuts[signal.index]);
   paintYard(view === 'cross' ? frame(recording, LENGTH) : cut, view === 'cross' && cut.supported);
   if (view !== 'decision') return;
@@ -183,12 +185,16 @@ function paintSignal(previous) {
   byId('signal-brief').textContent = cut.valid
     ? (cut.chapter === 3 ? 'No new receipt' : 'New receipt') + ' · ' + cut.clock + ' UTC. Inspect before deciding.'
     : 'Record unavailable. The rail stays closed.';
-  if (previous !== undefined) byId('signal-result').textContent = previous;
+  // Back from a completed crossing is a closed practice view again.
+  const feedback = signal.cleared ? initialSignal : signal;
+  const panel = byId('signal-result'), title = byId('signal-verdict'), message = byId('signal-message');
+  panel.dataset.feedback = feedback.feedback;
+  if (title.textContent !== verdict[feedback.feedback]) title.textContent = verdict[feedback.feedback];
+  if (message.textContent !== feedback.message) message.textContent = feedback.message;
 }
 
 function startSignal(button) {
-  signal = { index: 0, cleared: false };
-  byId('signal-result').textContent = '';
+  signal = initialSignal;
   if (view === 'cross') back();
   else visit('decision', button);
 }
@@ -200,7 +206,7 @@ for (const button of document.querySelectorAll('[data-choice]')) {
     const next = chooseSignal(recording, signal.index, button.dataset.choice);
     signal = next;
     if (next.cleared) visit('cross');
-    else paintSignal(next.message);
+    else paintSignal();
   };
 }
 for (const button of document.querySelectorAll('[data-open]')) {

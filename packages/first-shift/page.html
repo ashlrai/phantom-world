@@ -46,10 +46,19 @@
         <button data-choice="hold"><span>Hold the train</span><span aria-hidden="true">■</span></button>
         <button data-choice="clear"><span>Clear the crossing</span><span aria-hidden="true">→</span></button>
       </div>
-      <p id="signal-result" role="status"></p>
+      <div id="signal-result" class="signal-panel" data-feedback="awaiting" role="status" aria-atomic="true">
+        <span class="signal-lamp" aria-hidden="true"></span>
+        <div class="signal-readout">
+          <strong id="signal-verdict">Signal standing by</strong>
+          <span id="signal-message">The rail is closed.</span>
+        </div>
+      </div>
     </section>
     <section id="cross" hidden>
-      <div class="kicker">Signal 01 <span>/</span> Merge selected</div>
+      <div class="signal-panel signal-confirmation" data-feedback="clear">
+        <span class="signal-lamp" aria-hidden="true"></span>
+        <div class="signal-readout"><strong>Crossing cleared</strong><span>Matching merge verified.</span></div>
+      </div>
       <h2 tabindex="-1">Rail open</h2>
       <p>The merge names the exact revision of #14518. Your train can cross. Deployment is still unknown.</p>
       <button class="primary" data-open="workshop">Start a neighboring factory <span aria-hidden="true">→</span></button>

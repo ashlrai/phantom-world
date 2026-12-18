@@ -13,7 +13,7 @@ A silent public replay starts immediately. The train carries one change through 
 
 ## Take a turn
 
-**Take the Signal** lets you operate the fictional crossing at three points in the same recording. Start at the gap, when no new receipt has arrived. **Hold the train** waits for the next recorded receipt; **Clear the crossing** only works once the matching merge is visible. Use **Shift Evidence** to inspect the receipts at each cut. An early clear leaves the train on hold and explains why. No points, approvals, live activity or contribution are recorded. The silent replay is unchanged unless you choose to play.
+**Take the Signal** lets you operate the fictional crossing at three points in the same recording. Start at the gap, when no new receipt has arrived. **Hold the train** waits for the next recorded receipt; **Clear the crossing** only works once the matching merge is visible. Use **Shift Evidence** to inspect the receipts at each cut. The signal panel confirms a hold, explains why an early clear is blocked, and shows a cleared crossing only after the matching merge. No points, approvals, live activity or contribution are recorded. The silent replay is unchanged unless you choose to play.
 
 **Neighbor · Local simulation** opens the existing Factory Workshop. Its example repositories, budget and charter are fictional. No grant, account, payment, dispatch or live access is involved. Export any charter you want to keep before going back. Closing either embedded page discards its local state. These roles describe ways to participate in the demo and carry no ownership, employment or reward rights.
 

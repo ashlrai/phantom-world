@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- NOTICE -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'sha256-STYLE_HASH'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Avatar Workshop · Phantom World</title>
+<!-- CSS -->
+</head>
+<body>
+<header class="mast">
+  <div class="brand">
+    <svg class="logomark" viewBox="0 0 44 44" aria-hidden="true">
+      <path fill="#243c3d" d="M1 13 22 1l21 12-21 12zM1 17l18 10v16L1 33zm24 10 18-10v16L25 43z"/>
+      <path fill="#f4824c" d="m22 9 8 4.5-8 4.5-8-4.5z"/>
+    </svg>
+    <strong>Phantom World</strong><span class="divider"></span><h1>Avatar Workshop</h1>
+  </div>
+  <div class="preferences">
+    <button id="roster" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg>
+      <span>Roster view</span>
+    </button>
+    <button id="motion" role="switch" aria-checked="false">Reduce motion<i aria-hidden="true"></i></button>
+  </div>
+</header>
+<noscript>
+  <section class="offline" aria-label="Text roster">
+    <h2>Text roster</h2>
+    <p>You are Cinder, the designer in orange. Spark is your porcelain chief. Both are at rest.</p>
+    <p>Your teammate is Tide, the designer in teal. Buoy is Tide’s blue chief. Both are at rest.</p>
+    <p>JavaScript is off. The local wardrobe and demo signals need JavaScript to work.</p>
+  </section>
+</noscript>
+<main id="crew-demo" data-panel="looks">
+  <section class="stage" aria-label="Character selection" data-focus="0">
+    <div class="scenery" aria-hidden="true">
+      <svg class="skyline" viewBox="0 0 1120 460" preserveAspectRatio="none">
+        <defs>
+          <pattern id="windows" width="13" height="15" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="4" height="5" fill="#b9d0ba" opacity=".3"/></pattern>
+          <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#1b353a"/><stop offset="1" stop-color="#25464a"/></linearGradient>
+        </defs>
+        <g fill="#152f35" opacity=".35">
+          <path d="M0 90h44v18h8v42h70v25h60v-73h34V54h14V9h6v45h29v68h46v-9h26v80h39v-35h12v-34h41v48h71v-55h27V90h48v39h82v61h22v-73h29V82h17v-9h23v44h10v59h42v-17h29v-40h41v58h22V36h23v57h33v52h27v-29h65v32h22v-29h36V97h15v221H0z"/>
+          <path fill="url(#windows)" d="M0 99h40v140H0zM182 110h78v153h-78zM503 131h109v116H503zM687 123h71v100h-71zM898 101h92v146h-92zM1030 156h90v122h-90z"/>
+        </g>
+        <g fill="url(#mist)" opacity=".58">
+          <path d="M0 165h65v44h49v-33h30v13h27v25h86v-56h14v-16h77v62h16v-9h39v26h45v-60h54v59h105v-34h72v-20h31v42h91v-24h61v-37h56v58h44v-61h29v42h89v-26h40v190H0Z"/>
+          <path d="M56 172 65 43h10l8 129zM989 184l12-154h12l11 154zM1043 173l5-87h8l7 87z"/>
+        </g>
+        <g fill="none" stroke="#233f43" opacity=".6" stroke-width="2">
+          <path d="M-10 24q155 145 287 24t255 41Q740 283 919 64q110-124 223-16"/>
+          <path d="M-10 34q155 145 287 24t255 41Q740 293 919 74q110-124 223-16"/>
+        </g>
+        <g fill="#ffd18b" opacity=".73"><path d="M63 39h12v5H63zm938-13h13v5h-13zM249 175h8v4h-8zm14 0h8v4h-8zm152-3h9v4h-9zm421 29h10v4h-10zm247-68h10v4h-10zM58 121h7v4h-7z"/></g>
+      </svg>
+      <div class="ground"></div>
+    </div>
+    <div class="track" aria-hidden="true"></div>
+    <div class="group a"><span class="pairmark"></span><span>Your pair</span><i></i></div>
+    <div class="group b"><span class="pairmark"></span><span>Teammate’s pair</span><i></i></div>
+    <div id="bases" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div id="cast" role="group" aria-label="Select a caller. Use the arrow keys to move between characters."></div>
+  </section>
+  <div class="tabs" role="group" aria-label="Workshop controls">
+    <button data-panel="looks" aria-pressed="true">Wardrobe</button>
+    <button data-panel="signals" aria-pressed="false">Demo signals</button>
+  </div>
+  <section class="wardrobe" aria-labelledby="selected">
+    <p id="mobile-state" role="status"></p>
+    <div class="look-head">
+      <div><span class="eyebrow" id="owner"></span><h2 id="selected">Cinder</h2></div>
+      <span class="crest" aria-hidden="true"><span class="pairmark"></span></span>
+    </div>
+    <p id="companion"></p>
+    <div class="rule"></div>
+    <div class="row-title"><h3>Wardrobe</h3><span id="lock-count">0 locked</span></div>
+    <div id="parts"></div>
+    <div class="forge">
+      <button id="forge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c-.6 6.5-1.9 8-8 9 6.1 1 7.4 2.5 8 9 .6-6.5 1.9-8 8-9-6.1-1-7.4-2.5-8-9ZM19 2v6m-3-3h6m-3 12v4m-2-2h4"/></svg>Forge a look</button>
+      <button id="original" aria-label="Restore this character’s original outfit" title="Original outfit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 10a8 8 0 1 1 .7 6"/></svg></button>
+    </div>
+    <div class="seed-row">
+      <label for="seed">Seed</label>
+      <input id="seed" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="seed-help">
+      <span id="seed-help" class="visually-hidden">Whole number from 0 to 65535. Locked parts stay in place.</span>
+      <button id="apply-seed">Use seed</button>
+    </div>
+    <div class="rule"></div>
+    <div class="row-title"><label for="code">Outfit code</label><button class="text-btn" id="select-code">Select to copy</button></div>
+    <div class="load-row">
+      <input id="code" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="48" aria-describedby="code-help">
+      <button id="load-code">Load</button>
+    </div>
+    <p id="code-help">Codes change the outfit only. Locks apply when forging.</p>
+    <p id="notice" role="status"></p>
+  </section>
+  <section class="signals" aria-labelledby="signals-heading">
+    <div class="signal-title">
+      <h2 id="signals-heading">Demo signals</h2>
+      <span class="who" id="caller"></span>
+      <button id="clear">Clear <kbd>Esc</kbd></button>
+    </div>
+    <div class="events" role="group" aria-labelledby="signals-heading">
+      <button data-signal="acknowledge" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 5 5 12-13M3 6l3 1m5-5v3m8 10 3 1"/></svg>Acknowledge
+      </button>
+      <button data-signal="hold" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM15 4h4v16h-4z"/></svg>Hold
+      </button>
+      <button data-signal="handoff" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17m-5-5 5 5-5 5M21 17H4m5-5-5 5 5 5"/></svg>Handoff
+      </button>
+    </div>
+    <div class="signal-status" role="status" aria-atomic="true"><span id="phase">At rest</span><span id="story"></span></div>
+  </section>
+</main>
+<footer>
+  <span>Local rehearsal · Fictional callsigns and cosmetic signals grant no access.</span>
+  <span class="metrics"><span id="mode"></span><span id="triangles"></span></span>
+</footer>
+<!-- JS -->
+</body>
+</html>

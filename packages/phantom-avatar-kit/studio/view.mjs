@@ -21,7 +21,7 @@ function startStage(canvas) {
   };
 }
 
-function gpuStage(gl) {
+export function gpuStage(gl) {
   const program = gl.createProgram();
   function attach(type,source) {
     const s=gl.createShader(type);
@@ -137,7 +137,7 @@ function gpuStage(gl) {
 }
 
 // Portable software path with a depth buffer when WebGL is disabled.
-function cpuStage(canvas) {
+export function cpuStage(canvas) {
   const ctx=canvas.getContext('2d');
   const models = new WeakMap();
   let pixels, depth;

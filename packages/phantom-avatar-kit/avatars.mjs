@@ -17,7 +17,7 @@ export const slots = Object.freeze([...Object.keys(core), ...Object.keys(finishe
 const face = [Math.PI/2], side = [0,0,Math.PI/2];
 const signs = [-1,1];
 
-function designer({attach, loft, pod, shell, block, drum, rim}) {
+export function designer({attach, loft, pod, shell, block, drum, rim}) {
   attach('head');
   loft('skin',[0,.231,.01],[.543,.519,.507],
     [[-.5,.48,.62,0,.05],[-.405,.82,.85,0,.035],[-.2,.98,.985],[.13,1,1],[.36,.91],[.5,.59]],12,.71);
@@ -68,7 +68,7 @@ function designer({attach, loft, pod, shell, block, drum, rim}) {
   for(const s of signs) drum('brass',[s*.257,.173+s*.217,-.207],[.13,.055,.13],[0,0,-.87]);
 }
 
-function chief({attach, loft, pod, shell, drum, block}) {
+export function chief({attach, loft, pod, shell, drum, block}) {
   attach('head');
   // Enamel bell silhouette with an inset smoked lens and offset semaphore flag.
   loft('ceramic',[0,.226,-.012],[.694,.505,.524],
@@ -109,7 +109,7 @@ function chief({attach, loft, pod, shell, drum, block}) {
   for(let i=0;i<3;i++) block('metal',[0,.116+i*.049,-.239],[.177,.016,.02]);
 }
 
-function limbs({attach, drum, shell, block, pod}, rig) {
+export function limbs({attach, drum, shell, block, pod}, rig) {
   const h = rig.role === 'human', {thigh, shin, arm, forearm} = rig;
   attach('folio');
   shell('leather',[0,0,0],[.327,.227,.043]);

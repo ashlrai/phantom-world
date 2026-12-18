@@ -4,6 +4,10 @@
 
 Two original, textureless 3D characters for Phantom World. The human designer wears round spectacles, carries a pattern case and keeps a pencil behind one ear. The agent chief has a broad porcelain head, mint lights, brass rank chevrons and an offset signal flag. A blank field book moves from the back to both hands during inspection.
 
+## Avatar Workshop
+
+Run `node duo/build.mjs` and open **duo/workshop.html** to try four characters, lock individual outfit parts, forge a look from a seed and rehearse a field book handoff. The [workshop guide](duo/README.md) covers keyboard controls, local events, outfit codes and measured budgets. This separate demo uses the kit’s procedural patterns and preview drawing functions. The original turntable and both GLBs keep their exact bytes.
+
 ## Try the portable preview
 
 Run `node tools/build-preview.mjs`, then open **preview.html** in a browser that permits local HTML. The generated preview is not tracked in the source repository. All scripts, geometry and controls are embedded. No installation, account or network is required.
@@ -88,7 +92,7 @@ Pass **reducedMotion: true** to remove all automatic movement, including blinkin
 | Chief | 2,632 | 3,024 | 3,300 | 19 | 86,576 B | 159,448 B |
 | Pair | 5,298 | 6,368 | 6,900 | 38 | 175,956 B | 322,168 B |
 
-Two geometry assets serve all three finishes. There are zero texture files. Each visible model takes one indexed draw in the WebGL preview. The five runtime modules total 23,416 bytes, or 8,938 bytes concatenated and gzipped at level 9. The standalone preview is 52,084 bytes. Limits are 2,800 vertices per avatar, 26 KiB of runtime source, 10 KiB gzipped, 56 KiB for the preview and 165 KiB per optional GLB.
+Two geometry assets serve all three finishes. There are zero texture files. Each visible model takes one indexed draw in the WebGL preview. The five runtime modules total 23,437 bytes, or 8,936 bytes concatenated and gzipped at level 9. The standalone preview is 52,193 bytes. Limits are 2,800 vertices per avatar, 26 KiB of runtime source, 10 KiB gzipped, 56 KiB for the preview and 165 KiB per optional GLB.
 
 Array sizes sum the typed mesh buffers only. They exclude JS objects, the generated RGB buffer, animation matrices, driver allocation and framebuffers. These are asset budgets. Actual frame times depend on the host.
 

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const suites = [
   ['Switchyard', '../test/'],
   ['Fleet observatory', '../packages/fleet-observatory/test/'],
+  ['Capacity offers', '../packages/fleet-observatory/receipts/'],
   ['Shift Tape', '../packages/shift-tape/test/'],
   ['Switchyard offline QA', '../qa/switchyard/'],
   ['City layout', '../packages/city-layout/test/'],

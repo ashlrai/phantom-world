@@ -13,18 +13,44 @@ const hash=(s,format='hex')=>createHash('sha256').update(s).digest(format);
 const build=()=>execFileSync(process.execPath,[fileURLToPath(new URL('build.mjs',import.meta.url))],{encoding:'utf8'});
 
 test('Official public files are unchanged, including original MIT notice and test digest',()=>{
-  for(const [path,blob] of Object.entries({
-    'marks/world.svg':'3b8b4cbd74b9dd2da598b3d67a69e564aea25bd1',
-    'marks/phantom.svg':'c68cf235e4929390ec9a2e88c401724d6a52f911',
-    'sample/LICENSE':'c7c1b8b8b454b2b8b5c3918eaa83f85d6c2dc909',
-    'sample/checks.txt':'331c6200f7e6cbe27928189905d95baeacf26467',
-    'sample/baseline.txt':'88a47a3482a5e66881107071cf4c2f340c23cc7a',
-    'sample/package.txt':'a9da0fa373136ebc5ba37c93f16272d3a8147655'
-  })) {
-    const bytes=Buffer.from(read(path));
-    assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),blob);
+  for(const [path,expected] of Object.entries({
+    'marks/phantom.svg':'1917d65cc411186522e1ccacea4a461b7b04707ce0ab444a33abbc1a1d880bba',
+    'marks/world.svg':'90233aa370b1e1a8465e55e758c5397aeb5288f7f34cb7e1fc948e9bc58ceb91',
+    'sample/LICENSE':'ea83fca433889cc0e0405d48e5170a61482329eb80f74c67e3a268390394b54a',
+    'sample/baseline.txt':'3052d2a6f4912716ee7885b08f9f2a9000ca0b342662ce3ed585b8f7f4d6dfcb',
+    'sample/checks.txt':'62f97116fbff2b761ed718250bd03fe99312d535a05ec80def8c27e9206ff691',
+    'sample/package.txt':'7bd2b7b0479902ad121d19fb03cec83c064b0a0aad3aa63afb19f41b262c290d'
+  })) assert.equal(hash(read(path)),expected,path);
+});
+
+test('A CRLF checkout writes the same file from any directory and refuses other destinations or overwrites',t=>{
+  const root=mkdtempSync(join(tmpdir(),'lantern build '));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const dir=join(root,'lantern-hill');
+  mkdirSync(join(dir,'marks'),{recursive:true});
+  mkdirSync(join(dir,'sample'));
+  const marks=['marks/phantom.svg','marks/world.svg'];
+  for(const path of ['build.mjs','scene.mjs','page.html','style.css','route.cjs','trials.cjs',
+                     'play.js','LICENSE','sample/LICENSE',...marks]) {
+    writeFileSync(join(dir,path),read(path).replaceAll('\n','\r\n'));
   }
-  assert.equal(hash(read('sample/checks.txt')),'62f97116fbff2b761ed718250bd03fe99312d535a05ec80def8c27e9206ff691');
+  const run=(...args)=>spawnSync(process.execPath,[join(dir,'build.mjs'),...args],{encoding:'utf8'});
+  const target=join(root,'Lantern-Hill.html');
+  assert.match(run('--write','elsewhere.html').stderr,/Expected no arguments/);
+  const result=run('--write');
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(readFileSync(target,'utf8'),build());
+  writeFileSync(target,'preserve this file');
+  assert.match(run('--write').stderr,/EEXIST/);
+  assert.equal(readFileSync(target,'utf8'),'preserve this file');
+  for(const mark of marks) {
+    writeFileSync(join(dir,mark),read(mark)+' ');
+    const rejected=run();
+    assert.equal(rejected.status,1);
+    assert.match(rejected.stderr,/Unexpected project mark/);
+    assert.equal(rejected.stdout,'');
+    writeFileSync(join(dir,mark),read(mark));
+  }
 });
 
 test('Run the unchanged upstream Node tests against baseline and both actual press tools',t=>{

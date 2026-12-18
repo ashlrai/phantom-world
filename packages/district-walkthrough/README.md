@@ -6,15 +6,23 @@ A standalone visitor walkthrough with two local snapshots. Every listing, decisi
 
 [Lantern Hill](lantern-hill/README.md) is an independent offline game. In **Upgrade Trials**, trace a ferry delay at the Studio, compare presses at the Forge and spot a collision at the Observatory. Balance three loads, audit your rule on unseen signs and name the new ferry. Only the three pinned Phantom examples come from the public exercise. All routes and costs are synthetic. No repository operation or invitation is connected.
 
-From this package with Node 22 or newer, run
+With Node 22 or newer, run this from the **repository root**.
 
 ```sh
-npm run --silent build:lantern > Lantern-Hill.html
+node packages/district-walkthrough/lantern-hill/build.mjs --write
+```
+
+Open **`packages/district-walkthrough/Lantern-Hill.html`** and select **Find the delay**. This single file can travel on its own. Move the existing file before rebuilding. No install or server is required.
+
+For checks, run these from the repository root.
+
+```sh
+cd packages/district-walkthrough
 npm run test:lantern
 npm run test:lantern:browser
 ```
 
-Open `Lantern-Hill.html` to play. Only the browser tests need existing Playwright and Chromium. The default visitor build below still produces the two District Window snapshots.
+Only the browser tests need existing Playwright and Chromium. The default visitor build below still produces the two District Window snapshots.
 
 ## Visitor build
 

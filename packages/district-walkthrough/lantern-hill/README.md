@@ -7,11 +7,13 @@ A 12-leg offline expedition in the Phantom district. The design target is a 10�
 From this directory, use Node 22 or newer. No installation or server is needed.
 
 ```sh
-node build.mjs > Lantern-Hill.html
+node build.mjs --write
 node --test check.test.mjs
 ```
 
-Open the resulting HTML in a browser that permits local JavaScript. `page.html` is a build template. The supplied standalone file is ready to open.
+Open **`../Lantern-Hill.html`** in a browser that permits local JavaScript. Select **Find the delay** at the Studio. The builder prints the full file URL and refuses to overwrite a previous copy. Move it before rebuilding. `page.html` is only a template.
+
+From the repository root, the same command is `node packages/district-walkthrough/lantern-hill/build.mjs --write`. It always writes `packages/district-walkthrough/Lantern-Hill.html`. Omit `--write` to stream the identical UTF-8 document to standard output for another packager.
 
 ## Explore the district
 
@@ -40,7 +42,7 @@ The buildings, railway, ferry, story and café probe are original fictional game
 
 The [Phantom README](https://github.com/ashlrai/phantom/blob/5c973981c0df08d6810dcd3c05c44021d3623cf9/README.md) identifies the workbench and uses the [official Phantom mark](https://github.com/ashlrai/phantom/blob/5c973981c0df08d6810dcd3c05c44021d3623cf9/src/web-ui/public/logos/phantom-workbench-logo.svg). The other mark is the [Phantom World icon](https://github.com/ashlrai/phantom-world/blob/814c41c4a7fc022df31cc2c8fc55f42890698a3f/public/mark.svg). Both are local, unchanged copies used to identify their projects. The [Phantom MIT notice](https://github.com/ashlrai/phantom/blob/5c973981c0df08d6810dcd3c05c44021d3623cf9/LICENSE) and the [World MIT notice](https://github.com/ashlrai/phantom-world/blob/814c41c4a7fc022df31cc2c8fc55f42890698a3f/LICENSE) are retained here and embedded in the standalone file.
 
-The [first verified change exercise](https://github.com/ashlrai/phantom/tree/5c973981c0df08d6810dcd3c05c44021d3623cf9/examples/first-verified-change) supplies `src/slugify.js`, `test/slugify.test.js` and `package.json`. These files are preserved as text under `sample/` so the intentionally failing baseline cannot enter repository test discovery. The suite checks Git blob IDs and the published test digest, then runs those unchanged tests in a temporary directory against the original and all three tool combinations. The playable file calculates the same three comparisons locally. It never invokes Node, npm or the upstream verifier. The separate café example is excluded from the score.
+The [first verified change exercise](https://github.com/ashlrai/phantom/tree/5c973981c0df08d6810dcd3c05c44021d3623cf9/examples/first-verified-change) supplies `src/slugify.js`, `test/slugify.test.js` and `package.json`. These files are preserved as text under `sample/` so the intentionally failing baseline cannot enter repository test discovery. The suite checks SHA-256 digests of the LF-normalized public files, including the published test digest, then runs those unchanged tests in a temporary directory against the original and all three tool combinations. The playable file calculates the same three comparisons locally. It never invokes Node, npm or the upstream verifier. The separate café example is excluded from the score.
 
 ## Browser proof
 

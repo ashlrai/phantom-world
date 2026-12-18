@@ -1,25 +1,52 @@
 # Phantom World
 
-A multiplayer companion to Phantom. Chapter I, **The Switchyard**, turns a public engineering record into a five-stop cooperative rail run. Original code and visuals under the [MIT license](LICENSE). No runtime packages, API keys, accounts, cloud services or build step.
+Walk a railway above the city with a second builder and two custom chiefs. A train is stranded in **The Switchyard**, the first chapter of The Living Atlas. Carry one real [Phantom](https://github.com/ashlrai/phantom) change across five switches. The challenge is knowing when to stop.
 
-## Play locally
+**Playable locally.** The default chapter uses a deterministic record of [Phantom PR #14518](https://github.com/ashlrai/phantom/pull/14518). A separate optional observer can mirror selected read-only data. There is no hosted service, account requirement, third-party asset, build step or runtime dependency.
 
-Use Node.js 22 or newer. Run `npm start` and visit <http://127.0.0.1:4173>. The server binds loopback only. Set `PORT` to change it.
+## Start in one minute
 
-1. Choose **Host a duo**. Name your operator and chief, pick their look and create the room.
-2. Select **Show seat key**. Open the same address in an independent browser profile. Choose **Join a crew**, give that player a different callsign and enter the key. The second seat is single-use. For one player choose **Play solo**.
-3. Click a station, use WASD or select **Travel**. The two players alternate responsibility. Read the receipts with **Shift** and choose a route. A wrong answer costs 20 points. A full run earns up to 500.
-4. Reload the same tab to reconnect. The owner can restart after a run or close the room. Sessions and rooms live in memory. An unattended room expires after 30 minutes.
+Use Node.js 22 or newer. From this directory run
 
-## Reproduce
+```sh
+npm start
+```
 
-- `npm test` runs the Node tests.
-- `npm run replay` shows the deterministic recording. Use `npm run replay -- --json` for machine-readable output.
-- `npm run smoke` starts a disposable local server and plays the route through two real HTTP streams, with a third isolated room.
-- For optional browser testing, use Python 3 with Playwright and Chromium. Run `python3 test/browser.py`.
+Open **[http://127.0.0.1:4173](http://127.0.0.1:4173)**. Set the `PORT` environment variable if needed. The server binds loopback only.
 
-## Evidence
+1. Select **Host a duo**, pick a callsign, outfit and color, then name your chief and choose its shell.
+2. Press **Show seat key**. In an independent browser profile on the same server choose **Join a crew** and enter the single-use key with a different callsign. For one person choose **Play solo** instead.
+3. Walk with WASD or the arrow keys, tap the platform or a station, or press **E** to travel to the current switch. **Shift** opens the evidence. Each builder operates alternate switches. The off-turn player can scout, mark a station and signal the crew.
+4. A good decision earns 100 points. An unsafe one costs 20 and keeps the switch in place. Finish at Crossing for up to 500 points. The host can replay or close the room from **Crew**.
 
-The recording uses public [Phantom PR #14518](https://github.com/ashlrai/phantom/pull/14518), [its selected Fast gate](https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937), and [merge 90d71f5](https://github.com/ashlrai/phantom/commit/90d71f5cd4aba3c1d2cd7fef645094e900983418). The crew claims a game route. There is no public Phantom worker claim in this recording. In the Relay exercise the receiver misses intermediate job steps to illustrate the 60-second freshness limit. The last frame shows the historical merge, without making any claim about deployment or installation.
+Reload the same tab to recover your seat. The browser stores a session capability in session storage. Losing it loses the seat. Rooms stay in memory and expire after 30 minutes without a connected player. Restarting the server clears them.
 
-This is a local, read-only replay. No player, chief, or action has authority over the fleet. The game cannot launch a job or publish a change.
+Two computers can reach the same loopback server through an existing private, authenticated tunnel. For example, on a second computer with its own pre-authorized SSH access to the host, use `ssh -N -L 127.0.0.1:4173:127.0.0.1:4173 USER@HOST` and open the local URL above. Use a separate SSH account for each person. This build has no public listener, matchmaking, remote identity service or built-in tunnel. The tested setup uses local browser profiles.
+
+## Generate the city, never the facts
+
+**Phantom owns work.** Scheduling, execution, approvals, usage and publication stay with Phantom and the underlying provider. Machines, workers, human players and player chiefs remain distinct.
+
+**Phantom World owns the experience.** The room controls movement, turn order, scoring, handoffs and replay position. A route claim only establishes game custody. The browser cannot submit engineering receipts. Player chiefs are cosmetic companions with local hints.
+
+**Read the source.** The chapter follows one [recorded GitHub Actions job](https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937) on the public pull request and its [actual merge into master](https://github.com/ashlrai/phantom/commit/90d71f5cd4aba3c1d2cd7fef645094e900983418). The Relay puzzle withholds intermediate messages to test a stale signal. The public archive does not establish a live Phantom process or claim, deployment or installation.
+
+## Observe and verify
+
+| Command | Purpose |
+| --- | --- |
+| `npm run replay` | Print each recorded state and why it changed |
+| `npm run replay -- --json` | Export the deterministic projection to stdout |
+| `npm run observe:demo` | Host an optional synthetic feed that cycles through claimed, running and stale states. Open the host-only URL printed by the server |
+| `npm start -- --observe FILE` | Attach a scoped local export to one observer room. No file paths are accepted from browsers |
+| `npm test` | Run built-in Node tests |
+| `npm run smoke` | Play a full run over authenticated HTTP with two independent clients and a third isolated room |
+| `python3 test/browser.py` | Optional headless browser test with Python Playwright and Chromium. Add `--atlas` for the map |
+
+See the [observer contract](docs/observer.md) for opt-in fields, signed inputs and freshness. The [architecture notes](docs/architecture.md) explain room boundaries and the renderer interface. The [source notes](docs/provenance.md) document the fixture, visual assets and licensing.
+
+## Contributing
+
+Keep the 3D world, keyboard controls and lightweight map usable together. New fixtures should be synthetic or deliberately public and should include their source, clocks and failure cases. Keep private workloads, credentials, prompt history, internal host details and incompatible assets out of contributions. For ingest and multiplayer changes, document what is visible, who can write and what happens on disconnection.
+
+Code and original visual assets are [MIT licensed](LICENSE).

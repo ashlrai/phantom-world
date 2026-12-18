@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { extname } from 'node:path';
 import { check, Rooms } from './room.js';
+import { busy } from './store-runtime.js';
 
 const mime = {
   '.html': 'text/html',
@@ -59,19 +60,23 @@ async function handle(rooms, req, res) {
   if (req.method === 'GET' && assets.has(path)) {
     const asset = assets.get(path);
     res.writeHead(200, { 'Content-Type': asset.type + '; charset=utf-8' });
-    res.end(asset.data);
+    if (rooms.store && path === '/index.html') {
+      res.end(asset.data.toString('utf8').replace('<body>', '<body data-members="paired">'));
+    } else res.end(asset.data);
     return;
   }
   if (req.method === 'POST' && path === '/api/create')
     return send(res, 201, rooms.create(await readBody(req)));
   if (req.method === 'POST' && path === '/api/join') return send(res, 201, rooms.join(await readBody(req)));
+  const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization)?.[1];
+  if (req.method === 'POST' && path === '/api/enter')
+    return send(res, 200, rooms.enter(token, await readBody(req)));
   if (!['/api/stream', '/api/state', '/api/command'].includes(path))
     return send(res, 404, { error: 'Not found.' });
-  const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization)?.[1];
   if (req.method === 'POST' && path === '/api/command') {
     const body = await readBody(req);
-    rooms.command(rooms.auth(token), body);
-    return send(res, 200, { ok: true });
+    const receipt = rooms.command(rooms.auth(token), body);
+    return send(res, 200, { ok: true, receipt });
   }
   const member = rooms.auth(token);
   if (req.method === 'GET' && path === '/api/state') return send(res, 200, rooms.view(member));
@@ -90,8 +95,14 @@ export function makeServer(options) {
     { requestTimeout: 10_000, headersTimeout: 10_000, maxHeaderSize: 8192 },
     (req, res) =>
       handle(rooms, req, res).catch((err) => {
-        if (res.headersSent) res.destroy();
-        else send(res, err.status || 500, { error: err.status ? err.message : 'Room unavailable.' });
+        if (res.headersSent) return res.destroy();
+        if (rooms.store?.paused)
+          return send(res, 503, { error: 'Room storage needs a restart. Signals paused.' });
+        if (busy(err)) {
+          res.setHeader('Retry-After', '1');
+          return send(res, 503, { error: 'Room storage is busy. Try this action again.' });
+        }
+        send(res, err.status || 500, { error: err.status ? err.message : 'Room unavailable.' });
       }),
   );
   const timer = setInterval(() => rooms.tick(), 70);
@@ -102,7 +113,7 @@ export function makeServer(options) {
     server,
     async stop() {
       clearInterval(timer);
-      for (const room of rooms.rooms) rooms.close(room);
+      rooms.shutdown();
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
     },

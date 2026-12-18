@@ -44,7 +44,7 @@ The external observer is trusted only by host configuration. A signature authent
 2. `check` has positive `id`, `required: true`, matching `head`, `completedAt` at or after finish and `conclusion`. Failure blocks. Success establishes a checked state. Skipped and malformed reports stay unknown.
 3. `publication` is optional. It requires matching `checkId` and `head`, positive `pr`, `merged: true`, an actual separate merge `commit`, and `mergedAt` between check completion and envelope observation. Missing publication keeps a passed job checked. Mismatches cannot open a gate.
 
-See [tests](../test/phantom.test.js) for exact sample fields and in-memory ephemeral test signing. No test key is accepted by default. The observer polls once per second. Deletion, malformed bytes, stale reports and rollback yield unknown. The process keeps its revision high-water mark in memory. Re-provision trust deliberately after a restart. The maximum file size is 256 KiB, including the signed wrapper.
+See [tests](../test/phantom.test.js) for exact sample fields and in-memory ephemeral test signing. No test key is accepted by default. The observer polls once per second. Deletion, malformed bytes, stale reports and rollback yield unknown. The default process keeps its revision high-water mark in memory. The [saved pair service](durable-rooms.md) persists rollback guards independently for the explicitly selected room. Re-provision trust deliberately after a restart. The maximum file size is 256 KiB, including the signed wrapper.
 
 ## Evidence versus play
 

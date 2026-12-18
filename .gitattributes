@@ -1,0 +1,3 @@
+# The standalone feedback package pins exact script/style bytes in its CSP
+# and ships a SHA-256 manifest. Preserve its canonical LF text on Windows.
+packages/switchyard-feedback/** text=auto eol=lf

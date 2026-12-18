@@ -1,0 +1,33 @@
+{
+  "generatedBy": "packages/phantom-observer-bridge/tools/generate-conformance.mjs",
+  "phantomCommit": "1a0b990c7f65b427c838fd667d7f98bdb772c0b6",
+  "synthetic": true,
+  "exit": 0,
+  "stdout": {
+    "schema": "fleet.claim-execution.v1",
+    "authority": "none",
+    "asOf": "2026-12-18T03:00:00.000Z",
+    "ledger": "known",
+    "processes": "unavailable",
+    "rows": [
+      {
+        "claimId": "C-PUBLIC-3",
+        "agent": "example-agent",
+        "repo": "example/rail",
+        "jobId": "RQ-RAIL-7",
+        "state": "UNKNOWN",
+        "worker": null,
+        "expiresInSeconds": 90
+      }
+    ],
+    "counts": {
+      "running": 0,
+      "claimedNoWorker": 0,
+      "unknown": 1
+    },
+    "reasons": [
+      "process snapshot: older than freshness bound"
+    ],
+    "note": "Read-only sanitized claim execution evidence: which live advisory claims have a matching worker process on this computer. RUNNING requires a matched worker; otherwise CLAIMED_NO_WORKER or UNKNOWN. Grants no dispatch, claim or merge authority. Accepts no arguments and never writes."
+  }
+}

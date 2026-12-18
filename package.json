@@ -13,6 +13,7 @@
     "test": "node scripts/test-platform.js",
     "replay": "node scripts/replay.js",
     "smoke": "node scripts/two-clients.js",
-    "observe:demo": "node scripts/demo.js"
+    "observe:demo": "node scripts/demo.js",
+    "observe:export": "node packages/phantom-observer-bridge/cli.mjs"
   }
 }

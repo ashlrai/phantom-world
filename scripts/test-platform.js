@@ -15,6 +15,7 @@ const suites = [
   ['Offline district directory', '../packages/offline-guide/'],
   ['Public Phantom evidence', '../packages/public-phantom-feed/test/'],
   ['Public Phantom release observation', '../packages/public-phantom-release/test/'],
+  ['Phantom observer bridge', '../packages/phantom-observer-bridge/test/'],
   ['Switchyard offline QA', '../qa/switchyard/'],
   ['City layout', '../packages/city-layout/test/'],
   ['Nightshift renderer', '../tools/switchyard/'],

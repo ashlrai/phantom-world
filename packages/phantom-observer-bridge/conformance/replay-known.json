@@ -1,0 +1,86 @@
+{
+  "generatedBy": "packages/phantom-observer-bridge/tools/generate-conformance.mjs",
+  "phantomCommit": "1a0b990c7f65b427c838fd667d7f98bdb772c0b6",
+  "synthetic": true,
+  "exit": 0,
+  "stdout": {
+    "schema": "fleet.replay.v1",
+    "jobs": 2,
+    "stages": [
+      {
+        "stage": "queue_wait",
+        "jobs": 2,
+        "p50_ms": 400,
+        "p95_ms": 418,
+        "max_ms": 418,
+        "total_ms": 818
+      },
+      {
+        "stage": "lane_start",
+        "jobs": 2,
+        "p50_ms": 20,
+        "p95_ms": 21,
+        "max_ms": 21,
+        "total_ms": 41
+      },
+      {
+        "stage": "first_token",
+        "jobs": 2,
+        "p50_ms": 500,
+        "p95_ms": 538,
+        "max_ms": 538,
+        "total_ms": 1038
+      },
+      {
+        "stage": "tool_dispatch",
+        "jobs": 2,
+        "p50_ms": 900,
+        "p95_ms": 913,
+        "max_ms": 913,
+        "total_ms": 1813
+      },
+      {
+        "stage": "verify",
+        "jobs": 1,
+        "p50_ms": 61000,
+        "p95_ms": 61000,
+        "max_ms": 61000,
+        "total_ms": 61000
+      },
+      {
+        "stage": "merge",
+        "jobs": 1,
+        "p50_ms": 20000,
+        "p95_ms": 20000,
+        "max_ms": 20000,
+        "total_ms": 20000
+      }
+    ],
+    "totals": [
+      {
+        "stage": "pr_to_merged",
+        "jobs": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "max_ms": null,
+        "total_ms": 0
+      },
+      {
+        "stage": "end_to_end",
+        "jobs": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "max_ms": null,
+        "total_ms": 0
+      }
+    ],
+    "slowest": {
+      "stage": "verify",
+      "p50_ms": 61000
+    },
+    "known": true,
+    "ledger_truncated": false,
+    "clocks_skipped": 0,
+    "recorded": null
+  }
+}

@@ -130,6 +130,12 @@ async function exercise(browser, standalone, keyboard, width, height = 860) {
     await pick('#run-test');
     await stamp();
     await pick('#second-run');
+    if (!i) {
+      await pick('#flip');
+      assert.match(await text('.lead'), /Evidence stamped for 212\.$/);
+      await pick('#flip');
+      assert.match(await text('.lead'), /Inspect a saving to stamp this run\.$/);
+    }
     assert.equal(await page.locator('#install').count(), 0);
     await stamp();
     await pick('#install');

@@ -99,7 +99,10 @@
       document.body.classList.remove('on-trial');
       open.focus();
     };
-    if (page === 'report') $('mission-focus').setAttribute('aria-describedby', 'verdict-text');
+    if (page === 'report') {
+      progress();
+      $('mission-focus').setAttribute('aria-describedby', 'verdict-text');
+    }
     $('mission-focus').focus({ preventScroll: true });
     window.scrollTo(0, 0);
     if ((page !== 'brief' && innerWidth < 650) || (page === 'report' && innerWidth <= 850)) root.querySelector('.board').scrollIntoView();
@@ -233,7 +236,7 @@
       return { id: job.id, why: `${impact} ${reason} Try a different rule or guard.` };
     }
     const trade = race.test.misses > race.base.misses ? ' More jobs missed their deadlines.' : '';
-    return { id: job.id, why: `${impact}${trade} Inspect a saving to stamp this run.` };
+    return { id: job.id, why: impact + trade };
   }
 
   function verdict(race, job) {
@@ -242,7 +245,7 @@
     return `<div class="verdict" data-tone="${tone}">
       <div id="verdict-text">
         <div class="net">${lateChange(race.saved)}</div>
-        <p class="lead"><b>Kit</b> · ${job.why}</p>
+        <p class="lead"><b>Kit</b> · ${job.why}${race.won ? ' <span id="stamp-hint"></span>' : ''}</p>
       </div>
       <div class="verdict-actions">
         ${job.id ? button('inspect-case', 'Inspect ' + job.id, 'inspect') : ''}
@@ -302,6 +305,7 @@
     else if (results.length === 1 && stamps[0]) next = button('second-run', 'Verify on seed ' + stations[game.snapshot().index].seeds[1] + ' →');
     else if (run === 0 && results.length === 2) next = button('see-second', 'See second test →');
     const stamp = stamps[run] ? '✓ Evidence stamped for ' + race.seed : 'Choose a ticket with a positive saving.';
+    if (race.won) $('stamp-hint').textContent = stamps[run] ? stamp + '.' : 'Inspect a saving to stamp this run.';
     links.innerHTML = (race.won ? '<p class="stamped">' + stamp + '</p>' : '') +
       next + button('revise', 'Revise design', next ? 'again' : 'go');
     $('revise').onclick = craft;
@@ -379,7 +383,6 @@
     replay(race);
     if ($('flip')) $('flip').onclick = () => switchRun(1 - run);
     for (const node of root.querySelectorAll('[data-show]')) node.onclick = () => inspectTicket(node.dataset.show);
-    progress();
   }
 
   function requestReview() {

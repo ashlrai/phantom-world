@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'sha256-STYLE_HASH'; base-uri 'none'; form-action 'none'">
+<title>Contribution receipts · Phantom World</title>
+<style>
+:root{color-scheme:dark;background:#0b111d;color:#f2f6fc;font:16px/1.5 system-ui,sans-serif;--mint:#7aeacf;--dim:#b4c3da;--line:#304258}
+*{box-sizing:border-box}body{margin:auto;width:min(95%,1100px);padding:26px 8px}h1,h2,p,pre{margin:0}
+header,.row,.controls,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,footer{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:19px}
+header b{font-size:19px}header span,.warning{color:#ffca91;font-size:14px}
+h1{font-size:clamp(29px,4vw,45px);letter-spacing:-.045em;line-height:1.1;margin:24px 0 10px}
+p,footer{font-size:14px;color:var(--dim)}nav{margin:20px 0}time{color:var(--mint);margin-right:auto;font:14px monospace}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{padding:clamp(14px,2vw,22px);border:1px solid var(--line);background:#121e2d;border-radius:18px;min-width:0}
+h2{font-size:20px;letter-spacing:-.03em}.kicker{color:var(--mint);font-weight:630;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+select,button{font:inherit;color:inherit;border:1px solid #466079;background:#182b40;border-radius:8px;cursor:pointer;min-height:44px;padding:6px 12px;font-size:14px;max-width:100%}
+select{width:100%;display:block;margin-top:4px}
+button:enabled:hover{border-color:var(--mint)}button:disabled{opacity:.54;cursor:default}
+button.primary{background:var(--mint);color:#0b2031;font-weight:700}
+:focus-visible{outline:3px solid #ffdd8b;outline-offset:3px}
+label{display:block;font-size:14px;color:var(--dim)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}
+.facts{min-height:48px}.time{margin:4px 0 14px}.amount{font-size:28px;letter-spacing:-.04em;color:var(--mint)}
+input{accent-color:var(--mint);cursor:pointer}input[type=range]{width:100%;margin:0;min-height:40px}
+.amounts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+.amounts div{background:#0b1626;padding:12px;border-radius:10px;color:var(--dim);font-size:13px}
+.amounts strong{display:block;font-size:24px;color:#ffcf97}.amounts div:first-child strong{color:var(--mint)}
+.optional label{display:inline-flex;min-height:44px;align-items:center;gap:6px;margin-right:12px;cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+.controls{margin:8px 0 14px}.export{border-top:1px solid var(--line);padding-top:14px}
+.message{margin:7px 0 12px;min-height:42px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#081321;padding:12px;border-radius:9px;font:13px/1.45 monospace;color:#d3e7fa}
+footer{padding:18px 0}footer p{max-width:78ch}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+@media(max-width:480px){.fields{grid-template-columns:1fr}.amounts div{padding:9px}nav time{width:100%}button{padding-inline:9px}}
+</style>
+</head>
+<body>
+<header><b>Phantom World / Observatory</b><span>◆ Synthetic pools · Local only</span></header>
+<h1>Contribution receipts</h1>
+<p>Choose a ceiling for each pool’s remaining weekly allowance. The units are separate. Nothing is sent, scheduled or enforced.</p>
+<nav aria-label="Exercise clock"><time id="clock"></time><button id="advance">+15 seconds</button><button id="advance60">+1 minute</button></nav>
+<main></main>
+<template id="pool">
+<article>
+<div class="row"><h2></h2><span class="kicker"></span></div>
+<div class="fields">
+<label>Project destination<select class="destination"><option value="private">Private · Factory 09</option><option value="mission">Public · Mission 04</option></select></label>
+<label>Fixture<select class="scenario">
+<option value="ready">Known allowance</option><option value="no-allowance">Missing allowance</option>
+<option value="no-reset">Missing reset</option><option value="reset-soon">Reset in 10s</option>
+<option value="expired-reading">Stale allowance</option><option value="ineligible">Ineligible</option>
+<option value="missing">Missing slots</option><option value="full">Zero free slots</option>
+<option value="blocked">Node blocked</option><option value="paused">Owner paused</option>
+</select></label>
+</div>
+<p class="facts"></p><p class="time"></p>
+<label><span class="row">Weekly cap <strong class="amount"></strong></span>
+<input type="range" min="0" max="100" step="1" value="0"></label>
+<div class="amounts">
+<div>Proposed cap<strong class="cap"></strong></div>
+<div>Reserved for you<strong class="reserved"></strong></div>
+</div>
+<p class="units"></p>
+<div class="optional"><label><input type="checkbox" class="capability">Show <span class="name"></span></label><label><input type="checkbox" class="slots">Show 1 slot</label></div>
+<div class="controls"><button class="primary">Preview offer</button><button class="pause">Pause</button><button class="revoke">Revoke</button></div>
+<div class="export">
+<div class="row"><strong>Exact public export</strong><button class="refresh">New snapshot</button></div>
+<p class="message" role="status"></p>
+<pre>null</pre>
+</div>
+</article>
+</template>
+<footer><p>A null export means nothing is shared. Time advances only when you step the exercise clock. An offer lasts at most 15 seconds here. Pause clears it. Revoke also disconnects the source. New snapshots start at 0%. No running jobs are affected.</p></footer>
+<!-- SCRIPT -->
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "@phantom-world/district-expedition",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "license": "MIT",
+  "scripts": { "test": "node --test harbor.test.cjs" },
+  "engines": { "node": ">=22" }
+}

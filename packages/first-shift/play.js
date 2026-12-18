@@ -13,7 +13,7 @@ const explanations = [
   'The test was queued. A place in line does not prove it started.',
   'The test started. Its result and the merge are still unknown.',
   'This replay skips intermediate steps. The last recorded event is a start. Silence proves neither success nor failure.',
-  'Fast gate passed for this revision. A test result cannot show that the change reached master.',
+  'Fast gate passed. Watch for a merge that names the same revision. Only that opens the rail.',
   'The merge names the same pull request and full revision as the test. That is what opens the rail. The resulting commit has its own ID.',
 ];
 let view = 'home';
@@ -78,10 +78,22 @@ reduced.onchange = () => {
   else if (view === 'decision' || view === 'cross') paintSignal();
 };
 
+// Sandboxed sibling editions cannot open tabs. Keep a selectable citation there.
+const sourceLink = byId('source-link');
+sourceLink.hidden = window.top !== window;
+byId('source-text').hidden = !sourceLink.hidden;
+const holdAt = signalCuts[1];
+const follow = byId('follow');
+const readout = attachCheck(publicCheck, byId('check-status'), byId('revoke'));
+
 function inspect() {
   if (dialog.open || yard.hidden) return;
   playback(false);
   const cut = frame(recording, view === 'home' ? position : signalCuts[signal.index]);
+  readout?.();
+  byId('cut-time').textContent = 'Replay · ' + timecode(Math.floor(cut.ms / 1000));
+  byId('hold-proof').hidden = !cut.valid || cut.chapter !== 4;
+  follow.hidden = view !== 'home' || !cut.valid || cut.ms !== holdAt;
   byId('reason').textContent = cut.valid ? explanations[cut.chapter] : 'The recording could not be verified.';
   byId('facts').replaceChildren();
   for (const row of cut.rows) {
@@ -95,6 +107,16 @@ function inspect() {
   dialog.scrollTop = 0;
 }
 byId('inspect').onclick = inspect;
+byId('moment').onclick = () => {
+  playback(false);
+  paint(holdAt);
+  inspect();
+};
+follow.onclick = () => {
+  dialog.close();
+  byId('toggle').focus();
+  playback(true);
+};
 byId('close').onclick = byId('resume').onclick = () => dialog.close();
 
 let shiftOnly = false;

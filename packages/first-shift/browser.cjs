@@ -175,8 +175,62 @@ async function siblings(page) {
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }
 
+async function firstVisit(browser, width, height, touch, reduced) {
+  const page = await fresh(browser, width, height, touch, reduced, true);
+  const context = page.context();
+  const target = 'https://github.com/ashlrai/phantom/pull/14518';
+  const requests = [];
+  // Fulfill only the explicit second activation, locally, in the new tab.
+  await context.route('**/*', route => {
+    requests.push(route.request().url());
+    return route.fulfill({ body: 'Offline destination check', contentType: 'text/plain' });
+  });
+  const activate = selector => touch ? page.tap(selector) : page.click(selector);
+  await fits(page, '#moment');
+  await activate('#moment');
+  await fits(page, '#source-link');
+  assert.equal(await page.locator('#close:focus').count(), 1);
+  assert.equal(await page.locator('#seek').inputValue(), '42');
+  assert.equal(await page.locator('#facts dt').count(), 4);
+  assert.equal(await page.locator('#hold-proof').isVisible(), true);
+  assert.equal(await page.locator('#yard.open').count(), 0);
+  assert.equal(await page.locator('#check-status').textContent(), 'Offline replay · No current check');
+  assert.deepEqual(requests, []);
+  const nextTab = context.waitForEvent('page');
+  await activate('#source-link');
+  const destination = await nextTab;
+  await destination.waitForLoadState();
+  assert.deepEqual(requests, [target]);
+  assert.deepEqual(await destination.evaluate(() => [document.referrer, window.opener]), ['', null]);
+  assert.deepEqual(await page.evaluate(() => [window.actions.length, scrollY, document.querySelector('dialog').scrollTop]), [2, 0, 0]);
+  await destination.close();
+  await page.bringToFront();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#moment:focus').count(), 1);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#source-link:focus').count(), 1);
+  await activate('#follow');
+  assert.equal(await page.locator('#toggle:focus').count(), 1);
+  await page.clock.fastForward(13000);
+  assert.equal(await page.locator('#yard.open').count(), 0);
+  await page.clock.fastForward(1500);
+  assert.equal(await page.locator('#yard.open').count(), 1);
+  await page.keyboard.press('Shift');
+  assert.equal(await page.locator('#facts dt').count(), 5);
+  assert.equal(await page.locator('#hold-proof').isVisible(), false);
+  assert.equal(await page.locator('#follow').isVisible(), false);
+  if (reduced) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  console.log(width + 'x' + height, 'reduced', reduced, '2 activations to pinned PR, 0 scroll, no external traffic, replay PASS');
+  await context.close();
+}
+
 async function test(browser) {
   console.log('Chromium', browser.version(), 'Playwright', require('playwright/package.json').version, html.length, 'bytes');
+  for (const reduced of [false, true]) {
+    await firstVisit(browser, 320, 568, true, reduced);
+    await firstVisit(browser, 1280, 800, false, reduced);
+  }
   for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true], [360, 740, true], [1280, 720, false], [320, 568, true], [844, 390, true]]) {
     const page = await fresh(browser, width, height, mobile, width === 360);
     await measure(page, mobile);
@@ -201,7 +255,13 @@ async function test(browser) {
   await spectator.close();
   console.log('PASS silent autoplay through check, matching merge and stop at 75s with zero input (virtual clock)');
   const page = await fresh(browser, 1280, 800, false, false);
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  for (const id of ['inspect', 'toggle', 'seek', 'moment']) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('#' + id + ':focus').count(), 1);
+  }
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#home [data-open=tape]:focus').count(), 1);
+  await page.keyboard.press('Tab');
   assert.equal(await page.locator('#play:focus').count(), 1);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');

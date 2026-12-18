@@ -69,3 +69,21 @@ test('signal uses the matching recorded cut, keeps the rail closed on unknown an
     assert.match(result.message, /cannot be verified/);
   }
 });
+
+test('first visit uses one existing moment and one fixed, isolated source link', () => {
+  assert.equal(edition.split('id="moment"').length, 2);
+  assert.ok(edition.includes('const publicCheck = null;'));
+  const links = [...edition.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>/g)];
+  assert.equal(links.length, 1);
+  assert.equal(links[0][1], 'https://github.com/ashlrai/phantom/pull/14518');
+  assert.match(links[0][0], /rel="noopener noreferrer"/);
+  assert.match(links[0][0], /referrerpolicy="no-referrer"/);
+  assert.doesNotMatch(edition, /\bfetch\(|XMLHttpRequest|WebSocket/);
+});
+
+test('the build does not accept a target, credentials or a private receipt', () => {
+  for (const args of [['--public-check'], ['--stdout', '--public-check', 'other'], ['--stdout --public-check']]) {
+    assert.throws(() => execFileSync(process.execPath, [fileURLToPath(here('../build.mjs')), ...args],
+      { stdio: 'pipe' }), { status: 1 });
+  }
+});

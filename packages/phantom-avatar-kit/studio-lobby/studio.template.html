@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- LICENSE -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'sha256-STYLE_HASH'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Signal Crew · Character studio</title>
+<!-- CSS -->
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffd5a8" d="M2 12 20 2l18 10-18 10zM2 16l16 9v14L2 30zm20 9 16-9v14l-16 9z"/><path fill="#ff7647" d="m20 6 9 5-9 5-9-5z"/></svg>Phantom World <span>Signal Crew</span></div>
+  <nav aria-label="Studio tools">
+    <button id="reduce" role="switch" aria-checked="false">Reduce motion<i></i></button>
+    <button id="lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2q0-5 7-5t7 5v2m0-15q6 3 0 6m3 3q3 1 3 6"/></svg>Local lobby</button>
+  </nav>
+</header>
+<noscript>JavaScript is needed for local editing. No settings are saved.</noscript>
+<main>
+  <div class="top">
+    <h1>Character studio</h1>
+    <div class="players" role="group" aria-label="Local player">
+      <button data-slot="0" aria-pressed="true"><b></b>Player 1</button>
+      <button data-slot="1" aria-pressed="false"><b></b>Player 2</button>
+    </div>
+  </div>
+  <div class="layout">
+    <section class="bay" aria-label="Character preview">
+      <div class="scene">
+        <svg class="vista" viewBox="0 0 850 590" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <pattern id="lights" width="37" height="31" patternUnits="userSpaceOnUse"><path fill="#ffd499" d="M2 2h6v4H2zm13 0h6v4h-6zm10 15h6v5h-6z"/></pattern>
+            <linearGradient id="deck" x2="0" y2="1"><stop stop-color="#3a5354"/><stop offset="1" stop-color="#101e29"/></linearGradient>
+            <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#0b202c"/><stop offset="1" stop-color="#345669"/></linearGradient>
+          </defs>
+          <circle cx="624" cy="217" r="77" fill="#ffe6b4" opacity=".91"/>
+          <path fill="#f6d4ad" opacity=".41" d="M480 199h117l21 8h-91zm108 45h190l16 6H624zm-522-8h144l22 7H115z"/>
+          <path fill="#557579" opacity=".75" d="M0 290 84 240l43 20 73-33 77 45 117-54 63 28 65-25 90 52 99-46 45 21 94-36v197H0z"/>
+          <path fill="#435861" d="M0 273h61v9h26v-74h16v-28h4v28h16v48h32v41h42v-30h14v-59h26v52h32v68h40v-38h97v-35h39v32h24v30h57v-54h36v-31h6v31h40v47h98v-47h33v-15h32v-30h79v185H0z"/>
+          <g fill="#233e4d"><path d="M0 282h108v37h47v26h54v-48h69v16h41v27h66v-24h34v19h81v-28h106v-26h60v39h42v-36h56v-26h86v141H0z"/>
+          <path d="M68 340 81 162h15l13 178zm613-16 11-128h12l12 128zm40-9 9-151h14l11 151z"/></g>
+          <path fill="url(#lights)" opacity=".52" d="M0 304h106v61H0zm217 0h47v33h-47zm313 27h53v26h-53zm82-38h45v52h-45zm155-19h79v70h-79z"/>
+          <path fill="#ffce88" d="M81 165h15v5H81zm611 33h12v5h-12zm38-32h14v5h-14z"/>
+          <g fill="none" stroke="#192e3c" stroke-width="3"><path d="M0 63q165 205 410 23t458 41M0 78q165 205 410 23t458 41" opacity=".6"/>
+          <path d="M-4 150q175 88 346-43t517 82" opacity=".4"/></g>
+          <path fill="url(#wall)" d="M0 390V0h850v390h-42V149l-87-86H131l-87 86v241z"/>
+          <path stroke="#63717a" stroke-width="4" fill="none" d="M30 381V137L120 48h610l90 89v244"/>
+          <path fill="#122e3e" d="M0 0h850v32H0zm0 149h63v24H0zm784 0h66v24h-66zM0 326h71v43H0zm779 0h71v43h-71z"/>
+          <path fill="#ffe0a6" d="M12 183h6v102h-6zm820 0h6v102h-6zM53 336h10v21H53zm733 0h10v21h-10z"/>
+          <path fill="#142a36" d="M0 370h850v22H0zm0-23h850v4H0z"/>
+          <path fill="url(#deck)" d="M0 392h850v198H0z"/>
+          <path stroke="#90b1b2" opacity=".22" fill="none" d="M0 416h850M0 459h850M0 525h850M10 392l-320 198m438-198L-65 590m314-198L111 590m213-198-60 198m161-198v198m95-198 78 198m9-198 138 198m-11-198 188 198"/>
+          <path stroke="#f5b677" stroke-dasharray="17 38" stroke-width="4" d="M0 393h850"/>
+        </svg>
+        <div class="modes" role="group" aria-label="Model preview">
+          <button id="studio-view" aria-pressed="true">Studio</button>
+          <button id="game-view" aria-pressed="false">Game model</button>
+        </div>
+        <div class="plinth"></div>
+        <div class="screen"><canvas id="stage" aria-hidden="true"></canvas><p id="text-stage" hidden></p></div>
+        <p class="caption" id="caption"></p>
+      </div>
+      <div class="motion">
+        <div class="line"><h2>Motion preview</h2><span id="motion-state" role="status">At rest</span></div>
+        <div class="moves" role="group" aria-label="Motion preview">
+          <button data-action="wave">Wave</button><button data-action="walk">Walk</button>
+          <button data-action="inspect">Inspect</button><button data-action="turn">Turn</button>
+          <button id="stop">Stop <kbd>Esc</kbd></button>
+        </div>
+      </div>
+    </section>
+    <section class="editor" aria-label="Player settings">
+      <div class="line"><h2 id="player">Player 1</h2><span id="badge"></span></div>
+      <p id="edit-note">Choose your operator and chief.</p>
+      <fieldset><legend>Outfit</legend><div class="tiles" id="suit"></div></fieldset>
+      <fieldset><legend>Chief shell</legend><div class="tiles" id="shell"></div></fieldset>
+      <fieldset><legend>Signal color</legend><div id="tint"></div><div class="line color-info"><strong id="name"></strong><code id="hex"></code></div></fieldset>
+      <div class="links"><button id="import">Import</button><button id="export">Export</button><button id="discard">Discard edits</button></div>
+      <button class="primary" id="review">Review for lobby <span aria-hidden="true">→</span></button>
+      <button class="text" id="receipt" hidden>View last receipt</button>
+      <p class="live" role="status" id="status"></p>
+    </section>
+  </div>
+  <footer><span>Local rehearsal · Two players on this device</span><span>Nothing is sent or saved. Reloading clears both looks.</span></footer>
+</main>
+<dialog id="compare" aria-labelledby="compare-title">
+  <p class="kicker" id="who"></p>
+  <h2 id="compare-title"></h2>
+  <p id="compare-info"></p>
+  <div class="twins">
+    <div class="model" id="before"><h3>Before</h3><canvas width="480" height="370" aria-hidden="true"></canvas><p></p></div>
+    <div class="model" id="after"><h3>After</h3><canvas width="480" height="370" aria-hidden="true"></canvas><p></p></div>
+  </div>
+  <p id="change-list"></p>
+  <div class="actions"><button id="cancel" autofocus>Cancel</button><button id="confirm" class="primary">Confirm look</button></div>
+</dialog>
+<dialog id="transfer" aria-labelledby="transfer-title">
+  <p class="kicker" id="transfer-who"></p>
+  <h2 id="transfer-title"></h2>
+  <div id="type" role="group" aria-label="Import type"><button id="exact" aria-pressed="true">Lobby text</button><button id="aw" aria-pressed="false">Workshop codes</button></div>
+  <p id="hint"></p>
+  <label id="data-label">Three-field text<textarea id="data" rows="3" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea></label>
+  <div id="aw-fields" hidden><label>Human code<input id="human" maxlength="32" placeholder="AW1-H-…" autocomplete="off" spellcheck="false"></label><label>Chief code<input id="chief" maxlength="32" placeholder="AW1-C-…" autocomplete="off" spellcheck="false"></label></div>
+  <p id="feedback" role="status"></p>
+  <div class="actions"><button data-close>Close</button><button id="transfer-action" class="primary"></button></div>
+</dialog>
+<dialog id="roster" aria-labelledby="roster-title">
+  <p class="kicker">On this device</p><h2 id="roster-title">Local lobby</h2>
+  <p>Only confirmed looks appear here. Switching players keeps both drafts.</p>
+  <div class="twins">
+    <div class="model" id="one"><h3>Player 1</h3><canvas width="480" height="370" aria-hidden="true"></canvas><p></p><button data-edit="0">Edit player 1</button></div>
+    <div class="model" id="two"><h3>Player 2</h3><canvas width="480" height="370" aria-hidden="true"></canvas><p></p><button data-edit="1">Edit player 2</button></div>
+  </div>
+  <div class="actions"><button data-close class="primary">Back to studio</button></div>
+</dialog>
+<dialog id="reset" aria-labelledby="reset-title">
+  <h2 id="reset-title">Discard draft?</h2><p id="reset-note"></p>
+  <div class="actions"><button data-close autofocus>Keep editing</button><button id="reset-ok" class="danger">Discard draft</button></div>
+</dialog>
+<!-- JS -->
+</body>
+</html>

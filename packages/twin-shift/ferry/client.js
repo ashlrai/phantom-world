@@ -30,7 +30,7 @@ function pick(options, s) {
   options.forEach((text, i) =>
     button(text, () => {
       const boost = s.phase === 'chart' && $('rush').checked;
-      send({ type: 'play', id, choice: i + (boost ? 3 : 0) });
+      return send({ type: 'play', id, choice: i + (boost ? 3 : 0) });
     }),
   );
 }
@@ -247,5 +247,6 @@ window.addEventListener('keydown', (event) => {
   if (dialog.open || event.repeat || event.metaKey || event.altKey || event.ctrlKey) return;
   if (/^[1-4]$/.test(event.key) && state?.active) $('choices').children[Number(event.key) - 1]?.click();
 });
-send({ type: 'hello' });
-setInterval(() => send({ type: 'view' }), 300);
+send({ type: 'hello' })
+  .then(() => setInterval(() => send({ type: 'view' }), 300))
+  .catch(() => set('connection', 'Desk startup failed. Reload to reconnect.'));

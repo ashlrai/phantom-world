@@ -21,7 +21,7 @@ const session = await openFerry({
   clock: wall ? undefined : () => simulated,
 });
 const [rook, dawn] = session.pages;
-const both = (fn) => Promise.all(session.pages.map(fn));
+const both = (fn) => Promise.all(session.pages.map((page) => fn(page)));
 const state = (p) => p.evaluate(() => window.twinDesk({ type: 'view' }));
 const view = (p, id) => p.locator('#' + id).innerText();
 const wait = (p, id, t) =>
@@ -57,7 +57,8 @@ async function jump(ms) {
 }
 async function inspectFlag() {
   const description = await view(rook, 'prompt');
-  if (description.startsWith('Start') && Number(description.match(/(\d+)s/)[1]) <= 60) return 'Fresh start';
+  if (description.startsWith('Start') && Number(description.match(/^Start · (\d{1,3})s ago$/)?.[1]) <= 60)
+    return 'Fresh start';
   if (/passed/.test(description)) return 'Check only';
   if (/same revision|Matching merge/.test(description)) return 'Matched merge';
   return 'Hold';
@@ -67,7 +68,7 @@ async function bag({ rush = false, reload = false, late = false, miss = false } 
   await wait(dawn, 'prompt', 'Send a channel');
   const draft = Number((await view(dawn, 'prompt')).match(/draft (\d+)/)[1]);
   const options = await dawn.locator('#choices button').allTextContents();
-  const depth = (x) => Number(x.match(/(\d+) m/)?.[1]);
+  const depth = (x) => Number(x.match(/^(?:Reed|Kite|Moon) · (\d{1,2}) m$/)?.[1]);
   const channel = options.filter((x) => depth(x) >= draft).sort((a, b) => depth(a) - depth(b))[0];
   if (rush) await dawn.locator('#wager').tap();
   await button(dawn, channel);

@@ -117,13 +117,13 @@ void main(){
   float visibility=dir>.01?shadow(p,n):0.;
   float light=dir*visibility;
   vec3 fill=vec3(.46,.54,.71)+n.y*vec3(.16,.14,.10)+n.x*vec3(.05,.07,.09);
-  vec3 col=vColor*(fill+vec3(.88,.66,.43)*light);
+  vec3 col=vColor*(fill+vec3(.65,.50,.34)*light);
   float spec=pow(max(dot(normalize(v+sun),n),0.),38.)*visibility;
   float fres=pow(1.-max(.0,abs(dot(n,v))),3.);
-  col+=vec3(1.,.65,.35)*spec*.50+fres*vec3(.092,.135,.175);
+  col+=vec3(1.,.65,.35)*spec*.125+fres*vec3(.092,.135,.175);
   col*=mix(.71,1.,smoothstep(-2.,.2,p.y));
   float f=length(p-vec3(focus.x,.85,focus.y));
-  vec3 pool=vec3(.7,.30,.08)*exp(-f*1.13);
+  vec3 pool=vec3(.47,.25,.06)*exp(-f*1.13);
   pool+=vec3(.04,.24,.22)*exp(-abs(abs(p.z)-5.7)*1.55);
   pool+=vec3(.5,.20,.06)*exp(-length(p-vec3(0.,2.,-6.5))*.54);
   col+=pool;
@@ -149,7 +149,7 @@ out vec4 vColor;
 `+camera+`
 void main(){
   vec4 c=project(center.xyz);
-  c.z-=.008;
+  c.z-=.0011;
   gl_Position=c;
   gl_PointSize=clamp(pixels*center.w/max(.1,c.w),1.,480.);
   vColor=tint;
@@ -162,7 +162,7 @@ void main(){
   vec2 xy=(gl_PointCoord-.5)*2.;
   float r=length(xy);
   float f=pow(max(0.,1.-r),3.)+.3*exp(-r*14.);
-  outColor=vec4(vColor.rgb*f*vColor.a,1.);
+  outColor=vec4(vColor.rgb*f*vColor.a*.84,1.);
 }`;
 export const finalFragment = `#version 300 es
 precision highp float;

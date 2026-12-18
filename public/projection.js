@@ -26,7 +26,7 @@ export function visualState(state, online, mirror) {
       station:stations.find(s=>distance(s,p)<=reach)?.id ?? null
     })) ?? [],
     evidence:frame && online ? { source:frame.source, revision:state.evidence.head,
-      attempt:state.evidence.job, at:frame.at, work:frame.status, publication:frame.publication } : null,
+      job:state.evidence.job, attempt:state.evidence.attempt, at:frame.at, work:frame.status, publication:frame.publication } : null,
     observer:online && mirror ? { source:mirror.source, revision:mirror.revision ?? null,
       attempt:mirror.attempt ?? null, head:mirror.head ?? null, work:mirror.status,
       nodes:mirror.nodes.map(n=>({ slot:n.slot,status:n.status, capacity:n.capacity && { ...n.capacity } })) } : null

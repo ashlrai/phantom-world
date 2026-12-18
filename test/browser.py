@@ -7,18 +7,21 @@ import subprocess
 from playwright.sync_api import sync_playwright, expect
 
 
-def check(browser, url, captures, atlas):
+def check(browser, url, captures, atlas, economy):
     errors = []
 
     def page(width=1330, height=840):
         context = browser.new_context(viewport=dict(width=width, height=height))
         if atlas:
             context.add_init_script("localStorage.setItem('yard:render','atlas')")
+        elif economy:
+            context.add_init_script("localStorage.setItem('yard:render','economy')")
         tab = context.new_page()
         tab.on("pageerror", lambda e: errors.append(str(e)))
         tab.set_default_timeout(12000)
         tab.goto(url)
         tab.locator("#paint button").first.wait_for()
+        expect(tab.locator("#yard")).to_have_attribute("data-renderer","atlas" if atlas else "webgl2")
         return tab
 
     def shot(tab, name):
@@ -69,6 +72,10 @@ def check(browser, url, captures, atlas):
             a.keyboard.press("Shift")
             expect(a.locator("#content")).to_contain_text("unknown")
             shot(a, "shift")
+            a.locator(".timeline button").first.click()
+            expect(a.locator("#content")).to_contain_text("queued")
+            expect(b.locator("#mission")).to_contain_text("61s")
+            expect(a.locator(".timeline button").last).to_be_disabled()
             a.keyboard.press("Shift")
             a.get_by_role("button", name="Assume idle").click()
             expect(a.locator("#mission .error")).to_be_visible()
@@ -96,6 +103,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--captures", type=Path)
     parser.add_argument("--atlas", action="store_true")
+    parser.add_argument("--economy", action="store_true")
     args = parser.parse_args()
     if args.captures:
         args.captures.mkdir(exist_ok=True, parents=True)
@@ -110,7 +118,7 @@ def main():
             browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),
                                         args=["--enable-unsafe-swiftshader"])
             try:
-                check(browser, url, args.captures, args.atlas)
+                check(browser, url, args.captures, args.atlas, args.economy)
             finally:
                 browser.close()
     finally:

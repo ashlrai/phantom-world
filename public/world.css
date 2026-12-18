@@ -139,3 +139,8 @@ dialog::backdrop{background:#0209158c;backdrop-filter:blur(4px)}
 #content .meter{height:6px;background:#273750;border-radius:4px;margin:10px 0;overflow:hidden}
 #content .meter i{display:block;background:var(--mint);height:100%}
 @media(max-width:860px){#feed{top:117px;font-size:10px;padding:5px 8px;min-height:30px}}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+.timeline button{min-height:33px;padding:4px 8px;font:13px var(--mono)}
+.timeline [aria-pressed=true]{background:var(--gold);color:#0c172a}
+.timeline button:disabled{opacity:.32}
+#tags button.marked{box-shadow:0 0 0 3px #7ff0d4,0 0 28px #62dfbeaa}

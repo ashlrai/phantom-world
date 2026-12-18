@@ -51,7 +51,7 @@ export class Rooms {
     const owner = profile(body.profile);
     const room = {
       observe, players: [], members: [], lastActive: this.now(), mode: body.mode, key: null,
-      step: 0, run: 1, misses: 0, events: [], seq: 0, revision: 0, eventId: 0, sent: 0
+      step: 0, switchedAt: this.now(), run: 1, misses: 0, events: [], seq: 0, revision: 0, eventId: 0, sent: 0
     };
     if (body.mode === 'duo') {
       room.key = newKey();
@@ -104,7 +104,7 @@ export class Rooms {
       protocol: 1, serverTime: this.now(), seq: room.seq, revision: room.revision, seat: member.seat, mode: room.mode,
       key: member.seat === 0 ? room.key : null, players: room.players,
       game: {
-        step: room.step, run: room.run, misses: room.misses, complete,
+        step: room.step, switchedAt: room.switchedAt, run: room.run, misses: room.misses, complete,
         turn: complete ? null : this.activeSeat(room), prompt: promptFor(room.step),
         score: Math.max(0, 100 * room.step - 20 * room.misses)
       },
@@ -115,7 +115,7 @@ export class Rooms {
   }
 
   event(room, seat, type, message, station = null) {
-    room.events.push({ id: ++room.eventId, seat, type, message, station, step: room.step });
+    room.events.push({ at: this.now(), id: ++room.eventId, seat, type, message, station, step: room.step });
     if (room.events.length > 32) room.events.shift();
     room.lastActive = this.now();
   }
@@ -215,7 +215,7 @@ export class Rooms {
         const result = resolveSwitch(room.step, body.choice);
         room.revision++;
         this.event(room, seat, result.passed ? 'pass' : 'miss', result.message, station.id);
-        if (result.passed) room.step++;
+        if (result.passed) { room.step++; room.switchedAt = now; }
         else room.misses++;
         break;
       }
@@ -225,6 +225,7 @@ export class Rooms {
         check(body.revision === room.revision && room.step === stations.length, 'Finish this run first.', 409);
         room.revision++;
         room.run++;
+        room.switchedAt = now;
         room.step = room.misses = 0;
         room.events = [];
         for (const p of room.players) Object.assign(p, spawn(p, p.seat), { online: p.online });

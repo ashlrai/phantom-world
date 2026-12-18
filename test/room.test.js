@@ -47,7 +47,8 @@ test('A key authorizes only one new participant and tokens never enter room snap
     for(const secret of [key,a.token,b.token]) assert.ok(!JSON.stringify(snapshot).includes(secret));
     const view=visualState(snapshot,true,null);
     assert.equal(view.participants.length,2);
-    assert.equal(view.evidence.attempt,154739757937);
+    assert.equal(view.evidence.attempt,1);
+    assert.equal(view.evidence.job,154739757937);
     assert.equal(view.participants[1].chief.alias,'Flare');
     assert.equal(view.observer,null);
     assert.equal(view.evidence.work,'queued');

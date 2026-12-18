@@ -2,7 +2,7 @@ import * as code from './shaders.js';
 
 // The landscape and its depth are cached together. Only animated objects, their
 // soft halos, and the final color pass are submitted on a normal frame.
-export function pipeline(gl) {
+export function pipeline(gl,economy=false) {
   function shader(type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh,src);
@@ -64,7 +64,7 @@ export function pipeline(gl) {
     };
   }
   const land=batch([3,3,3,1]), moving=batch([3,3,3,1]), flares=batch([4,4]);
-  const maxTexture=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),2048);
+  const maxTexture=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),economy?1024:2048);
   function target(width,height,depthOnly=false) {
     const fb=gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
@@ -145,6 +145,12 @@ export function pipeline(gl) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
     gl.depthMask(false); flares.draw(gl.POINTS); gl.depthMask(true);
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    if(economy) {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+      return;
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     const end=finish();
     gl.uniform2f(end('px'),1/w,1/h);

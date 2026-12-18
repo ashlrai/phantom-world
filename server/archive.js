@@ -29,7 +29,7 @@ export function projectArchive(t, at) {
   });
   if (t?.schema !== 'world.public-tape.v1' || t.repo !== 'ashlrai/phantom' ||
       !Number.isSafeInteger(at) || !Number.isSafeInteger(t.pr) || !sha(t.head) ||
-      !Number.isSafeInteger(job.id) || job.head_sha !== t.head || !(opened <= queued && queued <= at)) {
+      !Number.isSafeInteger(job.id) || job.id<=0 || !Number.isSafeInteger(job.run_attempt) || job.run_attempt<=0 || job.head_sha !== t.head || !(opened <= queued && queued <= at)) {
     return state('unknown', 'No matching public job is visible.');
   }
   if (!(start >= queued)) return state('unknown', 'Job clock is incomplete.');
@@ -62,6 +62,6 @@ export function archiveFrames(t = tape) {
 
 export const recording = {
   source: 'public-replay', label: 'Phantom #14518', repo: tape.repo, pr: tape.pr,
-  head: tape.head, job: tape.check.id, run: tape.run, name: 'Fast gate',
+  attempt:tape.check.run_attempt, head: tape.head, job: tape.check.id, run: tape.run, name: 'Fast gate',
   frames: archiveFrames()
 };

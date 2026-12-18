@@ -63,7 +63,7 @@ export function drawOperator(m,a,t,hero=false) {
   const body=pilot?'#eee4c8':keeper?'#49415c':'#22455d';
   const edge=keeper ? brass : mid;
   // A contact disk under each character anchors their feet to the platform.
-  m.post(x,.047,z,.39,.39,.009,'#17283d',0,14);
+  m.post(x,.042,z,.34,.34,.007,'#17283d',0,14);
   m.yaw([x,.06,z],hero?.23:a.heading,()=>{
     companion(m,a,t);
     for(const side of [-1,1]){
@@ -123,12 +123,12 @@ export function drawOperator(m,a,t,hero=false) {
           shell(m,0,0,0,.359,.547,body,pilot ? cream : mid,12);
           m.post(0,.091,0,.366,.368,.103,edge,0,12);
           // Brass inset visor and luminous eyes.
-          m.box(0,-.029,.283,.51,.248,.10,brass);
-          m.box(0,-.031,.316,.478,.216,.08,'#0e1b32');
-          m.box(0,.057,.356,.376,.014,.007,'#5a7b93');
+          m.box(0,-.029,.309,.51,.248,.10,brass);
+          m.box(0,-.031,.338,.478,.216,.08,'#0e1b32');
+          m.box(0,.057,.379,.376,.014,.007,'#5a7b93');
           for(const side of [-1,1]){
             const blink=(t%4.8)>4.65;
-            m.box(.093*side,-.034,.361,.047,blink?.014:.073,.016,c,1.15);
+            m.box(.093*side,-.034,.385,.047,blink?.014:.073,.016,c,1.15);
             m.halo(.093*side,-.034,.394,.18,c,.52);
             m.rod([side*.306,-.022,0],[side*.383,-.022,0],.105,coal,0,10);
             m.rod([side*.379,-.022,0],[side*.411,-.022,0],.08,brass,0,10);

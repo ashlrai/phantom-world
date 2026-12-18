@@ -284,7 +284,7 @@ export function drawSignals(m,step,time) {
       if(i===1) for(let j=0;j<4;j++) m.yaw([0,0,0],j*TAU/4,()=>m.gem(0,0,.365,.086,.251,hue,glow,4));
       if(i===3) m.roll([0,0,0],.67,()=>m.ring(0,0,0,.443,.039,.044,gold));
     });
-    m.halo(x,y,z+.193,i===step?3.79:1.77,hue,i<=step?.91:.26);
+    m.halo(x,y,z+.193,i===step?2.43:1.46,hue,i<=step?.7:.19);
     if(i<=step){
       m.ring(s.x,.109,s.z,.82,.033,.029,hue,.92,24);
       if(i===step){
@@ -292,5 +292,32 @@ export function drawSignals(m,step,time) {
         m.ring(s.x,.096,s.z,.89+phase*.432,.022,.027,hue,(1.-phase)*.78,32);
       }
     }
+  }
+}
+
+// Separate from the track. Only bounded node aggregates drive these two
+// towers. A dark diamond is unknown, never spare compute.
+export function drawNodes(m,observer,time) {
+  if(!observer) return;
+  for(const node of observer.nodes) {
+    const side=node.slot===1?-1:1;
+    const color={ ready:mint, degraded:cream, blocked:orange, unknown:steel }[node.status];
+    m.yaw([side*3.36,0,.38],-.16*side,()=>{
+      m.post(0,.14,0,.456,.394,.29,coal,0,8);
+      m.post(0,.308,0,.427,.427,.065,gold,0,8);
+      m.box(0,.723,0,.633,.741,.454,iron);
+      m.box(0,.726,.232,.521,.632,.032,abyss);
+      const c=node.capacity;
+      if(c && c.lanes>0) {
+        const n=Math.min(c.lanes,6);
+        for(let i=0;i<n;i++) {
+          const filled=i*c.lanes<n*c.busy;
+          m.box(0,.496+i*.517/n,.263,.402,.321/n,.021,filled?color:steel,filled?.89:0);
+        }
+      }
+      m.post(0,1.139,0,.413,.36,.094,coal);
+      m.gem(0,1.408+Math.sin(time*2)*.032,0,.141,.374,color,c?.lanes?.74:.08);
+      if(c) m.halo(0,1.471,0,1.153,color,.47);
+    });
   }
 }

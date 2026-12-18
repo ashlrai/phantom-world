@@ -42,6 +42,7 @@ const scene = createScene($('yard'));
 const sound = instrument();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let state, token, stop, online = false, mode = 'duo', tint = tints[0];
+let inspected = null;
 let latest = 0, dialog = '', messageTimer, prevHud = '', busy = false;
 const keys = new Set();
 const names = [], labels = [], route = [], sprites = [];
@@ -63,6 +64,7 @@ function syncMirror() {
   }
 }
 setInterval(syncMirror,250);
+const roomClock=()=>state.serverTime+Math.max(0,performance.now()-receivedAt);
 const myActor = () => state.players[state.seat];
 const target = () => stations[state.game.step];
 
@@ -74,7 +76,8 @@ function toast(text) {
 }
 function openSheet(type) {
   dialog = type;
-  keys.clear();
+  inspected = null;
+  stopWalk();
   fillSheet();
   if (!$('sheet').open) $('sheet').showModal();
 }
@@ -102,6 +105,14 @@ function fillSheet() {
   if (dialog === 'help') {
     heading('Chapter I · Field guide', 'How to play');
     note('In a duo, host a room and give its one-use seat key to your partner on this local server. Choose solo to take both roles yourself.');
+    page.append(el('h3', 'View'));
+    note(scene.kind==='webgl2'?'The 3D yard is active. Choose the map to reduce graphics load.':'The plan view uses the same room and switches as the 3D yard.');
+    const graphics=(label,value)=>button(label,()=>{
+      localStorage.setItem('yard:render',value);
+      if (observerPin && !state) history.replaceState(null,'','#observe='+observerPin);
+      location.reload();
+    },localStorage.getItem('yard:render')===value || (!localStorage.getItem('yard:render') && value===scene.kind));
+    page.append(actions(graphics('3D','webgl2'),graphics('Economy 3D','economy'),graphics('Map','atlas')));
     page.append(el('h3', 'Read the line'));
     note('Tap a station or the travel button. Walk with WASD or arrow keys. E travels to the current switch. Each operator takes alternate switches. You can scout ahead or signal a partner while you wait.');
     page.append(el('h3', 'Open Shift'));
@@ -110,15 +121,30 @@ function fillSheet() {
     note('Each safe switch earns 100 points. A wrong decision costs 20 and leaves the gate closed. Your crew can try again.');
     note('Public replay of Phantom #14518. This room never launches work. Chiefs are local companions. Game actions only change your playthrough.');
   } else if (dialog === 'shift') {
-    const e = state.evidence, f = e.frames.at(-1);
+    const e = state.evidence;
+    if (inspected!==null && inspected>=e.frames.length) inspected=null;
+    const index=inspected ?? e.frames.length-1, f=e.frames[index];
     heading('Shift · Public replay', e.label);
     if (!online) {
       note('Room connection lost. Current signals are unknown.');
       return;
     }
-    page.append(el('p', f.reason), row('Tape time', new Date(f.at).toISOString().slice(11,19) + ' UTC'),
-      row('Crew route', state.game.step > 0 ? 'claimed in game' : 'unclaimed'),
-      row('Phantom worker claim', f.phantomClaim), row('Candidate', e.head.slice(0,10)),
+    const timebar=el('div',undefined,'timeline');
+    for (const [n,station] of stations.entries()) {
+      const b=button(station.glyph,()=>{
+        inspected=n===e.frames.length-1?null:n;
+        fillSheet();
+        document.querySelectorAll('.timeline button')[n].focus();
+      });
+      b.disabled=n>=e.frames.length;
+      b.setAttribute('aria-label',station.name+' recording');
+      b.setAttribute('aria-pressed',String(n===index));
+      timebar.append(b);
+    }
+    page.append(timebar,el('small',stations[index].name+' · '+f.status),
+      el('p', f.reason), row('Tape time', new Date(f.at).toISOString().slice(11,19) + ' UTC'),
+      row('Crew route now', state.game.step > 0 ? 'claimed in game' : 'unclaimed'),
+      row('Phantom worker claim', f.phantomClaim), row('Candidate', e.head.slice(0,10)),row('Workflow / attempt',e.run+' / '+e.attempt),
       row('CI job ' + e.job, f.execution));
     if (f.age !== undefined) page.append(row('Signal age · limit 60s', f.age / 1000 + 's'));
     page.append(row(e.name, f.check), row('Publication', f.publication));
@@ -292,6 +318,11 @@ function snapshot(next) {
   }
   $('linkstate').hidden = true;
   if (!first && latest < last.id) {
+    if (last.type === 'ping') {
+      const marked=labels[stations.findIndex(s=>s.id===last.station)];
+      marked.classList.add('marked');
+      setTimeout(()=>marked.classList.remove('marked'),3400);
+    }
     if (last.type === 'signal' || last.type === 'ping' || last.type === 'arrival') {
       toast(last.type === 'signal' ? state.players[last.seat].name + ' · ' + last.message : last.message);
       sound.play('ping');
@@ -306,7 +337,14 @@ function snapshot(next) {
   updateHud(changed);
 }
 
-function travel(s) { if (s && online) send({ type:'walk', x:s.x, z:s.z }); }
+function travel(s) {
+  if (!s || !online) return;
+  const side=state.seat ? 1 : -1;
+  // Approach from inside the curve, keeping the two operators off the rails.
+  const dock=s.z>0 ? { x:s.x-Math.sign(s.x)*1.06, z:s.z+side*.48 }
+    : { x:s.x+side*.5, z:s.z+1.07 };
+  send({ type:'walk', ...dock });
+}
 for (const [i, s] of stations.entries()) {
   const label = button(s.name, () => travel(s));
   label.dataset.station = s.id;
@@ -324,7 +362,7 @@ function updateHud(force = false) {
   const { game, players, seat } = state;
   const station = target(), me = myActor();
   const near = station && distance(me, station) <= reach;
-  const walking = station && me.target && distance(me.target, station) < .01;
+  const walking = station && me.target && distance(me.target, station) <= reach;
   const key = [game.step, game.misses, near, !!walking, online].join(':');
   if (key === prevHud && !force) return;
   prevHud = key;
@@ -345,7 +383,7 @@ function updateHud(force = false) {
   if (game.complete) {
     card.append(el('small','Chapter complete · ' + game.score + ' / 500'), el('h2','The line is alight'),
       el('p','Your crew got the carrier across. Phantom #14518 merged into master in the public recording.'),
-      el('p', game.misses ? game.misses + ' course corrections' : 'Perfect shift · All five signals read correctly', 'readout'));
+      el('p', game.misses ? game.misses + ' course correction' + (game.misses===1?'':'s') : 'Perfect shift · All five signals read correctly', 'readout'));
     const a = actions(button('See receipts', () => openSheet('shift')));
     if (seat === 0) a.append(button('Replay', () => send({ type:'replay', revision:state.revision }), true));
     card.append(a);
@@ -429,14 +467,14 @@ function draw(ms) {
     return a;
   }) : [{ ...profile(), x:0, z:1.7, seat:0, online:true, heading:0 }];
   scene.draw({ ...visualState(state,online,observerView), width:innerWidth, height:innerHeight, time:reduced.matches ? 0 : ms / 1000, dt,
-    actors, lobby:!state, step:state?.game.step ?? 0, shift:dialog === 'shift', online });
+    actors, elapsed:state ? Math.max(0,(roomClock()-state.game.switchedAt)/1000) : 0, lobby:!state, step:state?.game.step ?? 0, shift:dialog === 'shift', online });
   if (state) {
     for (const [i,s] of stations.entries()) position(labels[i], scene.project(s.x, 1.4, s.z));
     for (const [i,node] of names.entries()) {
       const actor = actors[i];
       node.hidden = !actor || !actor.online;
       if (node.hidden) continue;
-      const near = stations.some(s => distance(actor, s) < 1.25);
+      const near = stations.some(s => distance(actor, s) < 1.38);
       position(node, scene.project(actor.x, near ? -.85 : 1.75, actor.z));
       node.style.color = actor.tint;
       node.textContent = actor.name + (actor.seat === state.seat ? ' · You' : '');

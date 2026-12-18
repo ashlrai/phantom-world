@@ -73,6 +73,13 @@ export function createAtlas(canvas) {
       disc(s.x, s.z, .76, '#21304b');
       disc(s.x, s.z, .38 + Math.sin(t * 3) * (i === step ? .06 : 0), color);
     }
+    for (const node of frame.observer?.nodes ?? []) {
+      const x=node.slot===1?-3.36:3.36;
+      tile(x-.45,.12,.9,.78,'#172239');
+      const c=node.capacity;
+      if (c?.lanes) tile(x-.38,.36,.76*c.busy/c.lanes,.21,node.status==='ready'?'#6bf7d1':'#f7dc71');
+      else disc(x,.49,.086,'#90a2bb');
+    }
     for (const a of actors) {
       const x = a.x, z = a.z;
       disc(x, z + .1, .44, '#05091580');

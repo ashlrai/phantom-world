@@ -58,6 +58,46 @@ async function fits(p) {
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
     [...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth)))
 }
+async function comparisonFocus(browser,width,height,textSize) {
+  const p=await open(browser,{viewport:{width,height}})
+  await p.evaluate(size=>{document.documentElement.style.fontSize=size+'%'},textSize)
+  const press=key=>p.keyboard.press(key)
+  async function visibleFocus(id) {
+    // Focus alone can pass with the entire button clipped by the scrollport.
+    const box=await p.evaluate(()=>{
+      const el=document.activeElement, rect=el.getBoundingClientRect()
+      const clip=el.closest('dialog')?.getBoundingClientRect()
+      const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
+      return {id:el.id,top:rect.top,bottom:rect.bottom,hit:el.contains(hit),
+        start:Math.max(0,clip?.top??0),end:Math.min(innerHeight,clip?.bottom??innerHeight)}
+    })
+    assert.equal(box.id,id)
+    assert.ok(box.hit && box.start<=box.top && box.bottom<=box.end,JSON.stringify(box))
+  }
+  await p.focus('#tint [title=Rose]')
+  await press('Enter')
+  await p.focus('#review')
+  await press('Enter')
+  assert.ok(await p.locator('#compare').evaluate(d=>d.scrollHeight>d.clientHeight))
+  await visibleFocus('cancel')
+  await press('Escape')
+  await visibleFocus('review')
+  await press('Enter')
+  await visibleFocus('cancel')
+  await press('End')
+  await p.waitForFunction(()=>document.querySelector('#change-list').getBoundingClientRect().bottom<=
+    document.querySelector('#compare .actions').getBoundingClientRect().top)
+  await visibleFocus('cancel')
+  await press('Tab')
+  await visibleFocus('confirm')
+  await press('Enter')
+  assert.equal(await p.textContent('#compare-title'),'Look receipt')
+  await visibleFocus('cancel')
+  await press('Enter')
+  await visibleFocus('review')
+  console.log('Comparison focus passed',width,height,textSize+'%')
+  await p.close()
+}
 async function desktop(browser) {
   const p=await open(browser)
   const metrics=()=>p.evaluate(()=>({...window.metrics}))
@@ -287,7 +327,13 @@ async function run() {
       args:gpu?['--enable-unsafe-swiftshader']:['--disable-webgl']})
     try {
       console.log('Chromium',browser.version(),gpu?'WebGL2':'software')
-      if(gpu) {await desktop(browser);await mobile(browser);await textOnly(browser)}
+      if(gpu) {
+        await comparisonFocus(browser,1024,340,100)
+        await comparisonFocus(browser,1170,640,200)
+        await desktop(browser)
+        await mobile(browser)
+        await textOnly(browser)
+      }
       else await pixels(browser)
       assert.deepEqual(failures,[])
     } finally {await browser.close()}

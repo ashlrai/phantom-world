@@ -102,6 +102,9 @@ dialog h2{font-size:1.6rem}
 #change-list,#feedback{color:#174d48;font-weight:600}
 #feedback.error{color:#8a2813}
 .actions{justify-content:flex-end;margin-top:20px}
+/* Keep the first focus target and the comparison heading visible together. */
+#compare{padding-bottom:0}
+#compare .actions{position:sticky;bottom:0;background:var(--paper);padding:12px 0 18px;margin-top:8px}
 .actions button:not(.primary){border-color:#879697}
 .actions .danger{background:#933f28;color:white}
 #type{background:#ebe4d6;border:0;width:fit-content;margin:16px 0}

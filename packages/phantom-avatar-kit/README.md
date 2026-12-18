@@ -6,7 +6,7 @@ Two original, textureless 3D characters for Phantom World. The human designer we
 
 ## Try the portable preview
 
-Open **preview.html** in a browser that permits local HTML. All scripts, geometry and controls are embedded. No installation, account or network is required.
+Run `node tools/build-preview.mjs`, then open **preview.html** in a browser that permits local HTML. The generated preview is not tracked in the source repository. All scripts, geometry and controls are embedded. No installation, account or network is required.
 
 1. Select the pair, designer or chief. Try Foundry, Quay and Berry.
 2. Choose **Point** to see the synthetic markers. Choose **Hidden** or **Stale** to remove the markers and return to idle. **Visible** restores the selected gesture.

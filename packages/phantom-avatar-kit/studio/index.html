@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-STYLE_HASH'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Signal crew · Phantom World</title>
 <style>
 :root{color-scheme:light;--ink:#192e32;--line:#d4d9d2;--paper:#f8f7f0;--quiet:#52645f;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -21,7 +21,7 @@ header,footer,.brand,.tools,.switch,.stage-foot,.legend,.inline,.turn,.tabs{disp
 header,footer,.stage-foot,.legend{justify-content:space-between}
 header{height:87px;border-bottom:1px solid var(--line)}
 .brand{font-size:20px;font-weight:750;letter-spacing:-.045em;gap:11px}
-.brand svg{width:37px;height:37px}
+.brand svg{width:37px;height:37px}.brand svg.brand-mark{stroke:none}
 .brand small{margin-left:9px;border-left:1px solid #b8bfb9;padding-left:20px}
 .tools{gap:25px}
 .switch{border:0;gap:10px;font-size:14px;font-weight:500}
@@ -102,7 +102,7 @@ footer strong{font-weight:600;color:var(--ink)}
 <body>
 <header>
   <div class="brand">
-    <svg viewBox="0 0 40 40" aria-hidden="true" stroke="none" style="stroke:none">
+    <svg viewBox="0 0 40 40" aria-hidden="true" class="brand-mark" stroke="none">
       <path fill="#1b3438" d="M2 12 20 2l18 10-18 10zM2 16l15 8v14L2 30zm21 8 15-8v14l-15 8z"/>
       <path fill="#ed6435" d="m20 10 7 4-7 4-7-4z"/>
     </svg>

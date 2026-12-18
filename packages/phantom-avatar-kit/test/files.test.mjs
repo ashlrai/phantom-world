@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {buildPreview} from '../tools/build-preview.mjs';
 import {roles,actions,periods,createAvatar,samplePose} from '../avatars.mjs';
 import {makeGLB} from '../tools/glb.mjs';
 
@@ -105,7 +107,14 @@ for(const role of roles) test(role+' GLB is self-contained, reproducible and mat
 });
 
 test('offline preview embeds the MIT license and exact local modules without resource URLs',async()=>{
-  const html=(await source('preview.html')).toString();
+  const html=await buildPreview();
+  assert.doesNotMatch(html, /unsafe-inline|\bstyle\s*=/);
+  for (const kind of ['style', 'script']) {
+    const content = html.match(new RegExp('<'+kind+'>([\\s\\S]*?)</'+kind+'>'))?.[1];
+    assert.ok(content);
+    const digest = createHash('sha256').update(content).digest('base64');
+    assert.ok(html.includes(kind+"-src 'sha256-"+digest+"'"));
+  }
   assert.ok(Buffer.byteLength(html)<56*1024);
   assert.ok(html.includes((await source('LICENSE')).toString().trim()));
   assert.match(html,/connect-src 'none'/);

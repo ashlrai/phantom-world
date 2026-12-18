@@ -29,7 +29,6 @@ async function start(browser, width, height, touch) {
     if (target === job) return route.fulfill({ body: 'Intercepted offline', contentType: 'text/plain' });
     return route.abort();
   });
-  await page.clock.install();
   await page.goto(url);
   await page.evaluate(() => {
     window.actions = 0;
@@ -117,10 +116,10 @@ async function compareVersions({ page, act, text, touch }) {
 async function playback({ page, act, text }) {
   const range = page.locator('#seek');
   await act('#play');
-  await page.clock.fastForward(2450);
+  await page.waitForFunction(() => document.getElementById('seek').value === '1');
   assert.equal(await range.inputValue(), '1');
   await act('#play');
-  await page.clock.fastForward(6000);
+  await page.waitForTimeout(2600);
   assert.equal(await range.inputValue(), '1');
   await range.press('ArrowRight');
   assert.match(await text('#stop-site'), /Running/);
@@ -199,10 +198,13 @@ async function recovery({ page, act, text, touch }) {
   assert.match(await text('#stop-deploy'), /Unknown/);
 }
 
-async function film({ page, act, loads, errors }) {
+async function film({ page, act, loads, errors, touch }) {
   await act('#film');
   const first = page.frameLocator('iframe[title="First Shift"]');
-  await first.locator('#moment').click();
+  const moment = first.locator('#moment');
+  if (touch) await moment.tap();
+  else await moment.press('Enter');
+  await first.locator('#hold-proof').waitFor({ state: 'visible' });
   assert.equal(await first.locator('#seek').inputValue(), '42');
   if (await first.locator('#trial-entry').count()) {
     await first.locator('#meet > summary').click();

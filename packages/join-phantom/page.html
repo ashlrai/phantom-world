@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{scripts}}; style-src {{styles}}; frame-src about: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>First Shift · Private readiness</title>
+<style>{{css}}</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" class="symbols">
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></symbol>
+</svg>
+<section id="watch" aria-label="Public replay">
+  <div class="bar">
+    <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg> No sign-in<span> · No machine scan</span></span>
+    <button id="enter">Private readiness <span aria-hidden="true">→</span></button>
+  </div>
+  <noscript>Enable JavaScript to watch the offline replay and inspect a local report.</noscript>
+</section>
+<main id="desk" hidden>
+  <header><button id="back">← Back to replay</button>
+    <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg> Local only</span>
+  </header>
+  <div class="heading">
+    <div>
+      <div class="label">Phantom World <span>/</span> Contributor</div>
+      <h1 tabindex="-1">Private readiness</h1>
+      <p>Review a local report without running Phantom. Public enrollment is unavailable.</p>
+    </div>
+    <svg class="landscape" aria-hidden="true" viewBox="0 0 330 144">
+      <defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#ffdf92"/><stop offset="1" stop-color="#ff805e"/></linearGradient></defs>
+      <circle cx="195" cy="68" r="55" fill="url(#dawn)"/>
+      <path d="M35 106 98 66l29 17 33-25 26 14 47-18 39 25 43-16v73H35Z" fill="#654e76"/>
+      <path d="M0 116 74 86l29 12 46-18 53 25 34-11 48 9 46-17v53H0Z" fill="#343354"/>
+      <path d="M37 123V81l38-14v14l37-14v14l37-14v56M57 70l3-35h11l3 35m6 4 3-25h10l3 25" fill="#0b172e"/>
+      <path d="M60 42h11m12 13h10" stroke="#f48162" stroke-width="5"/>
+      <path d="M47 96h96" stroke="#ffcd80" stroke-width="12" stroke-dasharray="8 5"/>
+      <path d="M8 121h310M259 120V36m-21 15h42" stroke="#091325" stroke-width="6"/>
+      <path d="M82 44q67 57 177 7l59 9" stroke="#101829" stroke-width="2" fill="none"/>
+      <rect x="199" y="50" width="24" height="52" rx="12" stroke="#ffdf92" fill="#081529"/>
+      <circle cx="211" cy="64" r="7" fill="#ffb365"/><circle cx="211" cy="86" r="7" fill="#304160"/>
+      <path d="M211 102v20" stroke="#081529" stroke-width="5"/>
+      <path d="M0 130h330" stroke="#ffc278" stroke-width="3" stroke-dasharray="20 5"/>
+    </svg>
+  </div>
+  <div class="grid">
+    <section class="card" aria-labelledby="report-title">
+      <div class="row"><h2 id="report-title">Read a report</h2><button id="clear" hidden>Clear</button></div>
+      <p>Try a fictional example or choose one Phantom JSON file you already have. Each file replaces the last view.</p>
+      <div class="actions">
+        <button id="sample">Try a sample</button>
+        <button id="choose">Choose JSON</button>
+      </div>
+      <div id="examples" hidden>
+        <label for="scenario">Sample report</label>
+        <select id="scenario">
+          <option value="blocked">Node with a blocker</option>
+          <option value="ready">Node with no blockers</option>
+          <option value="degraded">Node with a warning</option>
+          <option value="stale">Older node report</option>
+          <option value="contributor">Code contribution status</option>
+        </select>
+      </div>
+      <div id="result" role="status" aria-atomic="true">
+        <div class="label" id="origin">No report</div>
+        <h3 id="title">Nothing selected</h3>
+        <p id="detail"></p>
+        <dl id="numbers"></dl>
+        <p id="next"></p>
+      </div>
+      <p class="fine">Only summary fields appear here. Files stay on this device. Clear or go back to discard the summary. Never share the raw output.</p>
+    </section>
+    <section class="guide" aria-labelledby="next-title">
+      <div class="hold">
+        <div class="label">Public compute · Unavailable</div>
+        <h2 id="next-title">Enrollment is closed</h2>
+        <p>At Phantom revision <code>16acb79</code>, the public broker hasn’t shipped. <code>phm node contributor join</code> exits with an error. A clean report grants no access.</p>
+      </div>
+      <h2>Continue in Phantom</h2>
+      <p>Already use Phantom? These optional checks are for your own terminal. This viewer never runs them.</p>
+      <details>
+        <summary>Check local node health</summary>
+        <code class="command">phm node readiness --json</code>
+        <p>Leave off <code>--write</code>. This advisory check may run local CLI probes. Keep the JSON private. A blocked report can accompany exit code 1.</p>
+      </details>
+      <details>
+        <summary>Check the code contribution path</summary>
+        <code class="command">phm node contributor status --json</code>
+        <p>Read-only status can probe tools, sign-ins and network routes. Only run it yourself if that’s acceptable. Review the first blocker locally. The output has no collection timestamp.</p>
+      </details>
+      <details>
+        <summary>Find a way to contribute</summary>
+        <p>Start with a small documentation fix through a fork and pull request. See <code>docs/CONTRIBUTE-WITH-AN-AGENT.md</code> in <code>ashlrai/phantom</code>.</p>
+        <p>For a separate owner-controlled local node, review <code>docs/add-a-computer.md</code>. The team pool is invitation-only. See <code>docs/NODES.md</code>.</p>
+      </details>
+    </section>
+  </div>
+  <footer>Source <code>ashlrai/phantom</code> · <code>16acb794eb07a578df18a587a2c36978024bfd54</code><br>
+    <code>src/cli/node-readiness.ts</code> lines 41–64 · <code>src/cli/node-contributor.ts</code> lines 18–71, 2769–2775 and 3428–3495</footer>
+</main>
+<script type="application/json" id="film">{{replay}}</script>
+<script>{{js}}</script>
+<!-- {{license}} -->
+</body>
+</html>

@@ -627,7 +627,7 @@ function snapshot(next) {
     if (cue) {
       // Use the same projected label as the 3D and map views. Before the
       // first draw (or with no station), the mixer falls back to the center.
-      const x = parseFloat(labels[stations.indexOf(cue.station)]?.style.left);
+      const x = Number.parseFloat(labels[stations.indexOf(cue.station)]?.style.left);
       const played = sound.play(cue, (2 * x) / innerWidth - 1);
       if (captions) visibleCue = played;
     }

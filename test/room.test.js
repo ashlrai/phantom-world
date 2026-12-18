@@ -259,3 +259,29 @@ test('Host may claim the game route before a second player arrives', () => {
   assert.equal(secondSeat.state.game.step, 1);
   assert.equal(secondSeat.state.game.turn, 1);
 });
+
+test('An HTTP stream ending asynchronously never receives another snapshot', () => {
+  const { rooms, host, guest, other, stream } = play();
+  const delayed = new Stream();
+  for (const channel of [other, delayed]) {
+    channel.end = function () {
+      this.writableEnded = true;
+    };
+    channel.write = function () {
+      assert.ok(!this.writableEnded, 'write after end');
+    };
+  }
+  rooms.connect(guest, delayed);
+  rooms.command(guest, { type: 'leave' });
+  assert.equal(guest.streams.size, 0);
+  assert.ok(other.writableEnded && delayed.writableEnded);
+  rooms.command(host, { type: 'reopen' });
+  const key = stream.latest.key;
+  const replacement = rooms.join({ key, profile: second });
+  rooms.connect(rooms.auth(replacement.token), new Stream());
+  const seq = stream.latest.seq;
+  other.emit('close');
+  delayed.emit('close');
+  assert.equal(stream.latest.seq, seq);
+  assert.equal(stream.latest.players[1].online, true);
+});

@@ -177,8 +177,9 @@ export class Rooms {
     member.streams.add(stream);
     member.actor.online = true;
     member.room.lastActive = this.now();
-    stream.on('close', () => {
-      member.streams.delete(stream);
+    stream.once('error', () => stream.destroy());
+    stream.once('close', () => {
+      if (!member.streams.delete(stream)) return;
       if (member.streams.size === 0) {
         member.actor.online = false;
         member.actor.target = null;
@@ -196,10 +197,21 @@ export class Rooms {
       if (!m.streams.size) continue;
       const line = JSON.stringify(this.view(m)) + '\n';
       for (const stream of m.streams) {
+        if (stream.writableEnded || stream.destroyed) continue;
         if (stream.writableLength > 128 * 1024) stream.destroy();
         else stream.write(line);
       }
     }
+  }
+
+  disconnect(member) {
+    // HTTP 'close' may arrive after end(). Detach all the seat's streams
+    // before broadcasting a leave or allowing a replacement to connect.
+    const active = [...member.streams];
+    member.streams.clear();
+    member.actor.online = false;
+    member.actor.target = null;
+    for (const stream of active) if (!stream.writableEnded && !stream.destroyed) stream.end();
   }
 
   close(room) {
@@ -207,7 +219,7 @@ export class Rooms {
     this.keys.delete(room.key);
     for (const m of room.members) {
       this.sessions.delete(m.token);
-      for (const stream of m.streams) stream.end();
+      this.disconnect(m);
     }
   }
 
@@ -302,9 +314,7 @@ export class Rooms {
         exact(body, 'type');
         check(seat === 1, 'A host must close the room.', 403);
         this.sessions.delete(member.token);
-        actor.online = false;
-        actor.target = null;
-        for (const stream of member.streams) stream.end();
+        this.disconnect(member);
         this.event(room, seat, 'departure', actor.name + ' left the room.');
         break;
       case 'reopen': {

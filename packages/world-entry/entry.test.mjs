@@ -25,7 +25,7 @@ function checkHeld(result) {
   checkEntry(result)
   assert.equal(result.held, true)
   assert.deepEqual(new Set(readdirSync(result.out)), new Set(['index.html', 'LICENSE']))
-  assert.doesNotMatch(page(result.out), /<a\b|<button\b|First-Shift\.html/)
+  assert.doesNotMatch(page(result.out), /<a\b|<button\b|First-Shift\.html|Explore from|While watching/)
   assert.equal(page(result.out).match(/held · Replay unavailable/g).length, 3)
 }
 
@@ -56,6 +56,10 @@ if (process.argv[2] === '--release') {
     assert.deepEqual(readFileSync(join(result.out, 'First-Shift.html')), bytes)
     const links = Array.from(html.matchAll(/<a href="([^"]+)"/g), m => m[1])
     assert.deepEqual(links, ['./First-Shift.html', './First-Shift.html#inspect', './First-Shift.html#play'])
+    assert.match(html, /aria-describedby="watch hint">Watch/)
+    assert.match(html, /id="hint">While watching, choose <b>Shift Evidence<\/b> to inspect receipts without losing your place/)
+    assert.match(html, /aria-describedby="explore">Explore from 0:00/)
+    assert.match(html, /id="explore">Starts a fresh replay/)
     assert.match(bytes.toString(), /<button id="inspect"/)
     assert.match(bytes.toString(), /<button id="play"/)
     const changed = Buffer.from(bytes)

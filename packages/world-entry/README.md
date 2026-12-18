@@ -2,8 +2,8 @@
 
 A small offline starting page for one recording, [First Shift v0.1.0-alpha.1](https://github.com/ashlrai/phantom-world/releases/tag/v0.1.0-alpha.1). The train illustrates a historical Phantom change. No login, live feed, shared room or participation is required. There is no project directory or navigation to external sites.
 
-- **Watch** opens the silent 75-second replay directly. Use its pause button or scrub the timeline.
-- **Explore** targets the existing **Shift Evidence** button. Activate it to inspect the receipts visible so far.
+- **Watch** opens the silent 75-second replay directly. To keep your place, choose **Shift Evidence** inside the replay. This pauses the film. Close the inspector to stay at that time. At 1:15 all five receipts are visible.
+- **Explore from 0:00** starts a fresh replay and targets **Shift Evidence**. After Watch → Back → Explore, the opening has one receipt. The entry saves no playback position.
 - **Play** targets **Rehearse the crossing**. Activate it to try the fictional decision. A passing test alone leaves the train on hold.
 
 The latter two links are ordinary fragments. They never make a choice for the visitor. If a browser does not focus a fragment, select the named button. Escape leaves the inspector or steps back in the exercise. Browser Back returns from the replay to the entry.
@@ -36,6 +36,6 @@ python3 browser.py < /path/to/First-Shift.html
 
 The first command covers unavailable and rejected inputs. The second also tests the released bytes, the three links and a single-byte mutation. The optional browser check requires an existing Python Playwright and Chromium installation. Set `CHROMIUM` to the executable path if needed. Run these package checks separately from the root test matrix.
 
-Chromium runs offline against the exact documents fulfilled in memory with service workers blocked. Tests exercise normal and reduced motion, keyboard navigation, native fragment focus, Back and the held state at 320 × 568 and 1280 × 800. This does not certify individual local-file policies.
+Chromium runs offline against the exact documents fulfilled in memory with service workers blocked. Tests exercise normal and reduced motion, keyboard navigation, native fragment focus, touch input at phone width, in-place inspection, Back followed by a fresh replay and the held state at 320 × 568 and 1280 × 800. This does not certify individual local-file policies.
 
 The complete entry is limited to 10 KiB raw and 3,900 bytes gzip. Counts exclude headers. The replay loads only on navigation. No tracking, prefetch, server, storage, sound or animation is added to the entry.

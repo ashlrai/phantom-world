@@ -35,43 +35,77 @@ def tab_to(page, selector):
     raise AssertionError(selector)
 
 
-def check_destination(page, fragment, motion):
+def activate(page, selector, touch):
+    if touch:
+        page.locator(selector).tap()
+    else:
+        tab_to(page, selector)
+        page.keyboard.press('Enter')
+
+
+def inspect_at(page, touch, seconds, count):
+    assert page.locator('#seek').input_value() == str(seconds)
+    activate(page, '#inspect', touch)
+    page.locator('dialog[open]').wait_for()
+    assert '#14518' in page.locator('dialog').text_content()
+    labels = [term.split(' · ')[-1] for term in page.locator('#facts dt').all_text_contents()]
+    assert labels == ['PR opened', 'Fast gate created', 'Job started', 'Job completed', 'PR merged'][:count]
+    page.clock.fast_forward(2000)
+    if touch:
+        page.locator('#close').tap()
+    else:
+        page.keyboard.press('Escape')
+    page.locator('dialog').wait_for(state='hidden')
+    assert page.locator('#seek').input_value() == str(seconds)
+    assert page.locator('#toggle').get_attribute('aria-label') == 'Play replay'
+
+
+def check_destination(page, fragment, motion, touch):
     assert page.locator('body').get_attribute('data-view') == 'home'
     assert page.locator('#toggle').get_attribute('aria-label') == 'Pause replay'
     assert not page.locator('audio,video').count()
     if motion == 'reduce':
         assert page.locator('#vapor').evaluate('s => getComputedStyle(s).animationName') == 'none'
+    assert page.locator('#timer').inner_text() == '0:00 / 1:15'
     if not fragment:
-        tab_to(page, '#toggle')
-        page.keyboard.press('Enter')
+        activate(page, '#toggle', touch)
         assert page.locator('#toggle').get_attribute('aria-label') == 'Play replay'
-        tab_to(page, '#seek')
-        page.keyboard.press('End')
+        activate(page, '#toggle', touch)
+        page.clock.fast_forward(43000)
+        inspect_at(page, touch, 43, 4)
+        activate(page, '#toggle', touch)
+        page.clock.fast_forward(32000)
         assert page.locator('#timer').inner_text() == '1:15 / 1:15'
         assert page.locator('#cue').text_content() == 'Merged into master'
+        inspect_at(page, touch, 75, 5)
+        if not touch:
+            tab_to(page, '#seek')
+            page.keyboard.press('Home')
+            page.keyboard.press('End')
+            assert page.locator('#seek').input_value() == '75'
         return
-    # Arriving by fragment focuses the named button without activating it.
+    # A fresh navigation after Back can focus a control but carries no time.
     assert page.locator(fragment + ':focus').count() == 1
-    page.keyboard.press('Enter')
     if fragment == '#inspect':
-        page.locator('dialog[open]').wait_for()
-        assert '#14518' in page.locator('dialog').text_content()
-        page.keyboard.press('Escape')
-        page.locator('dialog').wait_for(state='hidden')
+        assert not page.locator('dialog[open]').count()
+        inspect_at(page, touch, 0, 1)
     else:
+        activate(page, fragment, touch)
         page.locator('#decision').wait_for()
-        tab_to(page, '[data-choice="check"]')
-        page.keyboard.press('Enter')
+        activate(page, '[data-choice="check"]', touch)
         page.locator('#hold').wait_for()
         for section in ('#decision', '#home'):
-            page.keyboard.press('Escape')
+            if touch:
+                page.locator('#back').tap()
+            else:
+                page.keyboard.press('Escape')
             page.locator(section).wait_for()
 
 
-def visit(browser, docs, width, height, motion):
+def visit(browser, docs, width, height, motion, touch=False):
     errors, requests = [], []
     ctx = browser.new_context(offline=True, service_workers='block', reduced_motion=motion,
-                              viewport={'width': width, 'height': height})
+                              has_touch=touch, is_mobile=touch, viewport={'width': width, 'height': height})
 
     def serve(route):
         req = route.request
@@ -88,6 +122,8 @@ def visit(browser, docs, width, height, motion):
     p.on('pageerror', lambda exc: errors.append(str(exc)))
     p.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
     p.on('websocket', lambda _: errors.append('socket'))
+    p.clock.install(time=1700000000)
+    p.clock.pause_at(1700000001)
     assert p.goto(ENTRY).body() == docs[ENTRY]
     assert requests == [ENTRY]
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -98,7 +134,9 @@ def visit(browser, docs, width, height, motion):
         assert p.locator('strong').count() == 3
         assert not p.locator('nav p:visible').count()
     else:
-        actions = [('Watch', ''), ('Explore', '#inspect'), ('Play', '#play')]
+        actions = [('Watch', ''), ('Explore from 0:00', '#inspect'), ('Play', '#play')]
+        assert 'Shift Evidence' in p.locator('#hint').inner_text()
+        assert 'fresh replay' in p.locator('#explore').inner_text()
         for name, _ in actions:
             p.keyboard.press('Tab')
             link = p.get_by_role('link', name=name, exact=True)
@@ -109,18 +147,19 @@ def visit(browser, docs, width, height, motion):
                 assert box['y'] + box['height'] <= height
         p.keyboard.press('Shift+Tab')
         p.keyboard.press('Shift+Tab')
-        for name, fragment in actions:
-            tab_to(p, 'a[aria-describedby="' + name.lower() + '"]')
+        for _, fragment in actions:
             with p.expect_response(REPLAY) as response:
-                p.keyboard.press('Enter')
+                activate(p, f'a[href="./First-Shift.html{fragment}"]', touch)
             p.wait_for_url(REPLAY + fragment)
             assert response.value.body() == docs[REPLAY]
-            check_destination(p, fragment, motion)
+            check_destination(p, fragment, motion, touch)
             p.go_back()
             p.wait_for_url(ENTRY)
         assert requests == [ENTRY] + [REPLAY, ENTRY] * 3
+    assert ctx.storage_state() == {'cookies': [], 'origins': []}
+    assert not p.evaluate('sessionStorage.length')
     assert not errors, errors
-    print(width, height, motion, 'documents', len(requests), 'external requests 0')
+    print(width, height, motion, 'touch' if touch else 'keyboard', 'documents', len(requests), 'external requests 0')
     ctx.close()
 
 
@@ -135,4 +174,5 @@ if __name__ == '__main__':
             for preference in ['reduce', 'no-preference']:
                 visit(chromium, regular, w, h, preference)
             visit(chromium, held, w, h, 'reduce')
+        visit(chromium, regular, 320, 568, 'reduce', touch=True)
         chromium.close()

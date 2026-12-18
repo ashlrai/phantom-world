@@ -2,12 +2,12 @@
   "name": "@phantom-world/factory-workshop",
   "private": true,
   "version": "1.0.0",
-  "description": "Offline design desk for fictional software factory charters",
+  "description": "Offline factory charters, dependency practice and The Upgrade Trials",
   "license": "MIT",
   "main": "charter.js",
   "scripts": {
-    "test": "node --test test/charter.test.cjs",
-    "test:browser": "node test/browser.cjs"
+    "test": "node --test test/charter.test.cjs test/trial.test.cjs test/review.test.cjs",
+    "test:browser": "node test/browser.cjs && node test/campaign.cjs"
   },
   "engines": { "node": ">=22" }
 }

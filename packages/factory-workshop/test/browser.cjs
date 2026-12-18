@@ -1,5 +1,5 @@
 'use strict';
-// Optional test dependency only. Serve the four unmodified app files in memory.
+// Optional test dependency only. Serve the unmodified package files in memory.
 const { chromium } = require('playwright');
 const { existsSync } = require('node:fs');
 const { join } = require('node:path');
@@ -13,7 +13,7 @@ const executablePath = process.env.CHROMIUM_PATH ||
   (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
 
 async function exercise(browser, standalone) {
-  const files = standalone ? ['Factory-Workshop.html'] : ['index.html', 'workshop.css', 'charter.js', 'workshop.js'];
+  const files = standalone ? ['Factory-Workshop.html'] : ['index.html', 'workshop.css', 'charter.js', 'workshop.js', 'trial-engine.js', 'trials.js', 'trials.css', 'proposal.js'];
   console.log('Entry point ' + files[0]);
   const page = await browser.newPage({ serviceWorkers: 'block', acceptDownloads: true });
   page.setDefaultTimeout(5000);
@@ -58,6 +58,84 @@ async function exercise(browser, standalone) {
       assert.deepEqual(overflow, [], 'Overflow at ' + width + 'px: ' + overflow.join(', '));
     }
   }
+  async function bayView(view) {
+    await focused('#bay-title');
+    assert.equal(await $('#bay').getAttribute('data-view'), view);
+    assert.equal(await $('#boundary').innerText(), 'SYNTHETIC · NO DISPATCH');
+    assert.equal(await $('#receipt').isVisible(), view === 'receipt');
+    assert.equal(await $('#decide').isVisible(), view === 'inspect');
+    const fitsBay = await $('#bay').evaluate((dialog) => {
+      const box = dialog.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight &&
+        dialog.scrollHeight <= dialog.clientHeight && dialog.scrollWidth <= dialog.clientWidth;
+    });
+    assert.ok(fitsBay, 'Whole job fits at 320×568');
+  }
+  async function activate(selector, tabs = 1) {
+    for (let i = 0; i < tabs; i++) await press('Tab');
+    await focused(selector);
+    await press('Enter');
+  }
+  async function sampleJobs() {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const draft = await $('#summary').innerText();
+    await press('Tab');
+    await focused('#load');
+    if (!standalone) {
+      await press('Tab');
+      await focused('#open-trials');
+    }
+    await activate('#play-job');
+    await bayView('pick');
+    await activate('#labels');
+    await bayView('inspect');
+    assert.equal(await $('#part').innerText(), 'Label template');
+    assert.equal(await $('#need').innerText(), 'Revision 4');
+    assert.equal(await $('#found').innerText(), 'Revision 3');
+    await activate('#move', 2);
+    await bayView('receipt');
+    assert.equal(await $('#job-id').innerText(), 'PL-04');
+    assert.equal(await $('#call').innerText(), 'Move to review');
+    assert.equal(await $('#outcome').innerText(), 'Parcel held');
+    assert.match(await $('#reason').innerText(), /blocked/);
+    await activate('#retry');
+    await bayView('inspect');
+    await activate('#hold');
+    await bayView('receipt');
+    assert.equal(await $('#call').innerText(), 'Hold');
+    assert.match(await $('#reason').innerText(), /Good call/);
+    await activate('#repick', 2);
+    await bayView('pick');
+    await activate('#guide', 2);
+    await bayView('inspect');
+    assert.equal(await $('#part').innerText(), 'Diagram set');
+    assert.equal(await $('#need').innerText(), 'Revision 7');
+    assert.equal(await $('#found').innerText(), 'Revision 7');
+    await activate('#hold');
+    await bayView('receipt');
+    assert.equal(await $('#outcome').innerText(), 'Parcel held');
+    assert.match(await $('#reason').innerText(), /You chose/);
+    await activate('#retry');
+    await activate('#move', 2);
+    await bayView('receipt');
+    assert.equal(await $('#job-id').innerText(), 'IG-07');
+    assert.equal(await $('#outcome').innerText(), 'Parcel in review');
+    assert.match(await $('#reason').innerText(), /match/);
+    assert.equal(await $('#parcel').evaluate((el) => getComputedStyle(el).transitionDuration), '0s');
+    await press('Escape');
+    await focused('#play-job');
+    await press('Space');
+    await bayView('pick');
+    await press('Shift+Tab');
+    await focused('#leave');
+    await press('Enter');
+    await focused('#play-job');
+    assert.equal(await $('#summary').innerText(), draft);
+    assert.equal(await $('#repos :checked').count(), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    console.log('PASS cold 320×568 keyboard, both jobs and decisions, receipt, retry, reduced motion and draft isolation');
+  }
   await page.goto(origin + files[0]);
   const compareNames = (left, right) => {
     if (left === right) return 0;
@@ -66,9 +144,9 @@ async function exercise(browser, standalone) {
   assert.deepEqual(reads.slice().sort(compareNames), files.slice().sort(compareNames));
   assert.equal(await role('radio', /Fix a bug/).isChecked(), true);
   assert.equal(await $('#repos :checked').count(), 0);
+  await sampleJobs();
   await fits();
-  await press('Tab');
-  await focused('#load');
+  await focused('#play-job');
   await press('Tab');
   await press('ArrowRight');
   assert.equal(await role('radio', /Add a feature/).isChecked(), true);

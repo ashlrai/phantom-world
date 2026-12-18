@@ -13,7 +13,7 @@ node --test test/*.test.js
 node tools/offline.mjs > atlas.html
 ~~~
 
-Open `atlas.html` in a modern browser with import map support. For browsers that restrict local files, serve the source from this directory on loopback and open [the example](http://127.0.0.1:4173/example/).
+Open `atlas.html` in a browser that supports import map integrity and CSP hashes for modules. The export pins the exact stylesheet, import map, entry script and embedded modules. Rebuild after changing the sources. For browsers without this support or with local file restrictions, serve the source from this directory on loopback and open [the example](http://127.0.0.1:4173/example/).
 
 ~~~sh
 python3 -m http.server 4173 --bind 127.0.0.1

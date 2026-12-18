@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="@POLICY@" />
+    <title>Twin Shift · Phantom World</title>
+    @CSS@
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg
+            width="42"
+            height="42"
+            viewBox="0 0 40 40"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+          >
+            <path d="M3 5v15l17 15 17-15V5M3 6l17 15L37 6M20 21v13" />
+          </svg>
+          <div>
+            <span class="micro">Phantom World</span>
+            <h1>Twin Shift</h1>
+          </div>
+        </div>
+        <div class="utils">
+          <button id="guide">How to play</button><button id="link" hidden>Pause link</button>
+        </div>
+      </header>
+      <section id="scene" aria-label="Railway progress">
+        @SCENE@
+        <div class="hud"><span id="run"></span><span id="points"></span></div>
+        <ol id="stations">
+          <li>Intake</li>
+          <li>Dynamo</li>
+          <li>Relay</li>
+          <li>Prism</li>
+          <li>Crossing</li>
+        </ol>
+      </section>
+      <div class="stripe">
+        <div id="crew"></div>
+        <div id="sync" role="status"></div>
+      </div>
+      <div class="console">
+        <section class="panel">
+          <div class="topline">
+            <span id="role" class="micro"></span><span id="stage" class="micro"></span>
+          </div>
+          <h2 id="prompt" tabindex="-1">Preparing your desk</h2>
+          <p id="clue"></p>
+          <div id="choices"></div>
+          <p id="feedback" role="status"></p>
+        </section>
+        <section class="paper" aria-label="Replay slip">
+          <div class="topline"><b class="micro">Signal slip</b><span id="stamp"></span></div>
+          <h3 id="slipTitle">Awaiting signal</h3>
+          <p id="slipText"></p>
+          <div class="perforation"></div>
+          <div class="topline"><span id="time"></span><span id="head"></span></div>
+        </section>
+      </div>
+      <div class="tools">
+        <button id="book">Receipt book</button>
+        <button id="repeat" hidden>Repeat last move</button>
+        <span id="count"></span>
+      </div>
+      <footer><span>Phantom #14518 · Offline replay</span><span>Game only · No live actions</span></footer>
+    </main>
+    <dialog id="sheet" aria-labelledby="heading">
+      <div class="topline">
+        <h2 id="heading">Shift guide and receipts</h2>
+        <button id="dismiss" autofocus>Close</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    @SCRIPT@
+  </body>
+  <!--
+@LICENSE@
+-->
+</html>

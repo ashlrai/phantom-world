@@ -9,6 +9,7 @@ const suites = [
   ['Fleet observatory', '../packages/fleet-observatory/test/'],
   ['Capacity offers', '../packages/fleet-observatory/receipts/'],
   ['Shift Tape', '../packages/shift-tape/test/'],
+  ['Public Phantom evidence', '../packages/public-phantom-feed/test/'],
   ['Switchyard offline QA', '../qa/switchyard/'],
   ['City layout', '../packages/city-layout/test/'],
   ['Switchyard feedback', '../packages/switchyard-feedback/test/'],

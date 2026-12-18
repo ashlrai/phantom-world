@@ -14,7 +14,8 @@ export async function request(path, body, token) {
 // local storage. No command is queued or retried after an ambiguous failure.
 export function subscribe(token, { snapshot, offline, expired }) {
   let ended = false,
-    controller;
+    controller,
+    retry;
   async function stream() {
     let timer;
     controller = new AbortController();
@@ -49,16 +50,28 @@ export function subscribe(token, { snapshot, offline, expired }) {
     } finally {
       clearTimeout(timer);
       if (!ended) {
-        offline();
-        setTimeout(() => {
-          if (!ended) stream();
-        }, 750);
+        try {
+          offline();
+        } catch {
+          // A presentation callback must not stop transport recovery.
+          console.error('Unable to show the offline room state.');
+        }
+        if (!ended) retry = setTimeout(start, 750);
       }
     }
   }
-  stream();
+  function start() {
+    if (ended) return;
+    stream().catch(() => {
+      // Last-resort protection without logging room or credential details.
+      ended = true;
+      console.error('Unable to recover the room stream.');
+    });
+  }
+  start();
   return () => {
     ended = true;
-    controller.abort();
+    clearTimeout(retry);
+    controller?.abort();
   };
 }

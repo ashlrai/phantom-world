@@ -1,3 +1,4 @@
+import { stopOnSignals } from '../server/shutdown.js';
 import { example } from '../fixtures/observation.js';
 import { observer } from '../server/observer.js';
 import { makeServer } from '../server/http.js';
@@ -19,8 +20,4 @@ app.server.listen(port, '127.0.0.1', () => {
   console.log('Exercise · synthetic observations · no fleet connection.');
   console.log('Host only · http://127.0.0.1:' + port + '/#observe=' + mirror.pin);
 });
-for (const signal of ['SIGINT', 'SIGTERM'])
-  process.once(signal, () => {
-    clearInterval(timer);
-    app.stop();
-  });
+stopOnSignals({ stop: () => app.stop(), timer: timer });

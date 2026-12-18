@@ -46,10 +46,16 @@ function requireThat(ok, where, reason) {
 function same(actual, expected, where, reason) {
   requireThat(isDeepStrictEqual(actual, expected), where, reason);
 }
+// Match the default string sort's UTF-16 code-unit order, independent of locale.
+function compareFieldNames(left, right) {
+  if (left < right) return -1;
+  return Number(left > right);
+}
 function fields(value, keys, where) {
   const record = value !== null && typeof value === 'object' && !Array.isArray(value);
   requireThat(record, where, 'expected an object');
-  same(Object.keys(value).sort(), keys.split(' ').sort(), where, 'missing or extra fields');
+  same(Object.keys(value).sort(compareFieldNames), keys.split(' ').sort(compareFieldNames),
+    where, 'missing or extra fields');
 }
 
 function fresh(revision) {

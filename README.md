@@ -1,23 +1,58 @@
 # Phantom World
 
-Walk through a software factory while [Phantom](https://github.com/ashlrai/phantom) does the real work. Bring a crew chief, meet another builder, and follow a change from intake through testing and release. The world's activity comes from evidence, not from a simulation guessing what the fleet is doing.
+Walk a railway above the city with a second builder and two custom chiefs. A train is stranded in **The Switchyard**, the first chapter of The Living Atlas. Carry one real [Phantom](https://github.com/ashlrai/phantom) change across five switches. The challenge is knowing when to stop.
 
-**Status:** Early development. The first district, **The Switchyard**, is being built. This repository does not yet ship a playable build or connect to a live fleet.
+**Playable locally.** The default chapter uses a deterministic record of [Phantom PR #14518](https://github.com/ashlrai/phantom/pull/14518). A separate optional observer can mirror selected read-only data. There is no hosted service, account requirement, third-party asset, build step or runtime dependency.
 
-## First district: The Switchyard
+## Start in one minute
 
-A release train is stopped. Press **Shift** to see what holds the track together: claims, attempts and checks. Follow a passing check back to the source it actually tested. Compare notes with another player, or take the same problem into a rehearsal to try a different route. A rehearsal can teach the crew something without touching a real queue.
+Use Node.js 22 or newer. From this directory run
 
-The first playable milestone is two people in the same room with their own chiefs, watching one real public Phantom work item. They'll be able to tell when a worker is running, when a claim has no worker, and when the source has gone stale.
+```sh
+npm start
+```
 
-## Two systems, one source of truth
+Open **[http://127.0.0.1:4173](http://127.0.0.1:4173)**. Set the `PORT` environment variable if needed. The server binds loopback only.
 
-- **Phantom owns work.** Scheduler, execution, approvals, usage limits and publication stay there. A node, a worker, a person and a provider pool are different things.
-- **Phantom World owns the experience.** Rendering, multiplayer presence, replay, and cosmetic customization live here. A player message or an experiment is never converted into verified engineering evidence.
-- **Generate the city, never the facts.** The same read-only evidence drives what you see in 3D, the accessible view and the timeline. Public evidence has a source; rehearsal data is labeled; missing or stale data stays unknown.
+1. Select **Host a duo**, pick a callsign, outfit and color, then name your chief and choose its shell.
+2. Press **Show seat key**. In an independent browser profile on the same server choose **Join a crew** and enter the single-use key with a different callsign. For one person choose **Play solo** instead.
+3. Walk with WASD or the arrow keys, tap the platform or a station, or press **E** to travel to your assigned switch. **Shift** opens the evidence. Each builder operates alternate switches. The other player can scout the **next** station, mark a station and signal the crew. Stand at the next station before your partner makes a safe choice to earn a teamwork mark. Pair Crossing with Intake for the fifth mark.
+4. A good decision earns 100 points. An unsafe one costs 20 and keeps the switch in place. Finish at Crossing for up to 500 points. The host can replay or close the room from **Crew**.
+
+Reload the same tab to recover your seat. The browser stores a session capability in session storage. If the second player loses their session, the host can choose **Crew → Replace offline seat**. That revokes the old token and clears earlier signals before the new key becomes usable. Rooms stay in memory and expire after 30 minutes without a connected player. Restarting the server clears them.
+
+Two computers can reach the same loopback server through an existing private, authenticated tunnel. For example, on a second computer with its own pre-authorized SSH access to the host, use `ssh -N -L 127.0.0.1:4173:127.0.0.1:4173 USER@HOST` and open the local URL above. Use a separate SSH account for each person. This build has no public listener, matchmaking, remote identity service or built-in tunnel. The tested setup uses local browser profiles.
+
+## Generate the city, never the facts
+
+**Phantom owns work.** Scheduling, execution, approvals, usage and publication stay with Phantom and the underlying provider. Machines, workers, human players and player chiefs remain distinct.
+
+**Phantom World owns the experience.** The room controls movement, turn order, scoring, handoffs and replay position. A route claim only establishes game custody. The browser cannot submit engineering receipts. Player chiefs are cosmetic companions with local hints.
+
+**Read the source.** The chapter follows one [recorded GitHub Actions job](https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937) on the public pull request and its [actual merge into master](https://github.com/ashlrai/phantom/commit/90d71f5cd4aba3c1d2cd7fef645094e900983418). The Relay puzzle withholds intermediate messages to test a stale signal. The public archive does not establish a live Phantom process or claim, deployment or installation.
+
+## Observe and verify
+
+| Command | Purpose |
+| --- | --- |
+| `npm run replay` | Print each recorded state and why it changed |
+| `npm run --silent replay -- --json` | Export the deterministic projection to stdout |
+| `npm run observe:demo` | Host an optional synthetic feed that cycles through claimed, running and stale states. Open the host-only URL printed by the server |
+| `npm start -- --observe FILE` | Attach a scoped local export to one observer room. No file paths are accepted from browsers |
+| `npm test` | Run built-in Node tests |
+| `npm run smoke` | Play a full run over authenticated HTTP with two independent clients and a third isolated room |
+| `python3 test/browser.py` | Optional browser test with Python Playwright and Chromium. Use `--atlas` for the map or `--economy` for reduced-resolution 3D |
+| `python3 test/observer_browser.py` | Test file changes and loss across three separate browser profiles |
+| `python3 test/layout.py` | Check control visibility at ten viewport sizes |
+
+See the [observer contract](docs/observer.md) for opt-in fields, signed inputs and freshness. The [architecture notes](docs/architecture.md) explain room boundaries and the renderer interface. The [source notes](docs/provenance.md) document the fixture, visual assets and licensing.
 
 ## Contributing
 
-Useful first contributions include accessible scene navigation, original low-cost assets, or deterministic replay fixtures based on public evidence. Use only synthetic or deliberately public data. Do not include private workloads, credentials, prompt histories, internal host details or third-party assets without a compatible license. For work touching ingest or multiplayer, document what can be observed, who can write, and what happens when the source or connection fails.
+Keep the 3D world, keyboard controls and lightweight map usable together. New fixtures should be synthetic or deliberately public and should include their source, clocks and failure cases. Keep private workloads, credentials, prompt history, internal host details and incompatible assets out of contributions. For ingest and multiplayer changes, document what is visible, who can write and what happens on disconnection.
 
-Code is [MIT licensed](LICENSE). New assets should include their provenance and license.
+Code and original visual assets are [MIT licensed](LICENSE).
+
+### Standalone packages
+
+The [district generator](packages/city-layout), [Switchyard feedback kit](packages/switchyard-feedback), and [offline QA harness](qa/switchyard) are included for contributors. The district and feedback packages are not wired into the chapter renderer. The QA harness uses synthetic captures and does not qualify a hosted or live fleet instance.

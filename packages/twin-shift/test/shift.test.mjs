@@ -1,10 +1,29 @@
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
+import { rmdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { recording } from '../../../server/archive.js';
 import { createShift } from '../shift.mjs';
 import { pair } from '../pair.mjs';
 import { documentFor } from '../build.mjs';
+import { captureDirectory } from './captures.mjs';
+
+test('screenshots require an explicit flag and use a fresh temporary directory', (t) => {
+  assert.equal(captureDirectory([]), null);
+  assert.throws(() => captureDirectory(['screenshots']), /Usage/);
+  assert.throws(() => captureDirectory(['--capture', 'screenshots']), /Usage/);
+  const first = captureDirectory(['--capture']);
+  t.after(() => rmdirSync(first));
+  const second = captureDirectory(['--capture']);
+  t.after(() => rmdirSync(second));
+  assert.notEqual(first, second);
+  for (const directory of [first, second]) {
+    assert.equal(dirname(resolve(directory)), resolve(tmpdir()));
+    assert.ok(basename(directory).startsWith('twin-shift-'));
+  }
+});
 
 function players(game = pair()) {
   return [0, 1].map((seat) => {

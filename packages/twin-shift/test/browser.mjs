@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { openDesks } from '../play.mjs';
+import { captureDirectory } from './captures.mjs';
 
-const captures = process.argv[2];
-if (captures) mkdirSync(captures, { recursive: true });
+const captures = captureDirectory(process.argv.slice(2));
+if (captures) console.log('Screenshots in', captures);
 async function shot(page, name) {
   if (!captures) return;
   await page.waitForTimeout(950);

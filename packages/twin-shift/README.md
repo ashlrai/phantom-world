@@ -86,7 +86,9 @@ npm --prefix packages/twin-shift run test:browser
 The native tests also run in the root suite and need no browser. The separate
 browser command runs the same player entry point headlessly with independent
 Chromium processes, using keyboard and touch. It reloads both roles at
-different cuts and checks duplicate handling, a
-blocked early crossing, equal ledgers, both swap votes, an improved second run
-and single-screen play at 320 px. Use
-`node packages/twin-shift/test/browser.mjs /path/to/captures` to save screenshots.
+different cuts and checks duplicate handling, a blocked early crossing,
+equal ledgers, both swap votes, an improved second run and single-screen play
+at 320 px. To save screenshots, use
+`npm --prefix packages/twin-shift run test:browser -- --capture`.
+The test prints the new temporary directory it creates. It accepts no output
+path and saves no screenshots by default.

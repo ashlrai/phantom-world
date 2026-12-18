@@ -1,0 +1,43 @@
+* { box-sizing:border-box }
+body { margin:0; background:#0b1120; color:#faf5e6; font:1rem/1.45 system-ui,sans-serif }
+main { width:min(94%,64rem); margin:auto; padding:clamp(1rem,4vh,4rem) 0 }
+header,header b,nav,a,footer { display:flex; align-items:center; gap:.7rem }
+header { justify-content:space-between; padding:0 .25rem 1.35rem }
+header b { font-size:1.23rem; letter-spacing:-.04em }
+header svg,small { color:#98e6d8 }
+small,footer b { font:700 .76rem/1.4 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.1em }
+header small { color:#bcc6da }
+section { background:#131d36; overflow:hidden; border:1px solid #394764; border-radius:1.25rem; position:relative }
+.print { position:absolute; width:100%; height:100%; right:0; bottom:0 }
+.lead { position:relative; padding:clamp(2rem,5vw,4rem); background:linear-gradient(90deg,#111b34 2%,#111b34ee 31%,transparent 61%) }
+h1 { font-size:clamp(2rem,6vw,4.9rem); letter-spacing:-.048em; margin:.65rem 0 .9rem; line-height:1.03 }
+p,aside,footer { color:#c6cee0; margin:0 }
+.lead p { max-width:min(41%,19rem); color:#edf0fa; font-size:1.06rem; text-wrap:pretty }
+a { color:inherit; width:fit-content; min-height:44px; font-size:1.45rem; font-weight:700; text-decoration:none; letter-spacing:-.04em }
+nav svg { color:#98e6d8 }
+.lead a { background:#a2f7d9; width:11rem; padding:.78rem 1.35rem; border-radius:2rem; margin-top:1.6rem; font-size:1.13rem; color:#0e2330; justify-content:space-between }
+a:hover { text-decoration:underline; text-underline-offset:.2em }
+a:focus-visible { outline:3px solid #fff1ac; outline-offset:4px }
+aside { padding:1rem .3rem; font-size:.9rem }
+nav { align-items:stretch; gap:1rem }
+nav div { flex:1; background:#141f34; padding:1rem 1.6rem 1.45rem; border-radius:1rem; border:1px solid #2c3853 }
+nav p { margin-top:.25rem }
+footer { padding:1.4rem .3rem 0; font-size:.9rem; flex-wrap:wrap }
+footer b,strong { color:#ffd091 }
+strong { display:block; padding:.7rem 0; font-size:1rem }
+.lead strong { margin-top:1rem; max-width:43% }
+@media(max-width:48rem){
+  main { width:min(92%,32rem) }
+  header b { font-size:1rem; gap:.35rem }
+  header small { font-size:.66rem; letter-spacing:.04em }
+  header { padding-bottom:.9rem }
+  .print { position:static; display:block; height:auto; aspect-ratio:1.92 }
+  .lead { padding:.6rem 1.25rem 1.35rem; background:none }
+  h1 { font-size:2.5rem; margin:.25rem 0 .65rem }
+  .lead p,.lead strong { max-width:none; font-size:1rem }
+  .lead a { width:100%; margin-top:1rem }
+  nav,footer { flex-direction:column }
+  nav div { padding:.6rem 1.2rem 1.15rem }
+  footer { gap:.3rem; align-items:flex-start }
+}
+@media(forced-colors:active){a{ text-decoration:underline } .lead a{ border:1px solid } }

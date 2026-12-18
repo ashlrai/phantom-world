@@ -16,7 +16,9 @@ const explanations = [
   'Fast gate passed. Watch for a merge that names the same revision. Only that opens the rail.',
   'The merge names the same pull request and full revision as the test. That is what opens the rail. The resulting commit has its own ID.',
 ];
-let view = 'home';
+/** @typedef {'home'|'decision'|'cross'|'tape'|'workshop'} FirstShiftView */
+/** @type {{current: FirstShiftView}} */
+const firstShiftNavigation = { current: 'home' };
 let position = 0;
 let timer;
 let anchor;
@@ -74,8 +76,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) playback(false);
 });
 reduced.onchange = () => {
-  if (view === 'home') paint(position);
-  else if (view === 'decision' || view === 'cross') paintSignal();
+  if (firstShiftNavigation.current === 'home') paint(position);
+  else if (firstShiftNavigation.current === 'decision' || firstShiftNavigation.current === 'cross') paintSignal();
 };
 
 // Sandboxed sibling editions cannot open tabs. Keep a selectable citation there.
@@ -89,11 +91,11 @@ const readout = attachCheck(publicCheck, byId('check-status'), byId('revoke'));
 function inspect() {
   if (dialog.open || yard.hidden) return;
   playback(false);
-  const cut = frame(recording, view === 'home' ? position : signalCuts[signal.index]);
+  const cut = frame(recording, firstShiftNavigation.current === 'home' ? position : signalCuts[signal.index]);
   readout?.();
   byId('cut-time').textContent = 'Replay · ' + timecode(Math.floor(cut.ms / 1000));
   byId('hold-proof').hidden = !cut.valid || cut.chapter !== 4;
-  follow.hidden = view !== 'home' || !cut.valid || cut.ms !== holdAt;
+  follow.hidden = firstShiftNavigation.current !== 'home' || !cut.valid || cut.ms !== holdAt;
   byId('reason').textContent = cut.valid ? explanations[cut.chapter] : 'The recording could not be verified.';
   byId('facts').replaceChildren();
   for (const row of cut.rows) {
@@ -125,7 +127,7 @@ document.addEventListener('keydown', (event) => {
   shiftOnly = event.key === 'Shift' && !event.altKey && !event.ctrlKey && !event.metaKey;
   if (event.altKey || event.ctrlKey || event.metaKey || dialog.open || yard.hidden) return;
   if (event.key.toLowerCase() === 'i') inspect();
-  if (event.key === 'Escape' && view !== 'home') back();
+  if (event.key === 'Escape' && firstShiftNavigation.current !== 'home') back();
 });
 document.addEventListener('keyup', (event) => {
   if (shiftOnly && event.key === 'Shift') inspect();
@@ -134,29 +136,29 @@ document.addEventListener('keyup', (event) => {
 window.addEventListener('blur', () => { shiftOnly = false; });
 
 function display(target) {
-  const previous = view;
-  view = target === 'cross' && !signal.cleared ? 'decision' : target;
+  const previous = firstShiftNavigation.current;
+  firstShiftNavigation.current = target === 'cross' && !signal.cleared ? 'decision' : target;
   if (dialog.open) dialog.close();
-  document.body.dataset.view = view;
+  document.body.dataset.view = firstShiftNavigation.current;
   extra.querySelector('iframe')?.remove();
-  const embedded = view === 'tape' || view === 'workshop';
+  const embedded = firstShiftNavigation.current === 'tape' || firstShiftNavigation.current === 'workshop';
   yard.hidden = embedded;
   extra.hidden = !embedded;
   if (embedded) {
-    const tape = view === 'tape';
+    const tape = firstShiftNavigation.current === 'tape';
     byId('kind').textContent = tape ? 'Public replay' : 'Local simulation';
     extras ??= JSON.parse(byId('pages').textContent);
     const frameElement = document.createElement('iframe');
     frameElement.title = tape ? 'Shift Tape' : 'Factory Workshop';
     // Workshop needs local submit events. CSP still blocks navigation by form and all connections.
     frameElement.setAttribute('sandbox', tape ? 'allow-scripts' : 'allow-scripts allow-forms allow-downloads');
-    frameElement.srcdoc = extras[view];
+    frameElement.srcdoc = extras[firstShiftNavigation.current];
     extra.append(frameElement);
     byId('return').focus();
     return;
   }
-  for (const section of document.querySelectorAll('.deck section')) section.hidden = section.id !== view;
-  const watching = view === 'home';
+  for (const section of document.querySelectorAll('.deck section')) section.hidden = section.id !== firstShiftNavigation.current;
+  const watching = firstShiftNavigation.current === 'home';
   byId('paths').hidden = !watching;
   byId('back').hidden = watching;
   if (watching) {
@@ -165,8 +167,8 @@ function display(target) {
   } else paintSignal();
   window.scrollTo(0, 0);
   const returning = previous === 'tape' || previous === 'workshop' || watching;
-  const heading = byId(view).querySelector('h1,h2');
-  const originButton = triggers.get(view);
+  const heading = byId(firstShiftNavigation.current).querySelector('h1,h2');
+  const originButton = triggers.get(firstShiftNavigation.current);
   const restore = returning && originButton?.getClientRects().length;
   (restore ? originButton : heading).focus();
 }
@@ -181,18 +183,18 @@ function remember(target) {
 }
 
 function visit(target, button) {
-  if (view === 'home') {
+  if (firstShiftNavigation.current === 'home') {
     resumeReplay = Boolean(timer);
     playback(false);
   }
-  if (button) triggers.set(view, button);
-  if (target === 'tape' || target === 'workshop') parents[target] = view;
+  if (button) triggers.set(firstShiftNavigation.current, button);
+  if (target === 'tape' || target === 'workshop') parents[target] = firstShiftNavigation.current;
   remember(target);
   display(target);
 }
 function back() {
-  if (history.state?.firstShift === view) history.back();
-  else display(parents[view] || 'home');
+  if (history.state?.firstShift === firstShiftNavigation.current) history.back();
+  else display(parents[firstShiftNavigation.current] || 'home');
 }
 window.onpopstate = (event) => {
   playback(false);
@@ -201,8 +203,8 @@ window.onpopstate = (event) => {
 function paintSignal() {
   const verdict = { awaiting: 'Signal standing by', held: 'Train held', blocked: 'Crossing not cleared' };
   const cut = frame(recording, signalCuts[signal.index]);
-  paintYard(view === 'cross' ? frame(recording, LENGTH) : cut, view === 'cross' && cut.supported);
-  if (view !== 'decision') return;
+  paintYard(firstShiftNavigation.current === 'cross' ? frame(recording, LENGTH) : cut, firstShiftNavigation.current === 'cross' && cut.supported);
+  if (firstShiftNavigation.current !== 'decision') return;
   byId('signal-step').textContent = (signal.index + 1) + ' / ' + signalCuts.length;
   byId('signal-brief').textContent = cut.valid
     ? (cut.chapter === 3 ? 'No new receipt' : 'New receipt') + ' · ' + cut.clock + ' UTC. Inspect before deciding.'
@@ -217,7 +219,7 @@ function paintSignal() {
 
 function startSignal(button) {
   signal = initialSignal;
-  if (view === 'cross') back();
+  if (firstShiftNavigation.current === 'cross') back();
   else visit('decision', button);
 }
 byId('back').onclick = byId('return').onclick = back;

@@ -1,0 +1,40 @@
+{
+  "source": "https://api.github.com/repos/ashlrai/phantom/actions/runs/50177037388/attempts/1/jobs",
+  "checked": "2026-12-18T20:41:14Z",
+  "prChecked": "2026-12-18T20:40:29Z",
+  "jobs": [
+    {
+      "id": 154739757826,
+      "run_id": 50177037388,
+      "run_attempt": 1,
+      "html_url": "https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757826",
+      "head_sha": "41d43461d7242b1d9e868a9ac1b7e9cb8786962d",
+      "created_at": "2026-12-17T22:50:44Z",
+      "started_at": "2026-12-17T22:50:51Z",
+      "completed_at": "2026-12-17T22:51:23Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 154739757937,
+      "run_id": 50177037388,
+      "run_attempt": 1,
+      "html_url": "https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937",
+      "head_sha": "41d43461d7242b1d9e868a9ac1b7e9cb8786962d",
+      "created_at": "2026-12-17T22:50:44Z",
+      "started_at": "2026-12-17T22:51:02Z",
+      "completed_at": "2026-12-17T22:53:05Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 154739759974,
+      "run_id": 50177037388,
+      "run_attempt": 1,
+      "html_url": "https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739759974",
+      "head_sha": "41d43461d7242b1d9e868a9ac1b7e9cb8786962d",
+      "created_at": "2026-12-17T22:50:44Z",
+      "started_at": "2026-12-17T22:50:44Z",
+      "completed_at": "2026-12-17T22:50:44Z",
+      "conclusion": "skipped"
+    }
+  ]
+}

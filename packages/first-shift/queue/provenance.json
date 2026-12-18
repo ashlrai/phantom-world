@@ -1,0 +1,42 @@
+[
+  {
+    "id": "npm-phantom-4.0.17-integrity-01",
+    "url": "https://registry.npmjs.org/@ashlr%2fphantom/4.0.17",
+    "checked": "2026-12-18T20:51:29Z",
+    "name": "@ashlr/phantom",
+    "version": "4.0.17",
+    "sha512": "0ec3a1af76cf1dbafe86cbf160171e3b535388fca77d91f31530dc5f699e5ec1e6d0d7b598595e050a60ecc4c50865ec4cc7453c90b3b2bee33079bcc79fdf1d"
+  },
+  {
+    "id": "npm-phantom-4.0.17-subject-01",
+    "url": "https://registry.npmjs.org/-/npm/v1/attestations/@ashlr%2fphantom@4.0.17",
+    "checked": "2026-12-18T20:51:08Z",
+    "predicate": "https://slsa.dev/provenance/v1",
+    "subject": "pkg:npm/%40ashlr/phantom@4.0.17",
+    "sha512": "0ec3a1af76cf1dbafe86cbf160171e3b535388fca77d91f31530dc5f699e5ec1e6d0d7b598595e050a60ecc4c50865ec4cc7453c90b3b2bee33079bcc79fdf1d",
+    "workflow": ".github/workflows/publish-canonical-npm.yml",
+    "invocation": "https://github.com/ashlrai/phantom/actions/runs/50348378535/attempts/1",
+    "dependency": "git+https://github.com/ashlrai/phantom@refs/heads/master",
+    "head": "eaa4254db46ba3782d8388109fa3eab5996c8944"
+  },
+  {
+    "id": "github-phantom-50348378535-a1-01",
+    "url": "https://api.github.com/repos/ashlrai/phantom/actions/runs/50348378535/attempts/1",
+    "checked": "2026-12-18T20:51:03Z",
+    "repo": "ashlrai/phantom",
+    "run": 50348378535,
+    "attempt": 1,
+    "workflow": ".github/workflows/publish-canonical-npm.yml",
+    "head": "eaa4254db46ba3782d8388109fa3eab5996c8944",
+    "updated": "2026-12-18T17:44:26Z",
+    "conclusion": "success"
+  },
+  {
+    "id": "github-phantom-tag-v4.0.17-01",
+    "url": "https://api.github.com/repos/ashlrai/phantom/git/ref/tags/v4.0.17",
+    "checked": "2026-12-18T20:50:57Z",
+    "ref": "refs/tags/v4.0.17",
+    "type": "commit",
+    "head": "72b63aecbc63a6b6bec05c8848b6e1a5c28dcfe0"
+  }
+]

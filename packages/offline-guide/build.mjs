@@ -1,5 +1,5 @@
 // Collect only the existing offline editions. Their generators write to stdout
-// or return a string. No source directory receives generated pages.
+// or return a string. The output is always a fresh child of the working directory.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,11 +7,11 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from '../fleet-observatory/bundle.mjs';
 
-if (process.argv.length !== 3 || !process.argv[2].trim()) {
-  throw new Error('Choose a new folder. Run node packages/offline-guide/build.mjs ./offline-editions');
+if (process.argv.length !== 2) {
+  throw new Error('No arguments expected. Run from the parent of a new offline-editions folder.');
 }
 
-const output = resolve(process.argv[2]);
+const output = resolve('offline-editions');
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 function render(name, ...args) {
   const entry = fileURLToPath(new URL('../' + name, import.meta.url));

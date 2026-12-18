@@ -28,11 +28,16 @@ const editions = [
 test('Build an extractable folder with five offline launch paths from any working directory', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'edition guide '));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const dir = join(cwd, 'offline editions');
-  const run = () => spawnSync(process.execPath, [builder, 'offline editions'], { cwd, encoding: 'utf8' });
+  const dir = join(cwd, 'offline-editions');
+  const run = (...args) => spawnSync(process.execPath, [builder, ...args], { cwd, encoding: 'utf8' });
+  const extra = run('alternate-folder');
+  assert.equal(extra.status, 1);
+  assert.match(extra.stderr, /No arguments expected/);
+  assert.deepEqual(readdirSync(cwd), [], 'refuse output arguments before making any files');
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout.trim(), 'Open ' + join(realpathSync(dir), 'index.html'));
+  assert.deepEqual(readdirSync(cwd), ['offline-editions']);
   const names = editions.map(([name]) => name);
   assert.deepEqual(readdirSync(dir).sort(), ['index.html', 'LICENSE.txt', ...names].sort());
   const load = name => readFileSync(join(dir, name), 'utf8');

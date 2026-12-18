@@ -22,14 +22,14 @@ All pages work from local files in browsers that allow them. The five edition pa
 
 ## Build and check
 
-From the repository root with Node.js 22 or later, choose a fresh destination. No install step is needed.
+From the repository root with Node.js 22 or later, run the following commands. No install step is needed.
 
 ```sh
 node --test packages/offline-guide/guide.test.mjs
-node packages/offline-guide/build.mjs ../offline-editions
+node packages/offline-guide/build.mjs
 ```
 
-Open `../offline-editions/index.html`. Keep its five HTML siblings and `LICENSE.txt` together. The builder calls the existing local exporters and writes only to a new directory. Reusing an existing destination fails before any files there can change.
+Open `offline-editions/index.html`. Keep its five HTML siblings and `LICENSE.txt` together. The builder accepts no arguments. It creates only a fresh `offline-editions` folder in the working directory. Move the folder before rebuilding, or run the builder from a different working directory using its absolute script path.
 
 To make and check a ZIP, run these commands from the directory **containing** `offline-editions` with Python 3.
 
@@ -42,7 +42,7 @@ python3 -m zipfile -e Phantom-World-Offline.zip review
 With Playwright and Chromium already installed, the optional browser smoke test runs from the repository root. Set `CHROMIUM_PATH` if needed.
 
 ```sh
-node packages/offline-guide/browser.cjs ../review/offline-editions
+node packages/offline-guide/browser.cjs review/offline-editions
 ```
 
 This check intercepts a local origin entirely in memory. It rejects unlisted requests, follows local links by keyboard, inspects the district actions and project links without visiting external sites, checks the initial source of Broadcast Desk, verifies Back and exercises the guide at narrow widths, enlarged type and forced colors. It does not certify every browser's local file policy or screen reader behavior.

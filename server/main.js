@@ -1,3 +1,4 @@
+import { stopOnSignals } from './shutdown.js';
 import { parseArgs } from 'node:util';
 import { makeServer } from './http.js';
 import { fileObserver } from './observer.js';
@@ -76,8 +77,4 @@ app.server.listen(port, '127.0.0.1', () => {
     console.log(url + '/#observe=' + mirror.pin);
   }
 });
-for (const signal of ['SIGINT', 'SIGTERM'])
-  process.once(signal, () => {
-    clearInterval(poll);
-    app.stop();
-  });
+stopOnSignals({ stop: () => app.stop(), timer: poll });

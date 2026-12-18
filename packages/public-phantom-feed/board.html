@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'sha256-STYLE_HASH'; base-uri 'none'; form-action 'none'">
+<title>Public CI observation · Phantom World</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#09151f;color:#eef6fe;--dim:#afc6d6;--gold:#ffc77e;--line:#304656}
+*{box-sizing:border-box}body{margin:0;padding:clamp(15px,5vw,60px) 5vw}main{margin:auto;max-width:930px}
+header,.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header{padding-bottom:20px;font-weight:650}header span{color:var(--gold);font-size:14px}
+section{border:1px solid var(--line);background:#102232;border-radius:20px;overflow:hidden}
+.hero{padding:clamp(20px,4vw,40px);background:linear-gradient(115deg,#183648,#102335)}
+h1,h2,p,dl,dd{margin:0}h1{font-size:clamp(24px,4vw,41px);letter-spacing:-.04em}
+p,dt,footer{color:var(--dim)}.badge,dt{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.badge{color:var(--gold);font-weight:700}
+svg{display:block;width:100%;height:auto;margin:16px 0;color:var(--gold)}
+#verdict{font-size:clamp(28px,5vw,48px);letter-spacing:-.045em;line-height:1.16;color:var(--gold);margin:8px 0}
+body[data-state=success] #verdict,body[data-state=success] svg{color:#76ead1}
+body[data-state=failure] #verdict,body[data-state=failure] svg{color:#ffa499}
+dl{display:grid;grid-template-columns:1fr 1fr;padding:0 clamp(20px,4vw,40px) 22px;column-gap:16px}
+dl div{padding:14px 0;border-bottom:1px solid var(--line);min-width:0}
+.wide{grid-column:1/-1}dd,code{font:15px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+footer{margin:20px 0;font-size:14px}summary{cursor:pointer;color:#e0eaf5;padding:10px 0}
+details code{display:block;font-size:13px}.hint{font-size:14px;margin-top:9px}#expires{color:var(--gold)}
+@media(max-width:660px){dl{grid-template-columns:1fr}header{font-size:15px}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<header>Phantom World &nbsp; / &nbsp; The Switchyard<span id="source">Awaiting evidence</span></header>
+<section>
+<div class="hero">
+<div class="row"><h1>Public CI observation</h1><span class="badge">Read only</span></div>
+<p>ashlrai/phantom &nbsp; · &nbsp; Selected Fast gate job &nbsp; · &nbsp; PR #14518</p>
+<svg viewBox="0 0 800 84" aria-hidden="true">
+<path fill="#0c2031" d="M0 72V50H47V30H87V60H129V15H170V58H224V33H267V61H318V48H346V30H383V58H454V22H496V57H526V39H579V55H637V18H676V35H707V59H753V28H800V84H0Z"/>
+<path stroke="#517084" stroke-width="2" fill="none" d="M0 62H800M0 71H800M122 62L165 31H294L337 62M485 62L528 31H655L698 62"/>
+<path stroke="#a6c7d5" stroke-width="4" stroke-dasharray="2 12" d="M0 66H800"/>
+<g stroke="#abc4d4" stroke-width="3"><path d="M397 61V20M41 61V37M764 61V37"/></g>
+<g fill="currentColor"><circle cx="397" cy="22" r="22" opacity=".12"/><circle cx="397" cy="22" r="9"/></g>
+<g fill="#abc4d4"><circle cx="41" cy="37" r="4"/><circle cx="764" cy="37" r="4"/></g>
+</svg>
+<div role="status"><h2 id="verdict">Unknown</h2><p id="detail">No evidence available.</p></div>
+<p class="hint" id="expires"></p>
+</div>
+<dl>
+<div><dt>Read attempt · UTC</dt><dd id="observed">Unknown</dd></div>
+<div><dt>Job completion · UTC</dt><dd id="completion">Unknown</dd></div>
+<div><dt>Selected run / attempt</dt><dd id="run"></dd></div>
+<div><dt>Selected job / check ID</dt><dd id="job"></dd></div>
+<div class="wide"><dt>Selected head · full SHA</dt><dd id="head"></dd></div>
+</dl>
+</section>
+<footer>One GitHub Actions job. Other checks, Phantom fleet activity, task claims and publication remain unknown.
+<details><summary>Source and refresh instructions</summary>
+<p>The selected REST endpoint and job page are shown for reference. This page makes no requests.</p>
+<code id="api"></code><code id="page"></code>
+<p class="hint">For a new public observation, run <code>node cli.mjs --refresh</code> in the package and reopen public-ci.html. No automatic refresh.</p>
+</details></footer>
+</main>
+<!-- SCRIPT -->
+</body></html>

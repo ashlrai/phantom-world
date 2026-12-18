@@ -70,6 +70,15 @@ const names = [],
   route = [],
   sprites = [];
 const memory = durable ? 'phantom-world:member:v1' : 'phantom-world:seat:v1';
+// Storage can be denied even when the browser exposes the property.
+// A blocked tab can still play without storing a reconnect credential.
+function inSession(fn) {
+  try {
+    return fn(sessionStorage);
+  } catch {
+    return null;
+  }
+}
 let receivedAt = 0,
   observerView = null,
   priorFeed = '';
@@ -190,19 +199,35 @@ function fillSheet() {
         ? 'The 3D yard is active. Choose the map to reduce graphics load.'
         : 'The plan view uses the same room and switches as the 3D yard.',
     );
-    const graphics = (label, value) =>
-      button(
-        label,
-        () => {
+    const viewNote = el('p', 'Nightshift adds rain and blue-hour lighting. Detail adapts to frame time.');
+    viewNote.setAttribute('role', 'status');
+    const graphics = (label, value) => {
+      const active = (scene.view ?? scene.kind) === value;
+      const b = button(label, () => {
+        if (state && !inSession((s) => s.getItem(memory) === token)) {
+          viewNote.textContent = 'This tab cannot restore your seat. Keep playing in the current view.';
+          return;
+        }
+        try {
           localStorage.setItem('yard:render', value);
-          if (observerPin && !state) history.replaceState(null, '', '#observe=' + observerPin);
-          location.reload();
-        },
-        localStorage.getItem('yard:render') === value ||
-          (!localStorage.getItem('yard:render') && value === scene.kind),
-      );
+        } catch {
+          viewNote.textContent = 'Browser storage is blocked. Your current view is still available.';
+          return;
+        }
+        if (observerPin && !state) history.replaceState(null, '', '#observe=' + observerPin);
+        location.reload();
+      }, active);
+      b.setAttribute('aria-pressed', String(active));
+      return b;
+    };
     page.append(
-      actions(graphics('3D', 'webgl2'), graphics('Economy 3D', 'economy'), graphics('Map', 'atlas')),
+      actions(
+        graphics('3D', 'webgl2'),
+        graphics('Nightshift', 'switchyard'),
+        graphics('Economy 3D', 'economy'),
+        graphics('Map', 'atlas'),
+      ),
+      viewNote,
     );
     page.append(el('h3', 'Sound'));
     note(
@@ -556,7 +581,7 @@ function reset(message = '') {
   dismiss();
   online = false;
   state = token = null;
-  sessionStorage.removeItem(memory);
+  inSession((s) => s.removeItem(memory));
   sprites.length = 0;
   keys.clear();
   latest = 0;
@@ -570,7 +595,7 @@ function reset(message = '') {
 }
 function connect(bearer) {
   token = bearer;
-  sessionStorage.setItem(memory, token);
+  inSession((s) => s.setItem(memory, token));
   stop?.();
   stop = subscribe(token, {
     snapshot,
@@ -972,5 +997,5 @@ function draw(ms) {
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
-const saved = sessionStorage.getItem(memory);
+const saved = inSession((s) => s.getItem(memory));
 if (saved && !observerPin) connect(saved);

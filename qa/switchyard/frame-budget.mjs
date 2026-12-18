@@ -1,5 +1,5 @@
 // Offline analysis of local frame presentation times. No rendering or polling.
-import { readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export function scoreFrames(sample) {
@@ -25,14 +25,43 @@ export function scoreFrames(sample) {
     stallsOver50Ms: intervals.filter(ms => ms > 50).length, over, pass: over.length === 0};
 }
 
+const maxBytes = 1024 * 1024;
+
+function parseSample(fd) {
+  const bytes = Buffer.alloc(maxBytes + 1);
+  let used = 0;
+  while (used <= maxBytes) {
+    const size = readSync(fd, bytes, used, bytes.length - used, null);
+    if (size === 0) return JSON.parse(bytes.toString('utf8', 0, used));
+    used += size;
+  }
+  throw new Error('Sample too large');
+}
+
+function input(option) {
+  if (option === '-') return parseSample(0);
+  if (option !== './sample.json' && option !== 'sample.json') throw new Error('Unknown input');
+  // Arguments select a mode only. The local file name is fixed by the checklist.
+  const before = lstatSync('./sample.json');
+  if (!before.isFile() || before.size > maxBytes) throw new Error('Invalid sample');
+  const fd = openSync('./sample.json', constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    const file = fstatSync(fd);
+    if (!file.isFile() || file.dev !== before.dev || file.ino !== before.ino) throw new Error('Sample changed');
+    return parseSample(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     if (process.argv.length !== 3) throw new Error();
-    const report = scoreFrames(JSON.parse(readFileSync(process.argv[2], 'utf8')));
+    const report = scoreFrames(input(process.argv[2]));
     console.log(JSON.stringify(report, null, 2));
     process.exitCode = report.pass ? 0 : 1;
   } catch {
-    console.error('Expected a frame sample JSON with profile and continuous timestampsMs from 0 through 90000 ms.');
+    console.error('Expected ./sample.json or - for stdin. Supply at most 1 MiB of frame sample JSON with profile and timestampsMs.');
     process.exitCode = 2;
   }
 }

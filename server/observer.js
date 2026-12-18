@@ -1,15 +1,39 @@
 import { constants } from 'node:fs';
-import { open } from 'node:fs/promises';
+import { lstat, open, realpath } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
 import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto';
 import { projectObservation, unavailable } from './phantom.js';
 
 const MAX_BYTES = 256 * 1024;
 
-// Regular file only. No URL, shell, provider, home-directory scan or write.
+// The host selects one file. Pin its directory once available, but allow the
+// producer to atomically replace the file between refreshes.
+function boundedReader(path, max = MAX_BYTES) {
+  const name = basename(path);
+  if (!name || name === '.' || !path.endsWith(name) || path.split(/[\\/]/).includes('..'))
+    throw Error('Expected a local file without parent references.');
+  let root;
+  return async () => {
+    const directory = await realpath(dirname(path));
+    root ??= directory;
+    const selected = join(directory, name);
+    if (dirname(selected) !== root || basename(selected) !== name)
+      throw Error('Observation location changed.');
+    return readRegular(selected, max);
+  };
+}
+
 export async function readBounded(path, max = MAX_BYTES) {
+  return boundedReader(path, max)();
+}
+
+async function readRegular(path, max) {
+  const before = await lstat(path);
+  if (!before.isFile()) throw Error('Expected a regular file.');
   const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stat = await file.stat();
+    if (stat.dev !== before.dev || stat.ino !== before.ino) throw Error('Observation changed during open.');
     if (!stat.isFile() || stat.size < 1 || stat.size > max) throw Error('Invalid observation file.');
     const bytes = Buffer.alloc(stat.size + 1);
     const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
@@ -120,5 +144,5 @@ export async function fileObserver(path, keyPath, watermark) {
     publicKey = createPublicKey(pem);
     if (publicKey.asymmetricKeyType !== 'ed25519') throw Error('Expected an Ed25519 public key.');
   }
-  return observer({ read: () => readBounded(path), publicKey, watermark });
+  return observer({ read: boundedReader(path), publicKey, watermark });
 }

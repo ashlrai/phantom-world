@@ -2,7 +2,7 @@ import { timestamp } from '../server/time.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, writeFile, symlink, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, symlink, readFile, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { example } from '../fixtures/observation.js';
@@ -234,6 +234,31 @@ test('Missing, oversized and partial files fail closed. Atomic source reads neve
     await symlink(path, link);
     await assert.rejects(() => readBounded(link));
   }
+});
+
+test('A pinned observer follows atomic replacements without granting authority to a signed exercise', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'world signed '));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, 'current observation.json');
+  const key = join(dir, 'observer-public.pem');
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  await writeFile(key, publicKey.export({ type: 'spki', format: 'pem' }));
+  const feed = await fileObserver(path, key);
+  await feed.refresh();
+  assert.equal(feed.snapshot().source, 'unavailable');
+  for (const [revision, phase, status] of [[1, 0, 'claimed'], [2, 1, 'running']]) {
+    await writeFile(path + '.next', signed(example(Date.now(), revision, phase), privateKey));
+    await rename(path + '.next', path);
+    await feed.refresh();
+    const view = feed.snapshot();
+    assert.equal(view.source, 'exercise');
+    assert.equal(view.authority, 'none');
+    assert.equal(view.status, status);
+    assert.equal(JSON.stringify(view).includes(dir), false);
+  }
+  await writeFile(path, asBytes(example(Date.now(), 3)));
+  await feed.refresh();
+  assert.equal(feed.snapshot().source, 'unavailable');
 });
 
 test('Freshness, revision rollback and same-revision equivocation fail closed and recover', async () => {

@@ -29,6 +29,38 @@ function verifyPolicy(html, script, style) {
   assert.doesNotMatch(html, /\s(?:style|on\w+)\s*=\s*["']/i);
 }
 
+test('District example loads only local CSS and JavaScript with inline attributes disabled', () => {
+  const html = read('example/index.html');
+  verifyPolicy(html, "'self'", "'self'");
+  assert.doesNotMatch(html, /<style\b/i);
+  assert.equal(one(html, /<link rel="stylesheet" href="([^"]+)">/g), './atlas.css');
+  assert.equal(one(html, /<script type="module" src="([^"]+)"><\/script>/g), './atlas.js');
+});
+
+test('Offline district example pins its CSS, import map, entry point and every embedded module', () => {
+  const generate = () => execFileSync(process.execPath, [join(root, 'tools/offline.mjs')], { encoding: 'utf8' });
+  const html = generate();
+  assert.ok(html === generate());
+  assert.ok(!html.includes('\r'));
+  const css = one(html, /<style>([\s\S]*?)<\/style>/g);
+  const map = one(html, /<script type="importmap">([^<]+)<\/script>/g);
+  const entry = one(html, /<script type="module">([^<]+)<\/script>/g);
+  assert.equal(css, read('example/atlas.css'));
+  assert.equal(entry, 'import "atlas/example/atlas.js";');
+  const { imports, integrity } = JSON.parse(map);
+  assert.ok(Object.hasOwn(imports, 'atlas/example/atlas.js'));
+  assert.deepEqual(Object.keys(integrity).sort(), Object.values(imports).sort());
+  const hashes = [sha(map), sha(entry)];
+  for (const [url, digest] of Object.entries(integrity)) {
+    const prefix = 'data:text/javascript;base64,';
+    assert.ok(url.startsWith(prefix));
+    const hash = sha(Buffer.from(url.slice(prefix.length), 'base64'));
+    assert.equal(hash, "'" + digest + "'");
+    hashes.push(hash);
+  }
+  verifyPolicy(html, hashes.join(' '), sha(css));
+});
+
 test('Atlas source permits only same-origin styles and scripts, without inline attributes', () => {
   const html = read('atlas/index.html');
   verifyPolicy(html, "'self'", "'self'");

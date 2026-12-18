@@ -13,7 +13,7 @@ node tools/offline.mjs > atlas.html
 node tools/profile.mjs
 ~~~
 
-The checks used Node v24.22.3, Chromium 156.0.8078.79 and Playwright 1.62.1. All 23 Node tests passed, with zero skips or failures. Both source and standalone browser checks passed. The README JavaScript and projection samples also ran successfully.
+The checks used Node v24.22.3, Chromium 156.0.8078.79 and Playwright 1.62.1. The original 23 Node tests passed. The CSP recheck passed all 49 current city-layout tests, including both district policy checks, with zero skips or failures. Both source and standalone browser checks passed. The README JavaScript and projection samples also ran successfully.
 
 | Check | Observed result |
 | --- | --- |
@@ -37,10 +37,10 @@ The SHA-256 of the UTF-8 bytes of `JSON.stringify(layoutCity(rehearsal('held'), 
 13707b7acef4d53e796adf9a57adf881f0e02a5fee47af381feec321d4db2a00
 ~~~
 
-The HTML generated with LF source line endings is 56,724 bytes. Two independent builds matched byte for byte. Its SHA-256 is
+The district example with CSP hashes and import map integrity is 98,302 bytes. Repeated builds, including LF and CRLF source inputs, matched byte for byte. Its SHA-256 is
 
 ~~~
-4123012b8d9588c2a86b7f60ebd162de4362730098ff232520125f08f3a9b3a0
+085c0535790504e8e979e32abac7461543db20ea123354792fc090b5873dd1f8
 ~~~
 
 ## CPU sample

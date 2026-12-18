@@ -17,7 +17,7 @@ Open **The Upgrade Trials** from the Workshop or open the portable **Upgrade-Tri
 5. A run must reduce total late ticks and keep every gate. Print each job exactly once with matching artwork, a seal from its own lane, type at least as large as specified, no more than three bypasses per ticket, and completion under the shared ceiling. The one-plate experiment deliberately keeps the first fictional plate. Even very fast misprints are rejected.
 6. Inspect a positive saving on a winning run to stamp it. Verify on the second seed with the same design. A revision invalidates both stamps. The last twelve designs are visible in bench notes for the current station. **Fit upgrade in simulation** recomputes both results, lights a slot and records your scorecard. You must fit all three before starting a new shift. Nothing is installed outside the page.
 
-The charter and campaign have separate in-memory state. Charter inputs are never used to configure the campaign or a proposal. This package’s compact embedded edition keeps the charter and loading bay within First Shift’s size budget. Only the source entry and dedicated trials edition contain the full campaign.
+The charter and campaign have separate in-memory state. Charter inputs are never used to configure the campaign or a proposal. This package’s compact embedded edition keeps the charter and loading bay within First Shift’s size budget. The source entry, dedicated trials edition and [optional Foundry route](ROUTE.md) contain the full campaign.
 
 ### Bounded review preview
 

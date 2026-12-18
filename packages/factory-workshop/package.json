@@ -6,7 +6,9 @@
   "license": "MIT",
   "main": "charter.js",
   "scripts": {
-    "test": "node --test test/charter.test.cjs test/trial.test.cjs test/review.test.cjs",
+    "test": "node --test test/charter.test.cjs test/trial.test.cjs test/review.test.cjs test/handoff.test.cjs",
+    "build:route": "node build-route.cjs",
+    "test:route": "node test/route.cjs",
     "test:browser": "node test/browser.cjs && node test/campaign.cjs"
   },
   "engines": { "node": ">=22" }

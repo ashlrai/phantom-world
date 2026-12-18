@@ -3,6 +3,7 @@
   'use strict';
   const { stations, policies, guards, caps, limit, maxSkips, plates, campaign } = UpgradeTrials;
   const root = document.getElementById('trials');
+  const route = typeof WorkshopRoute === 'undefined' ? null : WorkshopRoute;
   const open = document.getElementById('open-trials');
   const $ = id => document.getElementById(id);
   const instructions = [
@@ -119,6 +120,7 @@
       <p class="fine">One move puts a job ahead of older work. Both sides get the same cap. When it runs out, arrival order takes over. Your limit stays fixed for this campaign.</p>
       ${button('delegate', 'Brief Kit & inspect the line →')}
       <p class="fine">10–15 min target · Fictional crew and resources. No jobs leave this tab. Reload resets the shift.</p>`);
+    route?.assign();
     $('delegate').onclick = () => {
       game = campaign(Number($('task').value), Number($('cap').value));
       survey();
@@ -162,6 +164,7 @@
   }
 
   function craft() {
+    route?.select(null);
     page = 'craft';
     const state = game.snapshot();
     const d = state.design || { policy: 'due', guard: null, rack: 'exact' };
@@ -182,6 +185,7 @@
       const guard = $('guard').value;
       if (game.test({ policy: root.querySelector('input[name=policy]:checked').value,
         guard: guard === 'off' ? null : Number(guard), rack: $('rack').value })) {
+        route?.select(game.snapshot());
         run = 0;
         report();
       }
@@ -257,7 +261,11 @@
     links.innerHTML = (race.won ? '<p class="stamped">' + stamp + '</p>' : '') +
       next + button('revise', 'Revise design', next ? 'again' : 'go');
     $('revise').onclick = craft;
-    if ($('install')) $('install').onclick = () => { if (game.install()) award(); };
+    if ($('install')) $('install').onclick = () => {
+      if (!game.install()) return;
+      award();
+      route?.show(game.snapshot());
+    };
     if ($('second-run')) $('second-run').onclick = () => { if (game.verify()) switchRun(1); };
     if ($('see-second')) $('see-second').onclick = () => switchRun(1);
   }
@@ -407,5 +415,6 @@
     else $('mission-focus').focus();
   }
   open.onclick = launch;
-  if (document.body.dataset.start === 'trials') launch();
+  if (route) route.watch(launch);
+  else if (document.body.dataset.start === 'trials') launch();
 })();

@@ -193,7 +193,7 @@ const UpgradeTrials = (() => {
     return Object.freeze(items);
   }
   return Object.freeze({
-    stations: freeze(stations), policies: Object.freeze(policies), guards: Object.freeze(guards),
+    incumbent: Object.freeze(incumbent), stations: freeze(stations), policies: Object.freeze(policies), guards: Object.freeze(guards),
     caps: Object.freeze(caps), limit, maxSkips, plates: freeze(plates), compare, campaign,
   });
 })();

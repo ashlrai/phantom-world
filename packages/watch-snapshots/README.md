@@ -8,7 +8,7 @@ From `packages/watch-snapshots`, run `node build.mjs` with Node 22 or newer and 
 
 Choose **Historical · GitHub** or **Synthetic simulation** under Edition. The two programs have independent evidence, clocks, captions and receipt lists. A historical session starts at the empty opening. It never reads or saves a simulation bookmark. No edition has a live input. The simulation alone has a Follow button.
 
-Use **Jump to receipt** with Tab and the arrow keys, then Tab to Go and press Enter. The film pauses and moves focus to the selected heading. Expand the source disclosure under Evidence to read URLs and full commit hashes. They are plain text, so visiting a receipt never navigates away or calls GitHub. The source clock holds on the last recorded event while the 72-second playback clock advances.
+Use **Jump to receipt** with Tab and the arrow keys, then Tab to Go and press Enter. The film pauses and moves focus to the selected heading. Tab to the source disclosure under Evidence. Space or Enter opens and closes it without changing playback. It shows the source URLs and full commit hashes. They are plain text, so visiting a receipt never navigates away or calls GitHub. The source clock holds on the last recorded event while the 72-second playback clock advances.
 
 ### Historical cuts
 
@@ -30,7 +30,7 @@ This is an **offline simulation** with six fabricated Phantom work receipts on 1
 
 1. On first selecting this edition, the simulated channel advances from 00:00 to 01:12. The top right clock is the simulated UTC position. The observation and expiry clocks in Evidence belong to the last verified receipt.
 2. Drag the scrubber or select any chapter to switch to paused **Replay**. The complete prerecorded timeline is available, including later seconds. Press Play to continue replay. The simulation clock advances independently until 01:12. Follow simulation or F returns to its position. A fresh page starts its own simulation clock.
-3. Space toggles play outside buttons. On buttons it activates the focused control. Left and right seek five seconds, or one second on the focused native range. Home and End work on the range. The changing evidence status has a polite announcement. Reduced motion removes the decorative movement. Hiding the page pauses viewing in replay.
+3. Space toggles playback on the timeline or page. Buttons, menus and the source disclosure keep their native keyboard behavior. Left and right seek five seconds, or one second on the focused native range. Home and End work on the range. The changing evidence status has a polite announcement. Reduced motion removes the decorative movement. Hiding the page pauses viewing in replay.
 4. To demonstrate resume, select Backfill at 00:29 and reopen the same file at the same location in the same profile. Choose Synthetic simulation again. Replay restores paused on 00:29. The only storage key is `phantom.watch.synthetic.v2`. Its value is a versioned whole second such as `shift-v2@29`. The reader rebuilds and revalidates the archive. Invalid bookmarks are ignored. Clear resume point removes that key and pauses at the beginning. Storage behavior on file URLs depends on the browser. In a restricted frame the channel works without persistence.
 5. To isolate the viewer in an existing offline host, use an iframe with `sandbox="allow-scripts"` and `referrerpolicy="no-referrer"`. No parent messaging, same-origin permission or public URL is needed. An opaque sandbox intentionally has no cross-session bookmark.
 

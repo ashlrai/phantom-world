@@ -31,6 +31,48 @@ def stored(page):
 def history(page):
     return page.locator('#history').text_content()
 
+def verify_source_keys(page):
+    # Start at the heading focused by Go. Reach the disclosure by keyboard.
+    press=page.keyboard.press
+    assert page.evaluate('document.activeElement.id')=='title'
+    press('ArrowRight')
+    assert page.locator('#seek').input_value()=='48'
+    press('ArrowLeft')
+    assert page.locator('#seek').input_value()=='43'
+    summary=page.locator('#sources summary')
+    for _ in range(16):
+        if summary.evaluate('s=>s===document.activeElement'):break
+        press('Tab')
+    assert summary.evaluate('s=>s===document.activeElement')
+    def check(opened):
+        assert summary.evaluate('s=>s.parentElement.open')==opened
+        assert summary.evaluate('s=>s===document.activeElement')
+        assert page.locator('#seek').input_value()=='43'
+        assert page.locator('#mode').text_content()=='Historical replay · Paused'
+    check(False)
+    for key in ('Space','Enter'):
+        press(key)
+        check(True)
+        assert page.locator('#pins').is_visible()
+        press(key)
+        check(False)
+    # The native Play button and global Space shortcut must still work.
+    play=page.locator('#play')
+    play.press('Space')
+    assert play.text_content()=='Pause'
+    play.press('Space')
+    assert play.text_content()=='Play'
+    seek=page.locator('#seek')
+    seek.press('Space')
+    assert play.text_content()=='Pause'
+    seek.press('Space')
+    assert play.text_content()=='Play'
+    second=int(seek.input_value())
+    press('ArrowRight')
+    assert int(seek.input_value())==second+1
+    press('ArrowLeft')
+    assert int(seek.input_value())==second
+
 def verify_cut_cache(page):
     # A same-cut seek must preserve the node. A different cut must refresh it.
     page.locator('#cuts button').nth(1).click()
@@ -145,6 +187,7 @@ with sync_playwright() as pw:
         assert p.locator('#title').evaluate('n=>n.getBoundingClientRect().bottom<=innerHeight')
         assert 'passed' in at('title') and 'Stale' in at('health')
         assert '22:53:05' in at('meta') and '154739757937' in at('meta')
+        verify_source_keys(p)
         p.locator('#sources summary').click()
         assert '41d43461d7242b1d9e868a9ac1b7e9cb8786962d' in at('pins')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w

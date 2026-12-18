@@ -228,7 +228,7 @@ async function start(){
   for(const id of ['play','follow','seek','edition'])$(id).disabled=false
   document.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches('select'))return
-    if(e.key===' '&&!e.target.matches('button')){e.preventDefault();toggle()}
+    if(e.key===' '&&!e.target.matches('button,summary')){e.preventDefault();toggle()}
     if(e.key.toLowerCase()==='f')follow()
     if(e.target!==$('seek') && ['ArrowRight','ArrowLeft'].includes(e.key)){
       e.preventDefault();seek(position+(e.key==='ArrowRight'?5:-5))

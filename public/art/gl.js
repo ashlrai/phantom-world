@@ -1,8 +1,8 @@
-import * as code from './shaders.js';
+import * as stock from './shaders.js';
 
 // The landscape and its depth are cached together. Only animated objects, their
 // soft halos, and the final color pass are submitted on a normal frame.
-export function pipeline(gl, economy = false) {
+export function pipeline(gl, economy = false, code = stock) {
   function shader(type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);

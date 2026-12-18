@@ -1,0 +1,76 @@
+:root { color-scheme: dark; background: #091527; color: #fff7eb; font: 16px/1.5 "Helvetica Neue", Arial, sans-serif; --gold: #ffcd86; --mint: #89dfce; --line: #40516b; }
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, dd { margin: 0; }
+[hidden], .symbols { display: none !important; }
+button, select { color: inherit; font: inherit; font-weight: 650; cursor: pointer; min-height: 44px; padding: 0; border: 0; background: transparent; }
+button:hover, summary:hover { color: var(--gold); }
+:focus-visible { outline: 3px solid #ffed90; outline-offset: 3px; }
+h1:focus { outline: none; }
+.bar, .privacy, header, .heading, .actions, .row, dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#watch { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.bar { padding: 5px 7%; background: #15233b; border-bottom: 1px solid #384562; }
+.privacy { color: #c9d7e9; gap: 6px; font-size: .9rem; font-weight: 600; }
+.privacy svg { width: 18px; height: 18px; stroke: var(--mint); stroke-width: 1.8; fill: none; }
+#enter { color: var(--gold); }
+#enter:hover { text-decoration: underline; }
+#enter span { padding-left: 6px; }
+iframe { width: 100%; border: 0; flex: 1; min-height: 0; }
+#desk { width: min(1080px, 90%); margin: auto; }
+header { padding: 15px 0; border-bottom: 1px solid var(--line); }
+.heading { padding: 32px 0; }
+.heading p { max-width: 565px; font-size: 1.08rem; }
+.landscape { width: 290px; }
+.label, footer, dt { font: 700 .76rem/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); }
+.label span { margin: 0 5px; color: #a9b9cf; }
+h1, h2, h3 { letter-spacing: -.045em; line-height: 1.1; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 7px 0 10px; }
+h2 { font-size: 1.38rem; margin-bottom: 10px; }
+h3 { font-size: 1.65rem; margin: 8px 0 10px; }
+p { color: #cdd7e7; }
+.grid { display: grid; grid-template-columns: 1.12fr 1fr; gap: clamp(25px, 5vw, 68px); align-items: start; }
+.grid > * { min-width: 0; }
+.card, .hold { padding: 26px; background: #14243d; border: 1px solid #435774; border-radius: 18px; }
+.row { min-height: 44px; margin: -8px 0 6px; }
+.row h2 { margin: 0; }
+#clear { color: var(--mint); text-decoration: underline; }
+.actions { margin: 20px 0; align-items: stretch; }
+.actions button { border: 1px solid #76869e; flex: 1; padding: 10px; border-radius: 9px; line-height: 1.25; min-height: 50px; }
+#sample { background: var(--gold); color: #101e36; border-color: var(--gold); }
+#sample:hover { background: #ffe2a6; }
+#examples { margin-bottom: 16px; }
+label { font-size: .9rem; color: var(--mint); }
+select { width: 100%; display: block; border-bottom: 1px solid var(--line); background: #14243d; }
+#result { padding: 20px; background: #09172a; border: 1px dashed #52667f; border-radius: 12px; }
+#origin { color: var(--mint); }
+#next:not(:empty) { margin-top: 14px; color: #f6e6c7; }
+dl:empty { display: none; }
+dl div { border-bottom: 1px solid #374965; padding: 7px 0; }
+dt { color: #bacbe1; font-size: .7rem; }
+dd { font-weight: 700; text-align: right; }
+.fine { margin-top: 18px; color: #b7c7da; font-size: .88rem; }
+.hold { background: #302632; border-color: #965f54; margin-bottom: 28px; padding: 22px; }
+.hold h2 { margin: 7px 0; }
+.guide p { font-size: .97rem; }
+details { padding: 8px 0; border-bottom: 1px solid var(--line); }
+summary { padding: 11px 0; cursor: pointer; font-weight: bold; }
+details p { margin-bottom: 12px; }
+code { font-size: .9em; overflow-wrap: anywhere; color: #ffe4bd; }
+.command { display: block; background: #14243d; padding: 12px; margin-bottom: 10px; user-select: all; }
+footer { text-transform: none; font-weight: 400; letter-spacing: 0; color: #bcc6d7; padding: 22px 0 32px; margin-top: 36px; border-top: 1px solid var(--line); }
+footer code { color: inherit; }
+@media (max-width: 800px) {
+  .grid { grid-template-columns: 1fr; }
+  #desk { max-width: 560px; }
+  .landscape { display: none; }
+  .heading { padding: 24px 0; }
+  .card, .hold { padding: 18px; }
+  .bar { padding: 3px 5%; }
+}
+@media (max-width: 520px) {
+  .privacy span { display: none; }
+  .privacy, #enter, header button { font-size: .84rem; }
+  .actions { gap: 8px; }
+  .actions button { font-size: .92rem; }
+  .heading p { font-size: 1rem; }
+  #result { padding: 14px; }
+}

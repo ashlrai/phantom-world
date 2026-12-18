@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{pin}}'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Phantom World · First Shift</title>
+<style>{{style}}</style>
+</head>
+<body>
+<main>
+<header>
+  <b><svg aria-hidden="true" width="32" height="26" viewBox="0 0 32 26" fill="currentColor"><path d="M0 3h8l9 10-4 5zM2 12h5l5 6-3 4zM11 25 28 2h4L16 25zM16 5l3-4 4 4-4 4z"/></svg>Phantom World</b>
+  <small>Offline alpha</small>
+</header>
+<section>
+  {{print}}
+  <div class="lead">
+    <small>Recorded &nbsp; / &nbsp; 01:15</small>
+    <h1>First Shift</h1>
+    <p id="watch">Follow Phantom change #14518 across a fictional railway. Silent replay. No login.</p>
+    {{watch}}
+  </div>
+</section>
+<aside id="hint">{{hint}}</aside>
+<nav aria-label="More ways to visit">
+  <div>{{explore}}<p id="explore"{{visibility}}>Starts a fresh replay. Your previous position isn’t saved.</p></div>
+  <div>{{play}}<p id="play"{{visibility}}>Choose <b>Rehearse the crossing</b> and decide when to let the train through.</p></div>
+</nav>
+<footer><b>Shared room · Held</b> Multiplayer is unavailable offline.</footer>
+</main>
+</body>
+</html>

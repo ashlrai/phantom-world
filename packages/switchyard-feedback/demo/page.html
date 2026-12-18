@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Switchyard · Sound &amp; touch · Phantom World</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2zM16.5 8.5q3.5 3.5 0 7M19 5q7 7 0 14"/></symbol>
+ <symbol id="silent" viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2zM17 9l5 6m0-6-5 6"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+ <symbol id="focus" viewBox="0 0 24 24"><path d="M4 12l8-9 8 9h-5v8H9v-8z"/></symbol>
+ <symbol id="movement" viewBox="0 0 24 24"><path d="M2 7h8M2 17h8M5 12h17m-5-5 5 5-5 5"/></symbol>
+ <symbol id="blocked" viewBox="0 0 24 24"><path d="M4 21V4m16 17V4M4 8h16v7H4zM10 8l-5 7m12-7-5 7"/></symbol>
+ <symbol id="verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="cc" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="3"/><path d="M10 10a3 3 0 1 0 0 4m8-4a3 3 0 1 0 0 4"/></symbol>
+</svg>
+<main>
+  <header>
+    <div class="identity"><svg aria-hidden="true" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M0 5h14l15 22h15M0 27h14l15-22h15M0 16h44"/></svg>PHANTOM WORLD</div>
+    <div class="tag">Rehearsal only</div>
+  </header>
+
+  <section class="intro" aria-labelledby="title">
+    <div>
+      <p class="kicker">Sound &amp; touch</p>
+      <h1 id="title">Switchyard</h1>
+      <p class="sub">Hold <kbd>Shift</kbd> to quiet the room and hear the details.</p>
+    </div>
+    <div class="output">
+      <button id="sound" type="button"><svg aria-hidden="true"><use id="speakerIcon" href="#speaker"/></svg><span>Enable sound</span></button>
+      <div class="volume">
+        <label for="volume">Volume</label>
+        <input type="range" id="volume" min="0" max="100" value="58">
+        <output for="volume" id="level">58%</output>
+      </div>
+    </div>
+  </section>
+
+  <section class="instrument" aria-labelledby="scoreTitle">
+    <div class="scoreHeading">
+      <div><h2 id="scoreTitle">Cue sheet</h2><span id="status">Sound off</span></div>
+      <button type="button" id="sequence"><svg aria-hidden="true"><use href="#play"/></svg><span>Play 8.5 s sequence</span></button>
+    </div>
+    <div class="plot" role="img" aria-label="Score preview. The transformer and air fade down at 1.6 seconds. A descending Shift tone, a rail tap on the left, two gate knocks on the right and a centered rising bell follow.">
+      <div class="guide" aria-hidden="true">
+        <span class="base">Room</span>
+        <span class="shift">Shift</span>
+        <span class="movement">Move</span>
+        <span class="blocked">Gate</span>
+        <span class="verified">Check</span>
+      </div>
+      <svg viewBox="0 0 1020 132" preserveAspectRatio="none" class="wave" aria-hidden="true">
+        __WAVE__
+      </svg>
+      <svg viewBox="0 0 1020 132" preserveAspectRatio="none" class="transport" aria-hidden="true">
+        <line id="cursor" x1="0" x2="0" y1="0" y2="132"/>
+      </svg>
+      <div class="ruler" aria-hidden="true"><span>0 s</span><span>2</span><span>4</span><span>6</span><span>8.5 s</span></div>
+    </div>
+    <div class="caption" id="captionRow">
+      <svg aria-hidden="true"><use href="#cc"/></svg>
+      <p role="status" aria-live="polite" aria-atomic="true" id="caption">Try a cue. Captions work with sound off.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="cueHeading" class="bank">
+    <div class="bankHeading">
+      <h2 id="cueHeading">Try a cue</h2>
+      <div role="group" aria-label="Cue position" class="position">
+        <span>Position</span>
+        <button data-position="-0.9" aria-pressed="false">Left</button>
+        <button data-position="0" aria-pressed="true">Center</button>
+        <button data-position="0.9" aria-pressed="false">Right</button>
+      </div>
+    </div>
+    <div class="keys">
+      <button class="shift" id="shift" aria-pressed="false"><svg aria-hidden="true"><use href="#focus"/></svg>
+        <span><strong>Shift</strong><small id="shiftHint">Tap to hold</small></span></button>
+      <button class="movement" id="move" data-cue="movement"><svg aria-hidden="true"><use href="#movement"/></svg>
+        <span><strong>Movement</strong><small>Single rail tap</small></span></button>
+      <button class="blocked" id="gate" data-cue="blocked"><svg aria-hidden="true"><use href="#blocked"/></svg>
+        <span><strong>Gate blocked</strong><small>Double knock</small></span></button>
+      <button class="verified" id="check" data-cue="verified"><svg aria-hidden="true"><use href="#verified"/></svg>
+        <span><strong>Check passed</strong><small>Rising bell</small></span></button>
+    </div>
+    <p id="report" class="note">Synthetic examples only. No live activity or work is triggered.</p>
+  </section>
+  <section class="settings" aria-label="Feedback settings">
+    <button id="captions" role="switch" aria-checked="true">Captions<i></i></button>
+    <button id="reduce" role="switch" aria-checked="false">Reduce motion<i></i></button>
+    <button id="touch" role="switch" aria-checked="false" aria-describedby="touchHelp">Vibration<i></i></button>
+    <p id="touchHelp" class="note">Optional pulses on supported devices.</p>
+  </section>
+  <details id="filter">
+    <summary>What stays silent?</summary>
+    <p>The room hum is scenery. Only a fresh movement, a new block or a verified check on the matching source can produce a work cue. A check says nothing about release.</p>
+    <p>Try these synthetic inputs. Each should stay silent, with no vibration or cue caption.</p>
+    <div class="probes"><button data-probe="claim">Claim only</button><button data-probe="stale">Stale movement</button><button data-probe="revision">Other revision</button><button data-probe="reported">Reported pass</button></div>
+    <p id="probeResult" role="status">No filter test yet.</p>
+  </details>
+  <footer>Original procedural sound · MIT · Offline</footer>
+  <noscript>JavaScript is required to run this offline instrument.</noscript>
+</main>
+<script type="module">__SCRIPT__</script>
+</body>
+</html>

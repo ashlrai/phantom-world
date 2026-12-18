@@ -1,0 +1,99 @@
+{
+  "browser": "156.0.8078.79",
+  "rate": 48000,
+  "duration": 8.5,
+  "program": [
+    {
+      "peak": 0.20272189378738403,
+      "rms": 0.02738755463463929,
+      "derivative": 0.04301643744111061
+    },
+    {
+      "peak": 0.22018969058990479,
+      "rms": 0.0276016645784304,
+      "derivative": 0.044352490454912186
+    }
+  ],
+  "room": [
+    {
+      "peak": 0.08215655386447906,
+      "rms": 0.029795335066276775,
+      "derivative": 0.006733652204275131
+    },
+    {
+      "peak": 0.08053360134363174,
+      "rms": 0.030681147995608102,
+      "derivative": 0.006324159214273095
+    }
+  ],
+  "shiftDb": [
+    -26.020599767511076,
+    -26.020599766484338
+  ],
+  "recoveredDb": [
+    0,
+    0
+  ],
+  "quickTapDb": [
+    -26.020599761839396,
+    -26.02059975378974
+  ],
+  "quickRecoveryDb": [
+    0,
+    0
+  ],
+  "rapidMaxStep": [
+    0.006407899782061577,
+    0.006538256537169218
+  ],
+  "moveLeftDb": 13.608353782617659,
+  "gateLeftDb": -13.608353799263268,
+  "passLeftDb": 1.8820200568036678e-10,
+  "directionChecks": [
+    {
+      "kind": "movement",
+      "pan": -0.82,
+      "leftOverRightDb": 16.93461536283587
+    },
+    {
+      "kind": "movement",
+      "pan": 0.82,
+      "leftOverRightDb": -16.934615409771535
+    },
+    {
+      "kind": "blocked",
+      "pan": -0.82,
+      "leftOverRightDb": 16.93461542472656
+    },
+    {
+      "kind": "blocked",
+      "pan": 0.82,
+      "leftOverRightDb": -16.93461542510654
+    },
+    {
+      "kind": "verified",
+      "pan": -0.82,
+      "leftOverRightDb": 16.93461542695296
+    },
+    {
+      "kind": "verified",
+      "pan": 0.82,
+      "leftOverRightDb": -16.934615414292796
+    }
+  ],
+  "firstNote440over660Db": 37.12816915090371,
+  "secondNote660over440Db": 8.521631715248706,
+  "zeroGainPeak": [
+    0,
+    0
+  ],
+  "mutedPeak": [
+    0,
+    0
+  ],
+  "resumedResidual": [
+    0,
+    0
+  ],
+  "requests": 0
+}

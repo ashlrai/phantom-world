@@ -99,9 +99,10 @@
       document.body.classList.remove('on-trial');
       open.focus();
     };
+    if (page === 'report') $('mission-focus').setAttribute('aria-describedby', 'verdict-text');
     $('mission-focus').focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    if (page !== 'brief' && innerWidth < 650) root.querySelector('.board').scrollIntoView();
+    if ((page !== 'brief' && innerWidth < 650) || (page === 'report' && innerWidth <= 850)) root.querySelector('.board').scrollIntoView();
   }
 
   function brief() {
@@ -159,7 +160,7 @@
     if (!state.history.length) return '';
     return '<details class="ledger"><summary>Bench notes · ' + state.history.length + ' saved</summary>' +
       state.history.map(entry => '<p><b>' + name(entry.design) + '</b><br>' +
-        entry.results.map(r => 'Seed ' + r.seed + ' · ' + signed(r.saved) + ' saved · ' +
+        entry.results.map(r => 'Seed ' + r.seed + ' · ' + lateChange(r.saved) + ' · ' +
           (r.valid ? 'gates clear' : 'rejected')).join('<br>') + '</p>').join('') + '</details>';
   }
 
@@ -192,19 +193,62 @@
     };
   }
 
-  function crew(race) {
-    const { test, base, saved } = race;
-    if (test.gates.correct.length || test.gates.isolated.length || test.gates.legible.length)
-      return 'Our proofreader caught mismatched prints. Switch to exact plates. Check art, lane and type on the flagged jobs.';
-    if (test.gates.fair.length)
-      return 'The packers flagged ' + test.gates.fair.join(', ') + '. No waiting ticket can be passed more than three times. Set the guard to three or less.';
-    if (!race.won) {
-      const helped = base.rows.find(row => row.late > test.rows.find(j => j.id === row.id).late);
-      return (helped ? helped.id + ' got better, but ' : '') +
-        'the line ' + (saved ? 'lost ' + -saved + ' late ticks.' : 'broke even.') + ' Try another dispatch rule or guard.';
+  function lateChange(saved) {
+    if (!saved) return 'No change in late ticks';
+    const count = Math.abs(saved);
+    const direction = saved > 0 ? 'fewer' : 'more';
+    return `${count} ${direction} late tick${count === 1 ? '' : 's'}`;
+  }
+
+  function blockedReason(test) {
+    const { gates, rows } = test;
+    const id = gates.correct[0] || gates.isolated[0] || gates.legible[0];
+    if (id) {
+      const errors = [];
+      if (gates.correct.includes(id)) errors.push('wrong artwork');
+      if (gates.isolated.includes(id)) errors.push('wrong lane');
+      if (gates.legible.includes(id)) errors.push('type too small');
+      return { id, why: `${id} failed the print check (${errors.join(', ')}). Switch to exact plates.` };
     }
-    const trade = test.misses > base.misses ? ' More jobs still missed their deadlines.' : '';
-    return 'The crew saved ' + saved + ' late ticks.' + trade + ' Inspect a positive saving to stamp this test.';
+    if (gates.fair.length) {
+      const job = rows.find(row => row.id === gates.fair[0]);
+      return { id: job.id, why: `${job.id} was passed ${job.skips} times. The limit is ${maxSkips}. Turn on the queue guard.` };
+    }
+    return { id: gates.budget[0], why: `The press ran past ${limit} ticks. Try grouping plates to cut setup time.` };
+  }
+
+  // Use the largest relevant change in lateness. Arrival order breaks ties.
+  function example(race) {
+    if (!race.valid) return blockedReason(race.test);
+    const changes = race.base.rows.map(before => {
+      const after = race.test.rows.find(row => row.id === before.id);
+      return { id: before.id, saved: before.late - after.late };
+    });
+    const sign = race.won ? 1 : -1;
+    const job = changes.reduce((a, b) => sign * a.saved >= sign * b.saved ? a : b);
+    if (!job.saved) return { why: 'Every ticket matched the old delay. Try a different rule to break the tie.' };
+    const impact = `${job.id} had ${lateChange(job.saved)}.`;
+    if (!race.won) {
+      const reason = race.saved ? 'Total delay went up.' : 'The line broke even.';
+      return { id: job.id, why: `${impact} ${reason} Try a different rule or guard.` };
+    }
+    const trade = race.test.misses > race.base.misses ? ' More jobs missed their deadlines.' : '';
+    return { id: job.id, why: `${impact}${trade} Inspect a saving to stamp this run.` };
+  }
+
+  function verdict(race, job) {
+    let tone = race.valid ? 'loss' : 'blocked';
+    if (race.won) tone = 'win';
+    return `<div class="verdict" data-tone="${tone}">
+      <div id="verdict-text">
+        <div class="net">${lateChange(race.saved)}</div>
+        <p class="lead"><b>Kit</b> · ${job.why}</p>
+      </div>
+      <div class="verdict-actions">
+        ${job.id ? button('inspect-case', 'Inspect ' + job.id, 'inspect') : ''}
+        ${race.won ? '' : button('edit-case', 'Revise', 'edit')}
+      </div>
+    </div>`;
   }
 
   function metrics(race) {
@@ -246,7 +290,7 @@
       <p>${after.why} · Waited ${after.wait} ticks, then ${after.setup} setup + ${after.work} print.</p>
       <p>Required · ${plate(before.plate)}<br>Printed · ${plate(after.mounted)}</p>
       <b>${failures.length ? 'Failed · ' + failures.map(k => gateNames[k]).join(', ') :
-        signed(before.late - after.late) + ' late ticks saved'}</b></div>`;
+        lateChange(before.late - after.late)}</b></div>`;
   }
 
   function progress() {
@@ -318,10 +362,10 @@
     if (!race.valid) status = 'Rejected';
     else if (race.won) status = 'Gates clear';
     const flip = state.results.length === 2 ? button('flip', 'View seed ' + state.results[1 - run].seed, 'again') : '';
-    frame(state, status, `<div class="net">${signed(race.saved)} late ticks saved</div>
+    const job = example(race);
+    frame(state, status, `${verdict(race, job)}
       <p class="fine">${name(state.design)}</p>
       ${metrics(race)}${gates(race)}
-      <p class="lead"><b>Kit</b> · ${crew(race)}</p>
       <details class="timebox"><summary>Replay both queues</summary>
         <label for="tick" id="at-tick"></label><input type="range" id="tick" min="0" max="${limit}">
         <div id="heads" aria-live="polite"></div></details>
@@ -330,6 +374,8 @@
       <div class="chips">${ticketButtons(race)}</div>
       <div id="docket"></div>
       <div id="report-actions" role="status"></div>${flip}${history(state)}`);
+    if (job.id) $('inspect-case').onclick = () => inspectTicket(job.id);
+    if (!race.won) $('edit-case').onclick = craft;
     replay(race);
     if ($('flip')) $('flip').onclick = () => switchRun(1 - run);
     for (const node of root.querySelectorAll('[data-show]')) node.onclick = () => inspectTicket(node.dataset.show);

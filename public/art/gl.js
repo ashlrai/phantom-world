@@ -80,6 +80,7 @@ export function pipeline(gl, economy = false, code = stock) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     function attachment(depth) {
       const tex = gl.createTexture();
+      if (!tex) return null;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texStorage2D(gl.TEXTURE_2D, 1, depth ? gl.DEPTH_COMPONENT24 : gl.RGBA8, width, height);
       const filter = depth && !depthOnly ? gl.NEAREST : gl.LINEAR;
@@ -106,19 +107,35 @@ export function pipeline(gl, economy = false, code = stock) {
       gl.drawBuffers([gl.NONE]);
       gl.readBuffer(gl.NONE);
     }
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw Error('No framebuffer');
+    if (!depth || (!depthOnly && !color) || gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+      throw Error('No framebuffer');
     return {
       fb,
       color,
       depth,
+      attach(tex) {
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        this.color = tex;
+      },
+      addColor() {
+        this.color = attachment(false);
+      },
       destroy() {
         gl.deleteFramebuffer(fb);
         gl.deleteTexture(depth);
-        gl.deleteTexture(color);
+        gl.deleteTexture(this.color);
       },
     };
   }
   const sun = target(maxTexture, maxTexture, true);
+  // Stock land is opaque. Shift, dawn and station focus change its color,
+  // never its geometry or fragment depth. Keep just one shared depth attachment.
+  const variants = new Map();
+  let viewpoint, capacity;
+  function clearVariants() {
+    for (const tex of variants.values()) if (tex !== cache.color) gl.deleteTexture(tex);
+    variants.clear();
+  }
   let cache,
     output,
     w,
@@ -128,6 +145,11 @@ export function pipeline(gl, economy = false, code = stock) {
     if (x === w && y === h) return;
     w = gl.canvas.width = x;
     h = gl.canvas.height = y;
+    clearVariants();
+    // At most six stops x two lighting modes, allocated on demand. Limit
+    // extra RGBA8 storage to 40 MiB. Larger views keep only a recent pair.
+    const slots = Math.floor((40 * 1024 * 1024) / (4 * w * h));
+    capacity = economy || code !== stock ? 1 : slots >= 11 ? 12 : Math.min(2, 1 + slots);
     cache?.destroy();
     output?.destroy();
     cache = target(w, h);
@@ -147,6 +169,38 @@ export function pipeline(gl, economy = false, code = stock) {
     gl.disable(gl.POLYGON_OFFSET_FILL);
     dirty = true;
   }
+  function reuse(cam, shift, dawn, focus) {
+    if (capacity === 1) return false;
+    const key = [cam.width, cam.height, cam.eye, cam.lens, cam.forward, cam.right, cam.up].join('/');
+    if (dirty || viewpoint !== key) {
+      clearVariants();
+      viewpoint = key;
+    }
+    const light = [shift, dawn, ...focus].join('/');
+    gl.bindFramebuffer(gl.FRAMEBUFFER, cache.fb);
+    const hit = variants.get(light);
+    if (hit) {
+      variants.delete(light);
+      cache.attach(hit);
+    } else if (variants.size === capacity) {
+      const oldest = variants.keys().next().value;
+      cache.attach(variants.get(oldest));
+      variants.delete(oldest);
+    } else if (variants.size) {
+      const prior = cache.color;
+      cache.addColor();
+      // An optional allocation failure restores the original one-color path.
+      if (!cache.color || gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.deleteTexture(cache.color);
+        cache.attach(prior);
+        clearVariants();
+        capacity = 1;
+        return false;
+      }
+    }
+    variants.set(light, cache.color);
+    return !!hit;
+  }
   function scene(cam, shift, dawn, focus, dynamic, lights, redraw) {
     const world = () => {
       const u = solid(cam, shift, dawn);
@@ -155,7 +209,7 @@ export function pipeline(gl, economy = false, code = stock) {
       gl.enable(gl.DEPTH_TEST);
     };
     gl.viewport(0, 0, w, h);
-    if (redraw || dirty) {
+    if ((redraw || dirty) && !reuse(cam, shift, dawn, focus)) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, cache.fb);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST);

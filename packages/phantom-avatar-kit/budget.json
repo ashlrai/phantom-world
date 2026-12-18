@@ -1,0 +1,50 @@
+{
+  "assets": [
+    {
+      "role": "human",
+      "vertices": 2666,
+      "triangles": 3344,
+      "joints": 19,
+      "textureFiles": 0,
+      "materialSlotsUsed": 13,
+      "typedArrayBytes": 89380,
+      "glbBytes": 162720
+    },
+    {
+      "role": "chief",
+      "vertices": 2632,
+      "triangles": 3024,
+      "joints": 19,
+      "textureFiles": 0,
+      "materialSlotsUsed": 9,
+      "typedArrayBytes": 86576,
+      "glbBytes": 159448
+    }
+  ],
+  "presets": [
+    "foundry",
+    "quay",
+    "berry"
+  ],
+  "actions": [
+    "idle",
+    "follow",
+    "point",
+    "inspect"
+  ],
+  "pair": {
+    "triangles": 6368,
+    "typedArrayBytes": 175956,
+    "webglDrawCalls": 2
+  },
+  "sourceFiles": [
+    "avatars.mjs",
+    "geometry.mjs",
+    "rig.mjs",
+    "skin.mjs",
+    "bind.mjs"
+  ],
+  "rawSourceBytes": 23416,
+  "concatenatedGzip9Bytes": 8938,
+  "standalonePreviewBytes": 52084
+}

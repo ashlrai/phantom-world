@@ -1,3 +1,6 @@
 # The standalone feedback package pins exact script/style bytes in its CSP
 # and ships a SHA-256 manifest. Preserve its canonical LF text on Windows.
 packages/switchyard-feedback/** text=auto eol=lf
+# The avatar kit also publishes checksums and an exact generated preview.
+packages/phantom-avatar-kit/** text=auto eol=lf
+*.glb binary

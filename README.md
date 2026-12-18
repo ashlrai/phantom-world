@@ -59,4 +59,4 @@ Code and original visual assets are [MIT licensed](LICENSE).
 
 ### Standalone packages
 
-The [district generator](packages/city-layout), [Switchyard feedback kit](packages/switchyard-feedback), and [offline QA harness](qa/switchyard) are included for contributors. The district and feedback packages are not wired into the chapter renderer. The QA harness uses synthetic captures and does not qualify a hosted or live fleet instance.
+The [district generator](packages/city-layout), [Switchyard feedback kit](packages/switchyard-feedback), [Signal Crew avatar kit](packages/phantom-avatar-kit), and [offline QA harness](qa/switchyard) are included for contributors. The district, feedback, and avatar packages are not wired into the chapter renderer. The QA harness uses synthetic captures and does not qualify a hosted or live fleet instance.

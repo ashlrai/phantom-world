@@ -6,7 +6,13 @@ The default game needs no feed. To exercise the entire rendering path without re
 
 Write the file from real Phantom output with the [observer bridge](../packages/phantom-observer-bridge). It runs `phm fleet claim-execution --json`, `phm node readiness --json` and `phm fleet replay --json`, or reads their captured output, keeps only the named claim row and the fields below, and replaces the file atomically. Its [conformance reports](../packages/phantom-observer-bridge/conformance) come from Phantom's own CLI code.
 
-Run `npm start -- --observe /absolute/path/observation.json` for an unsigned host export, or add `--observer-key /absolute/path/observer-public.pem` for a pinned external Ed25519 observer. The host process is the only file reader. The game never runs Phantom or scans a home directory. The file reader is designed for a POSIX host, opens a bounded regular file read-only and rejects a final-component symlink. Use a directory controlled by the host. Replace the file atomically. Do not embed secrets or unrelated reports.
+Run `npm start -- --observe ./observation.json` for an unsigned host export, or add `--observer-key ./observer-public.pem` for a pinned external Ed25519 observer. Use files directly inside the working directory. This also applies to saved pairs. For a separate export directory, the host must select it independently, for example on POSIX
+
+```sh
+PHANTOM_WORLD_OBSERVER_DIR=/abs/dir npm start -- --observe /abs/dir/observation.json
+```
+
+The directory setting replaces the default. Choose a JSON observation and optional public PEM key in the same directory. Use the extensions `.json` and `.pem` and file names containing only letters, numbers, spaces, underscores, periods or hyphens. The host process is the only file reader. The game never runs Phantom or scans a home directory. The file reader is designed for a POSIX host, opens a bounded regular file read-only and rejects a final-component symlink. Use host-controlled directories and paths without parent (`..`) segments for both files. The reader pins the resolved directory when it first becomes available. Replace the file atomically within that directory. Do not embed secrets or unrelated reports.
 
 The observer URL contains a random host capability in the fragment. The browser removes it from the address bar and uses it only to enroll the owner. Creating an ordinary room at the plain URL yields no feed. At most one observer room may be open. Give player two only the one-use in-game seat key if both people may see the selected data. A browser cannot provide an observer path, payload or trust key. No default key ships with the game.
 

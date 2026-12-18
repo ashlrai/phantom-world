@@ -39,7 +39,7 @@ async function measure(root, version, preference) {
       return req.continue();
     });
     await page.goto(origin);
-    const meta = await page.evaluate(async preference => {
+    const harness = await page.evaluateHandle(async preference => {
       if (preference) localStorage.setItem('yard:render', preference);
       const start = performance.now();
       const { createScene } = await import('/art/index.js');
@@ -50,8 +50,8 @@ async function measure(root, version, preference) {
       const gl = canvas.getContext('webgl2');
       const debug = gl.getExtension('WEBGL_debug_renderer_info');
       const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
-      window.validate = frame => scene.draw({ ...frame, width: innerWidth, height: innerHeight, dt: 1/60 });
-      window.capture = async inputs => {
+      const validate = frame => scene.draw({ ...frame, width: innerWidth, height: innerHeight, dt: 1/60 });
+      async function capture(inputs) {
         function freeze(o) {
           if (!o || typeof o !== 'object') return o;
           Object.values(o).forEach(freeze);
@@ -86,9 +86,11 @@ async function measure(root, version, preference) {
         });
         if (gl.getError() || scene.kind !== 'webgl2') throw Error('WebGL failure');
         return samples;
-      };
-      return { initMs, timer: !!timer, renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) };
+      }
+      const meta = { initMs, timer: !!timer, renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) };
+      return { meta, capture, validate };
     }, preference);
+    const meta = await harness.evaluate(api => api.meta);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Performance.enable', { timeDomain: 'timeTicks' });
     async function cpu() {
@@ -98,7 +100,7 @@ async function measure(root, version, preference) {
     const result = { version, ...meta, browser: browser.version(), captures: [] };
     for (const name of ['cold', 'warm1', 'warm2', 'warm3']) {
       const start = await cpu();
-      const samples = await page.evaluate(inputs => window.capture(inputs), frames);
+      const samples = await harness.evaluate((api, inputs) => api.capture(inputs), frames);
       const threadMs = ((await cpu()) - start) * 1000 / samples.length;
       assert.equal(samples.length, frames.length);
       assert.equal(samples[0].tier === 'stock', !preference);
@@ -108,7 +110,7 @@ async function measure(root, version, preference) {
     }
     // Outside timing, compare full pixels and draw submissions before and
     // during Shift, at the finish and on replay. Readback stalls are excluded.
-    result.validation = await page.evaluate(async records => {
+    result.validation = await harness.evaluate(async (api, records) => {
       const canvas = document.querySelector('canvas');
       const gl = canvas.getContext('webgl2');
       const call = gl.drawArrays.bind(gl);
@@ -121,9 +123,9 @@ async function measure(root, version, preference) {
       for (const frame of records) {
         // Compare cold draw order across revisions. A warm camera may now
         // legitimately skip the sky and land, so invalidate it before counting.
-        window.validate({ ...frame, lobby: true });
+        api.validate({ ...frame, lobby: true });
         counts.length = 0;
-        window.validate(frame);
+        api.validate(frame);
         const { width, height } = canvas;
         const rgba = new Uint8Array(width * height * 4);
         gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
@@ -133,6 +135,7 @@ async function measure(root, version, preference) {
       }
       return checks;
     }, [frames[18], frames[19], frames[20], frames[37], frames[39]]);
+    await harness.dispose();
     assert.deepEqual(errors, []);
     report.runs.push(result);
     await writeFile(output, JSON.stringify(report, null, 2) + '\n');

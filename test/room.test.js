@@ -169,6 +169,13 @@ test('Mirror bound only to enrolled room, no public registration of observer fee
   assert.equal((await fetch(url + '/api/state')).status, 401);
   assert.equal((await fetch(url + '/api/stream')).status, 401);
   assert.equal((await fetch(url + '/server/phantom.js')).status, 404);
+  const local = (origin) => fetch(url + '/', { headers: { Origin: origin } });
+  assert.equal((await local(url)).status, 200);
+  const otherPort = new URL(url);
+  otherPort.port = otherPort.port === '4173' ? '4174' : '4173';
+  for (const origin of [otherPort.origin, url.replace('127.0.0.1', 'localhost'), url.replace('http:', 'https:')]) {
+    assert.equal((await local(origin)).status, 403);
+  }
   assert.equal(
     (await fetch(url + '/api/state', { headers: { Origin: 'https://example.invalid' } })).status,
     403,

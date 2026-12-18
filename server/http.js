@@ -49,6 +49,18 @@ function send(res, code, data) {
   res.end(JSON.stringify(data));
 }
 
+// This listener is plain HTTP on loopback only. Match the browser's entire
+// serialized origin, including the port, against the already checked Host.
+function sameOrigin(origin, host) {
+  if (origin === undefined) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'http:' && url.host === host && url.origin === origin;
+  } catch {
+    return false;
+  }
+}
+
 async function handle(rooms, req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -60,7 +72,7 @@ async function handle(rooms, req, res) {
   );
   const host = req.headers.host;
   check(/^(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?$/.test(host), 'Use a loopback address.', 403);
-  check(!req.headers.origin || req.headers.origin === 'http://' + host, 'Wrong origin.', 403);
+  check(sameOrigin(req.headers.origin, host), 'Wrong origin.', 403);
   const path = req.url === '/' ? '/index.html' : req.url;
   if (req.method === 'GET' && assets.has(path)) {
     const asset = assets.get(path);

@@ -55,6 +55,17 @@ def check(browser, url, captures, atlas, economy):
     expect(b.locator("#content")).to_contain_text("Vega / Moth")
     expect(b.locator("#content")).to_contain_text("Atlas / Orb")
     b.click("#dismiss")
+    a.click("#ping")
+    expect(b.locator("#toast")).to_contain_text("Ari marked Intake")
+
+    def command(kind):
+        return a.expect_response(lambda r: r.url == url + "api/command" and r.request.post_data_json["type"] == kind)
+
+    with command("walk") as walk:
+        a.keyboard.down("ArrowRight")
+    with command("halt") as halt:
+        a.keyboard.up("ArrowRight")
+    assert walk.value.ok and halt.value.ok
     a.click("#comms")
     a.get_by_role("button", name="On my way").click()
     expect(b.locator("#toast")).to_contain_text("Ari · On my way")

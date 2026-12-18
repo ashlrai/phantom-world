@@ -2,7 +2,7 @@ import { timestamp } from '../server/time.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, writeFile, symlink, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, symlink, readFile, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { example } from '../fixtures/observation.js';
@@ -12,7 +12,7 @@ import {
   clockProjection,
   projectObservation,
 } from '../server/phantom.js';
-import { observer, readBounded, fileObserver } from '../server/observer.js';
+import { observer, observerInput, readBounded, fileObserver } from '../server/observer.js';
 import { viewOfMirror, visualState } from '../public/projection.js';
 
 const now = Date.UTC(2026, 10, 5, 12);
@@ -234,6 +234,43 @@ test('Missing, oversized and partial files fail closed. Atomic source reads neve
     await symlink(path, link);
     await assert.rejects(() => readBounded(link));
   }
+});
+
+test('The observer CLI selects a typed file only in the host-approved directory', () => {
+  const root = join(tmpdir(), 'World exports');
+  const json = join(root, 'fresh observation.json');
+  const key = join(root, 'observer-public.pem');
+  assert.equal(observerInput(root, json, '.json'), json);
+  assert.equal(observerInput(root, key, '.pem'), key);
+  assert.equal(observerInput(process.cwd(), './exercise.json', '.json'), join(process.cwd(), 'exercise.json'));
+  assert.throws(() => observerInput(root, json, '.pem'));
+  assert.throws(() => observerInput(root, key, '.json'));
+  assert.throws(() => observerInput(join(tmpdir(), 'other room'), json, '.json'));
+});
+
+test('A pinned observer follows atomic replacements without granting authority to a signed exercise', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'world signed '));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, 'current observation.json');
+  const key = join(dir, 'observer-public.pem');
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  await writeFile(key, publicKey.export({ type: 'spki', format: 'pem' }));
+  const feed = await fileObserver(path, key);
+  await feed.refresh();
+  assert.equal(feed.snapshot().source, 'unavailable');
+  for (const [revision, phase, status] of [[1, 0, 'claimed'], [2, 1, 'running']]) {
+    await writeFile(path + '.next', signed(example(Date.now(), revision, phase), privateKey));
+    await rename(path + '.next', path);
+    await feed.refresh();
+    const view = feed.snapshot();
+    assert.equal(view.source, 'exercise');
+    assert.equal(view.authority, 'none');
+    assert.equal(view.status, status);
+    assert.equal(JSON.stringify(view).includes(dir), false);
+  }
+  await writeFile(path, asBytes(example(Date.now(), 3)));
+  await feed.refresh();
+  assert.equal(feed.snapshot().source, 'unavailable');
 });
 
 test('Freshness, revision rollback and same-revision equivocation fail closed and recover', async () => {

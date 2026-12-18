@@ -174,7 +174,7 @@ $('lens').onclick = () => openSheet('shift');
 $('comms').onclick = () => openSheet('signal');
 $('showKey').onclick = () => openSheet('key');
 $('ping').onclick = () => {
-  if (target()) send({ type: 'ping', station: target().id });
+  if (target()) sendInput({ type: 'ping', station: target().id });
 };
 $('sound').onclick = sound.toggle;
 
@@ -451,7 +451,7 @@ function fillSheet() {
       page.append(
         actions(
           button(sign, () => {
-            send({ type: 'signal', sign });
+            sendInput({ type: 'signal', sign });
             dismiss();
           }),
         ),
@@ -598,6 +598,11 @@ async function send(body) {
     return false;
   }
 }
+// Movement and signals must not wait for a round trip or retry a command.
+// send handles request failures. Keep unexpected UI failures private too.
+function sendInput(body) {
+  send(body).catch(() => console.error('Unable to show the room command result.'));
+}
 function reset(message = '') {
   silence();
   stop?.();
@@ -710,7 +715,7 @@ function travel(s) {
     s.z > 0
       ? { x: s.x - Math.sign(s.x) * 1.06, z: s.z + side * 0.48 }
       : { x: s.x + side * 0.5, z: s.z + 1.07 };
-  send({ type: 'walk', ...dock });
+  sendInput({ type: 'walk', ...dock });
 }
 for (const [i, s] of stations.entries()) {
   const label = button(s.name, () => travel(s));
@@ -938,7 +943,7 @@ window.addEventListener('keydown', (e) => {
 function stopWalk() {
   if (keys.size) {
     keys.clear();
-    send({ type: 'halt' });
+    sendInput({ type: 'halt' });
   }
 }
 window.addEventListener('keyup', (e) => {
@@ -947,7 +952,7 @@ window.addEventListener('keyup', (e) => {
     else if (!dialog) openSheet('shift');
     shiftTap = false;
   }
-  if (keys.delete(e.code) && !keys.size && state && online) send({ type: 'halt' });
+  if (keys.delete(e.code) && !keys.size && state && online) sendInput({ type: 'halt' });
 });
 window.addEventListener('blur', stopWalk);
 setInterval(() => {
@@ -960,12 +965,12 @@ setInterval(() => {
   }
   const me = myActor();
   const bound = (v, max) => Math.max(-max, Math.min(max, v));
-  send({ type: 'walk', x: bound(me.x + dx * 1.4, floor.x), z: bound(me.z + dz * 1.4, floor.z) });
+  sendInput({ type: 'walk', x: bound(me.x + dx * 1.4, floor.x), z: bound(me.z + dz * 1.4, floor.z) });
 }, 110);
 document.addEventListener('click', (e) => {
   if (e.target !== $('yard') || !state || !online) return;
   const [x, z] = scene.ground(e.clientX, e.clientY);
-  if (onFloor(x, z)) send({ type: 'walk', x, z });
+  if (onFloor(x, z)) sendInput({ type: 'walk', x, z });
 });
 
 function position(node, [x, y]) {

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{scriptHash}}; style-src {{styleHash}}; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<link rel="icon" href="data:,">
+<title>Agent Crew Shift · Phantom World</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header><div class="wrap mast">
+<strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5h21l8 8-9 9h-7l-6 6H1l11-12h7l3-3-2-2H1zm0 9h8l-8 8z"/></svg> Phantom World</strong>
+<span class="tag">Local simulation</span></div></header>
+<main class="wrap">
+<div class="heading"><div><p class="eyebrow">Lantern Line &nbsp; / &nbsp; Toy project</p>
+<h1>Agent Crew Shift</h1></div><span id="mode">Awaiting enrollment</span></div>
+<div class="layout">
+<div class="console">
+<section class="map" aria-label="Lantern Line project">
+<svg id="sky" viewBox="0 0 720 184" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">
+<defs>
+<linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#263260"/><stop offset=".42" stop-color="#a36189"/>
+<stop offset=".7" stop-color="#f9936a"/><stop offset="1" stop-color="#ffcf85"/></linearGradient>
+<pattern id="windows" width="15" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h5v5H0z" fill="#e59083"/></pattern>
+<pattern id="ties" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h5v12H0z" fill="#464969"/></pattern>
+<g id="pylon" fill="#212543"><path d="M0 46h8v138H0zm-21 4h56v5h-56zm10 8h34v4h-34zM-15 42h3v9h-3zm40 0h3v9h-3z"/>
+<path d="M0 35h8v8H0z" fill="#ffb377"/></g>
+</defs>
+<path fill="url(#sunset)" d="M0 0h720v184H0z"/>
+<circle cx="465" cy="91" r="41" fill="#ffde9e"/>
+<path fill="#ffbb8c" opacity=".6" d="M388 85h135v4H388zm-9 10h105v4H379zm40 10h105v6H419z"/>
+<path fill="#ee96a0" opacity=".5" d="M0 35h121v4H0zm96-4h70v4H96zm448 14h176v4H544zm-287 9h78v3h-78z"/>
+<g fill="#fff1c4"><path d="M171 14h3v3h-3zm93 11h3v3h-3zm-18 12h2v2h-2zm157-21h3v3h-3zm154 8h3v3h-3zm105-13h3v3h-3zM61 18h2v2h-2z"/></g>
+<g id="city"></g>
+<g stroke="#262947" stroke-width="3" fill="none"><path d="M-15 26Q38 56 78 49Q214 114 347 49Q529 111 660 49L735 29"/><path d="M-5 43Q48 61 78 59Q240 131 347 59Q529 125 660 59L735 41"/></g>
+<use href="#pylon" x="74"/><use href="#pylon" x="343"/><use href="#pylon" x="656"/>
+<path d="M0 163h720v21H0z" fill="#10192c"/><path d="M0 162h720v4H0z" fill="#e69c74"/>
+<path d="M0 166h720v11H0z" fill="url(#ties)"/>
+<g id="tram" transform="translate(28,128)">
+<path d="M0 4h46l9 12v14H0z" fill="#151e35"/><path d="M3 7h38v9h10v10H3z" fill="#f38056"/>
+<path d="M6 9h9v6H6zm12 0h9v6h-9zm12 0h9v6h-9zm14 1 5 6h-5z" fill="#ffe397"/>
+<path d="M8 29h9v5H8zm28 0h9v5h-9z" fill="#151e35"/></g>
+</svg>
+<div id="jobs"></div>
+</section>
+<div class="agents">
+<article id="Pip">
+<div class="identity">
+<svg class="portrait" viewBox="0 0 64 64" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="#274e56" d="M9 54h46v6H9z"/><path fill="#48c7bb" d="M17 44h30v9H17zM9 21h45v21H9zM4 25h5v12H4zm50 0h6v12h-6z"/>
+<path fill="#baffdc" d="M13 16h37v7H13zM30 6h4v11h-4zM19 44h24v4H19z"/><path fill="#ffc477" d="M28 3h8v6h-8z"/>
+<path d="M14 25h36v13H14z" fill="#0f2331"/><path d="M20 29h8v5h-8zm16 0h8v5h-8z" fill="#a9fee2"/>
+</svg><div><h2>Pip</h2><span>Check reader</span></div></div>
+<p class="decision"></p><p class="reason"></p><small></small></article>
+<article id="Lux">
+<div class="identity">
+<svg class="portrait" viewBox="0 0 64 64" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="#60423f" d="M7 54h50v6H7z"/><path fill="#d9764b" d="M15 13h34v35H15zM7 21h50v18H7zM17 49h30v5H17z"/>
+<path fill="#ffc576" d="M22 7h20v7H22zM14 17h36v27H14zM5 15h6v17H5zm48 0h6v17h-6zM25 47h14v6H25z"/>
+<path fill="#1a2437" d="M20 19h24v22H20zM17 23h30v14H17z"/><path fill="#ff9b57" d="M26 23h12v14H26zM23 26h18v8H23z"/>
+<path fill="#fff2c5" d="M28 24h7v7h-7z"/>
+</svg><div><h2>Lux</h2><span>Merge reviewer</span></div></div>
+<p class="decision"></p><p class="reason"></p><small></small></article>
+</div>
+<section class="controls">
+<div class="line"><h2 id="phase">Two agents · Three changes</h2><span id="turn"></span></div>
+<p id="message" role="status"></p>
+<div class="buttons">
+<button id="enroll" class="primary">Enroll Lantern Line</button>
+<button id="step" class="primary" hidden>Next turn →</button>
+<button id="run" hidden>Run shift</button>
+<button id="pause" hidden>Pause</button>
+<button id="resume" class="primary" hidden>Resume</button>
+<button id="rearm" class="primary" hidden>Re-enroll Lantern Line</button>
+</div>
+</section>
+<section id="review" hidden>
+<div class="line"><h2>Inspect both agents</h2><span id="cursor"></span></div>
+<label for="history">Review a completed turn</label>
+<input type="range" id="history" min="1" max="12" value="12">
+</section>
+</div>
+<aside>
+<div class="line"><h2>Shift ledger</h2><span id="count">00</span></div>
+<div class="scores">
+<div>Arrival order <b id="arrival">—</b></div>
+<div>Deadline order <b id="deadline">—</b></div>
+</div>
+<div class="line"><h3>Receipts</h3><label>Show <select id="filter" aria-label="Filter receipts"><option>All</option><option>Pip</option><option>Lux</option><option>Desk</option><option>Human</option></select></label></div>
+<ol id="ledger" tabindex="0" aria-label="Newest receipt first"></ol>
+<div id="empty"><svg viewBox="0 0 44 46" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7 3h30v39l-5-4-5 4-5-4-5 4-5-4-5 4zM13 12h18m-18 7h18m-18 7h11"/></svg>
+<p>Decisions appear here after enrollment.</p></div>
+<details id="data"><summary>Timeline JSON</summary><pre id="json" tabindex="0"></pre></details>
+</aside>
+</div>
+<footer>Synthetic engineering replay · No network, accounts or real work · MIT</footer>
+</main>
+<script type="module">{{js}}</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ const suites = [
   ['City layout', '../packages/city-layout/test/'],
   ['Nightshift renderer', '../tools/switchyard/'],
   ['Switchyard feedback', '../packages/switchyard-feedback/test/'],
+  ['Agent Crew Shift', '../packages/agent-crew-shift/test/'],
   ['Signal Crew assets', '../packages/phantom-avatar-kit/test/'],
   ['Avatar Workshop', '../packages/phantom-avatar-kit/duo/'],
   ['Factory Workshop', '../packages/factory-workshop/test/'],

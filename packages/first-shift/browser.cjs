@@ -12,7 +12,7 @@ const errors = [];
 const executablePath = process.env.CHROMIUM_PATH ||
   (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
 
-async function fresh(browser, width, height, mobile, reduced, clock = false) {
+async function fresh(browser, width, height, mobile, reduced, clock = false, documentBytes = html) {
   const page = await browser.newPage({
     viewport: { width, height }, isMobile: mobile, hasTouch: mobile, offline: true,
     reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -26,12 +26,12 @@ async function fresh(browser, width, height, mobile, reduced, clock = false) {
   let loads = 0;
   await page.route('**/*', (route) => {
     if (route.request().url() === url && route.request().method() === 'GET' && !loads++) {
-      return route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
+      return route.fulfill({ body: documentBytes, contentType: 'text/html; charset=utf-8' });
     }
     errors.push('Unexpected request ' + route.request().url());
     return route.abort();
   });
-  if (clock) await page.clock.install();
+  if (clock) await page.clock.install(clock === true ? {} : { time: clock });
   await page.goto(url);
   if (!clock) await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length);
   await page.evaluate(() => {
@@ -164,6 +164,9 @@ async function siblings(page) {
   await page.click('#neighbor');
   const workshop = page.frameLocator('iframe[title="Factory Workshop"]');
   const next = workshop.locator('#next');
+  await next.waitFor();
+  const source = await page.locator('iframe[title="Factory Workshop"]').getAttribute('srcdoc');
+  assert.equal(source, require('../factory-workshop/standalone.cjs'));
   await next.click();
   assert.equal(await workshop.locator('#repos input:checked').count(), 0);
   await workshop.locator('#repos label').first().click();
@@ -175,10 +178,25 @@ async function siblings(page) {
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }
 
+async function unavailableWorkshop(browser) {
+  const broken = html.toString().replace(/"workshopDeflate":"[^"]+"/, '"workshopDeflate":"AA=="');
+  const page = await fresh(browser, 320, 568, true, true, false, Buffer.from(broken));
+  await page.tap('#neighbor');
+  await page.getByText(/Workshop unavailable/).waitFor();
+  assert.equal(await page.locator('iframe').count(), 0);
+  await page.tap('#return');
+  await page.locator('#home').waitFor();
+  await page.tap('#moment');
+  assert.equal(await page.locator('#seek').inputValue(), '42');
+  await page.context().close();
+  console.log('PASS unavailable Workshop keeps Back and the public receipt usable');
+}
+
 async function firstVisit(browser, width, height, touch, reduced) {
   const page = await fresh(browser, width, height, touch, reduced, true);
   const context = page.context();
-  const target = 'https://github.com/ashlrai/phantom/pull/14518';
+  const target = reduced ? 'https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937'
+    : 'https://github.com/ashlrai/phantom/pull/14518';
   const requests = [];
   // Fulfill only the explicit second activation, locally, in the new tab.
   await context.route('**/*', route => {
@@ -188,16 +206,17 @@ async function firstVisit(browser, width, height, touch, reduced) {
   const activate = selector => touch ? page.tap(selector) : page.click(selector);
   await fits(page, '#moment');
   await activate('#moment');
-  await fits(page, '#source-link');
+  await fits(page, '#source-link, #job-link');
   assert.equal(await page.locator('#close:focus').count(), 1);
   assert.equal(await page.locator('#seek').inputValue(), '42');
   assert.equal(await page.locator('#facts dt').count(), 4);
   assert.equal(await page.locator('#hold-proof').isVisible(), true);
   assert.equal(await page.locator('#yard.open').count(), 0);
-  assert.equal(await page.locator('#check-status').textContent(), 'Offline replay · No current check');
+  assert.equal(await page.locator('#job-state').textContent(), 'Recorded only');
+  assert.equal(await page.locator('#check-status').textContent(), 'Recorded job · Offline replay, no live feed');
   assert.deepEqual(requests, []);
   const nextTab = context.waitForEvent('page');
-  await activate('#source-link');
+  await activate(reduced ? '#job-link' : '#source-link');
   const destination = await nextTab;
   await destination.waitForLoadState();
   assert.deepEqual(requests, [target]);
@@ -210,6 +229,8 @@ async function firstVisit(browser, width, height, touch, reduced) {
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   assert.equal(await page.locator('#source-link:focus').count(), 1);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#job-link:focus').count(), 1);
   await activate('#follow');
   assert.equal(await page.locator('#toggle:focus').count(), 1);
   await page.clock.fastForward(13000);
@@ -221,12 +242,59 @@ async function firstVisit(browser, width, height, touch, reduced) {
   assert.equal(await page.locator('#hold-proof').isVisible(), false);
   assert.equal(await page.locator('#follow').isVisible(), false);
   if (reduced) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
-  console.log(width + 'x' + height, 'reduced', reduced, '2 activations to pinned PR, 0 scroll, no external traffic, replay PASS');
+  console.log(width + 'x' + height, 'reduced', reduced, reduced ? 'job' : 'PR', '2 activations, 0 scroll, no external traffic, replay PASS');
   await context.close();
+}
+
+async function checkReadings(browser) {
+  const { fixture, buildFixture } = await import('./test/public-build.mjs');
+  const { exerciseClock } = await import('../public-phantom-feed/fixture.mjs');
+  const cases = [
+    [buildFixture({}, 403), 'Offline or unavailable'],
+    [buildFixture(fixture), 'Recorded job'],
+    [buildFixture({ ...fixture, status: 'in_progress', completed_at: null, conclusion: null }), 'Job live at read'],
+  ];
+  for (const [bytes, label] of cases) {
+    for (const [width, height, touch] of [[320, 568, true], [1280, 800, false]]) {
+      const page = await fresh(browser, width, height, touch, true, new Date(exerciseClock), bytes);
+      const state = page.locator('#job-state');
+      assert.equal(await state.textContent(), label);
+      await fits(page, '#moment');
+      await page.locator('#moment').click();
+      await fits(page, '#job-link, #source-link');
+      const status = page.locator('#check-status');
+      if (label === 'Offline or unavailable') {
+        assert.match(await status.textContent(), /Current check unknown/);
+        assert.ok(await page.locator('#revoke').isHidden());
+      } else if (label === 'Recorded job') {
+        assert.match(await status.textContent(), /Completed .*success/);
+        await page.locator('#revoke').click();
+        assert.equal(await state.textContent(), 'Revoked for this view');
+      } else {
+        assert.match(await status.textContent(), /in progress when checked/);
+        await page.clock.fastForward(61000);
+        assert.equal(await state.textContent(), 'Stale');
+      }
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('i');
+      assert.equal(await page.locator('#seek').inputValue(), '42');
+      assert.equal(await page.locator('#yard.open').count(), 0);
+      assert.match(await status.textContent(), /Current check unknown/);
+      assert.equal(await page.locator('#facts dt').count(), 4);
+      await page.context().close();
+    }
+  }
+  console.log('PASS synthetic read, expiry, recorded completion, clear and outage at 320 and 1280');
 }
 
 async function test(browser) {
   console.log('Chromium', browser.version(), 'Playwright', require('playwright/package.json').version, html.length, 'bytes');
+  await checkReadings(browser);
+  await unavailableWorkshop(browser);
+  await require('./owner-browser.cjs')(browser, fresh);
+  const trials = require('./trial-browser.cjs');
+  await trials(await fresh(browser, 320, 568, true, true), fits, true);
+  await trials(await fresh(browser, 1280, 800, false, false), fits, false);
   for (const reduced of [false, true]) {
     await firstVisit(browser, 320, 568, true, reduced);
     await firstVisit(browser, 1280, 800, false, reduced);
@@ -255,7 +323,7 @@ async function test(browser) {
   await spectator.close();
   console.log('PASS silent autoplay through check, matching merge and stop at 75s with zero input (virtual clock)');
   const page = await fresh(browser, 1280, 800, false, false);
-  for (const id of ['inspect', 'toggle', 'seek', 'moment']) {
+  for (const id of ['inspect', 'toggle', 'seek', 'moment', 'trial-entry']) {
     await page.keyboard.press('Tab');
     assert.equal(await page.locator('#' + id + ':focus').count(), 1);
   }

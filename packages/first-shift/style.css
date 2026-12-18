@@ -258,9 +258,15 @@ iframe { width: 100%; flex: 1; border: 0; min-height: 0; color-scheme: light; }
 #moment small { letter-spacing: .02em; }
 .receipt-card { background: #0a172b; padding: 12px 16px 4px; border-radius: 12px; margin-top: 14px; }
 .receipt-card .source { margin: 0 0 4px; }
-#source-link, #source-text, #revoke { color: var(--mint); font-weight: bold; }
-#source-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-#source-text { overflow-wrap: anywhere; user-select: all; }
+#job-state { color: var(--pale); letter-spacing: .02em; }
+.citations { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.citations a, #revoke { color: var(--mint); font-weight: bold; }
+.citations a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.citations a::after {
+  content: ""; width: 9px; height: 9px; border-top: 2px solid; border-right: 2px solid;
+  background: linear-gradient(-45deg, transparent 41%, currentColor 42% 58%, transparent 59%);
+}
+.citations span { overflow-wrap: anywhere; user-select: all; font: .8rem/1.45 monospace; }
 .readout { font-size: .87rem; color: #c5cfdf; margin-top: 10px; overflow-wrap: anywhere; }
 #revoke { flex: none; text-decoration: underline; }
 #follow { margin-top: 10px; }
@@ -274,6 +280,7 @@ iframe { width: 100%; flex: 1; border: 0; min-height: 0; color-scheme: light; }
   #moment { font-size: .85rem; }
   #follow { font-size: .9rem; padding: 10px; gap: 6px; }
   .receipt-card { padding: 10px 12px 4px; }
+  .citations { font-size: .9rem; }
   dialog h2 { font-size: 1.38rem; }
   dialog p { font-size: .92rem; }
   .readout { font-size: .8rem; }
@@ -288,3 +295,11 @@ iframe { width: 100%; flex: 1; border: 0; min-height: 0; color-scheme: light; }
   [data-view="home"] .brand svg { display: block; width: 22px; }
   footer { padding: 10px 0; font-size: .72rem; }
 }
+
+#meet { margin-top: 5px; }
+#meet summary, #try-trials {
+  min-height: 44px; cursor: pointer; font-weight: bold; color: var(--mint); padding: 10px 0;
+}
+#meet p { margin: 8px 0; }
+#setup { border-top: 1px solid #58657a; }
+#setup summary { color: var(--amber); font-size: .9rem; }

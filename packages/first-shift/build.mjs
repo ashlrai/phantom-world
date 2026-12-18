@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { deflateSync } from 'node:zlib';
 import { refresh } from '../public-phantom-feed/refresh.mjs';
 import { spectator } from '../public-phantom-feed/spectator.mjs';
 import workshop from '../factory-workshop/standalone.cjs';
@@ -18,13 +19,15 @@ if (hash(source, 'hex') !== '7eef3bc57f67a5569815bfc42ee0fedbda7c339e6ecfb7d1ae5
 const tape = execFileSync(process.execPath, [fileURLToPath(here('../shift-tape/build.mjs')), '--stdout'],
   { encoding: 'utf8' });
 const record = JSON.parse(source);
-// The optional request is fixed by the existing public reader. Nothing in
+// The public request is fixed by the existing reader. Nothing in
 // the document can choose a target, start a read or pass data back to it.
 const args = process.argv.slice(2);
 const output = args[0] === '--stdout';
 const withCheck = output && args.length === 2 && args[1] === '--public-check';
-if (args.length && !(output && args.length === 1) && !withCheck) {
-  throw new Error('Expected no arguments, --stdout or --stdout --public-check');
+const owner = output && args[1] === '--observer' &&
+  (args.length === 3 || (args.length === 5 && args[3] === '--port'));
+if (args.length && !(output && args.length === 1) && !withCheck && !owner) {
+  throw new Error('Expected --stdout with optional --public-check or --observer FILE [--port N]');
 }
 async function publicSnapshot() {
   const { subject, state, reason, observedAt, completedAt, expiresAt } = spectator(await refresh(), Date.now());
@@ -36,7 +39,8 @@ async function publicSnapshot() {
   return { state, observedAt, completedAt, expiresAt };
 }
 const check = withCheck ? await publicSnapshot() : null;
-const css = read('style.css');
+const reading = owner ? await (await import('./observer.mjs')).ownerCheck(args[2], args[4]) : null;
+const css = read('style.css') + '\n' + read('trial.css');
 // Share the tape's pinned projection and editorial clock. Only the scene changes.
 const js = [
   "(() => { 'use strict';",
@@ -46,6 +50,9 @@ const js = [
   'const publicCheck = ' + JSON.stringify(check) + ';',
   read('check.js'),
   read('play.js'),
+  read('trials.js'),
+  read('trial-view.js'),
+  owner ? 'const ownerReading = ' + JSON.stringify(reading) + ';\n' + read('owner-view.js') : '',
   '})();',
 ].join('\n');
 // Nested srcdoc documents inherit the parent's CSP. Permit exactly the three sets of inline bytes.
@@ -58,10 +65,13 @@ function pins(tag, own) {
   return values.map((body) => "'sha256-" + hash(body) + "'").join(' ');
 }
 const substitutions = {
+  ownerEntry: owner ? '<button id="owner-entry" aria-haspopup="dialog">Observer · Owner check →</button>' : '',
+  ownerPanel: owner ? read('owner.html') : '',
   styles: pins('style', css), scripts: pins('script', js), css, js,
-  scene: read('crossing.svg'), license: read('LICENSE'),
+  scene: read('crossing.svg'), trials: read('trials.html'), license: read('LICENSE'),
   // These are trusted static sibling editions, never a URL, upload, or user-controlled string.
-  extras: JSON.stringify({ tape, workshop }).replaceAll('<', '\\u003c'),
+  // Keep Workshop byte-exact, including its own CSP. Only its packaging changes.
+  extras: JSON.stringify({ tape, workshopDeflate: deflateSync(workshop).toString('base64') }).replaceAll('<', '\\u003c'),
 };
 const html = read('page.html').replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!Object.hasOwn(substitutions, key)) throw new Error('Unknown build field ' + key);

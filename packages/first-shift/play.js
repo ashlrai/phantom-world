@@ -81,15 +81,19 @@ reduced.onchange = () => {
 };
 
 // Sandboxed sibling editions cannot open tabs. Keep a selectable citation there.
-const sourceLink = byId('source-link');
-sourceLink.hidden = window.top !== window;
-byId('source-text').hidden = !sourceLink.hidden;
+if (window.top !== window) {
+  for (const link of document.querySelectorAll('.citations a')) {
+    const citation = document.createElement('span');
+    citation.textContent = link.href;
+    link.replaceWith(citation);
+  }
+}
 const holdAt = signalCuts[1];
 const follow = byId('follow');
-const readout = attachCheck(publicCheck, byId('check-status'), byId('revoke'));
+const readout = attachCheck(publicCheck, byId('check-status'), byId('revoke'), byId('job-state'));
 
 function inspect() {
-  if (dialog.open || yard.hidden) return;
+  if (document.querySelector('dialog[open]') || yard.hidden) return;
   playback(false);
   const cut = frame(recording, firstShiftNavigation.current === 'home' ? position : signalCuts[signal.index]);
   readout?.();
@@ -105,6 +109,8 @@ function inspect() {
     detail.textContent = row.detail;
     byId('facts').append(term, detail);
   }
+  byId('meet').open = false;
+  byId('meet').hidden = firstShiftNavigation.current !== 'home';
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -125,7 +131,7 @@ let shiftOnly = false;
 document.addEventListener('keydown', (event) => {
   if (event.repeat) return;
   shiftOnly = event.key === 'Shift' && !event.altKey && !event.ctrlKey && !event.metaKey;
-  if (event.altKey || event.ctrlKey || event.metaKey || dialog.open || yard.hidden) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || yard.hidden) return;
   if (event.key.toLowerCase() === 'i') inspect();
   if (event.key === 'Escape' && firstShiftNavigation.current !== 'home') back();
 });
@@ -135,10 +141,24 @@ document.addEventListener('keyup', (event) => {
 });
 window.addEventListener('blur', () => { shiftOnly = false; });
 
+async function openWorkshop(frameElement) {
+  try {
+    const bytes = Uint8Array.from(atob(extras.workshopDeflate), ch => ch.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    const html = await new Response(stream).text();
+    // Back may have removed this particular frame while decoding.
+    if (frameElement.isConnected) frameElement.srcdoc = html;
+  } catch {
+    if (!frameElement.isConnected) return;
+    frameElement.remove();
+    byId('kind').textContent = 'Workshop unavailable in this browser. Return to First Shift.';
+  }
+}
+
 function display(target) {
   const previous = firstShiftNavigation.current;
   firstShiftNavigation.current = target === 'cross' && !signal.cleared ? 'decision' : target;
-  if (dialog.open) dialog.close();
+  document.querySelector('dialog[open]')?.close();
   document.body.dataset.view = firstShiftNavigation.current;
   extra.querySelector('iframe')?.remove();
   const embedded = firstShiftNavigation.current === 'tape' || firstShiftNavigation.current === 'workshop';
@@ -152,8 +172,9 @@ function display(target) {
     frameElement.title = tape ? 'Shift Tape' : 'Factory Workshop';
     // Workshop needs local submit events. CSP still blocks navigation by form and all connections.
     frameElement.setAttribute('sandbox', tape ? 'allow-scripts' : 'allow-scripts allow-forms allow-downloads');
-    frameElement.srcdoc = extras[firstShiftNavigation.current];
+    if (tape) frameElement.srcdoc = extras.tape;
     extra.append(frameElement);
+    if (!tape) void openWorkshop(frameElement);
     byId('return').focus();
     return;
   }

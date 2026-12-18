@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; style-src-attr 'none'; script-src-attr 'none'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <link rel="icon" href="data:,">
+  <title>Harbor Lights · Phantom World</title>
+  <link rel="stylesheet" href="harbor.css">
+  <script defer src="district.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="play.js"></script>
+</head>
+<body>
+<main>
+  <a class="skip" href="#station">Skip to this project</a>
+  <header>
+    <svg viewBox="0 0 64 74" aria-hidden="true" width="50" height="58">
+      <path fill="#ffbf68" d="M32 0 47 14H17ZM23 17h18v11H23ZM18 31h28v5H18Z"/>
+      <path fill="#ffe8b2" d="M0 13 20 20v5L0 32ZM64 13 44 20v5l20 7Z"/>
+      <path fill="#6ce7c6" d="M24 38h16l4 20-24 1Z"/>
+      <path fill="#122b41" d="m23 45 18-5 1 6-20 5Z"/>
+      <path fill="none" stroke="#6ce7c6" stroke-width="4" d="M2 58q7 8 15 2t15 0 15 0 15-2M13 68q6 5 12 1t13 0 13-1"/>
+    </svg>
+    <div><div class="eyebrow">Phantom World <span> / </span> Phantom district</div><h1>Harbor Lights</h1></div>
+    <button id="help">How to play <kbd>?</kbd></button>
+  </header>
+  <div class="mission">
+    <div><strong id="goal">Light all ten lanterns.</strong> <span id="instruction">Match each project to its job, then return home.</span></div>
+    <div class="progress"><span id="count">0 / 10 lit</span><div id="meter" aria-hidden="true"></div></div>
+  </div>
+  <noscript>This local game needs JavaScript. No internet connection is required.</noscript>
+  <div class="layout">
+    <section class="chart" aria-label="Travel around Phantom district">
+      <div class="map">
+        <canvas width="2400" height="1600" aria-hidden="true" id="ocean"></canvas>
+        <div id="sites" role="group" aria-label="Fast travel to a project"></div>
+      </div>
+      <nav aria-label="Walk one bridge or fast travel">
+        <div id="walk"><span>Walk</span></div>
+        <button id="list">Project list <kbd>M</kbd></button>
+      </nav>
+    </section>
+    <section class="card" id="station" tabindex="-1" aria-labelledby="name">
+      <canvas width="680" height="332" id="portrait" aria-hidden="true"></canvas>
+      <div class="detail">
+        <div class="eyebrow" id="place"></div>
+        <h2 id="name"></h2>
+        <p id="job"></p>
+        <div id="match">
+          <h3>Which job belongs here?</h3>
+          <button id="one"><kbd>1</kbd><span></span></button>
+          <button id="two"><kbd>2</kbd><span></span></button>
+          <p id="retry" hidden>Try again. The project description gives a clue.</p>
+        </div>
+        <div id="lit" hidden>
+          <h3 id="thanks"></h3>
+          <button id="next"></button>
+        </div>
+        <button id="receipt">Project receipt <kbd>R</kbd></button>
+      </div>
+    </section>
+  </div>
+  <footer>Offline expedition · Fictional harbor · Public project snapshots · No live feed</footer>
+  <p role="status" class="sr" id="status"></p>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="dialog-head"><h2 id="guideTitle">How to play</h2><button>Close</button></div>
+  <p>Start at Phantom’s Engine House. Choose the job that matches the project to light its lantern. There’s no timer or penalty for trying again.</p>
+  <ul>
+    <li>Walk along a bridge with the arrow buttons, arrow keys or W A S D.</li>
+    <li>Jump anywhere by selecting an island or using the project list (M).</li>
+    <li>Choose an answer with a tap, Enter on a button, or 1 and 2.</li>
+    <li>Inspect a project receipt (R). Close panels with Escape.</li>
+  </ul>
+  <label><input type="checkbox" id="keys" checked> Enable single-character shortcuts</label>
+  <p>Return to the Engine House with all ten lights. Progress stays in this page until you reload.</p>
+  <p>Phantom is the home project. Phantom World is the map. The bridges and jobs are a game. Only the history in Phantom’s receipt is a replay. Nothing runs on a repository.</p>
+</dialog>
+<dialog id="directory" aria-labelledby="dirTitle">
+  <div class="dialog-head"><h2 id="dirTitle">Project list</h2><button>Close</button></div>
+  <p>Choose any location to fast-travel.</p>
+  <div id="stops"></div>
+</dialog>
+<dialog id="record" aria-labelledby="recordTitle">
+  <div class="dialog-head"><h2 id="recordTitle">Project receipt</h2><button>Close</button></div>
+  <canvas width="680" height="332" id="closeup" aria-hidden="true"></canvas>
+  <h3 id="subject"></h3>
+  <p id="description"></p>
+  <p id="revision"></p>
+  <a id="readme" target="_blank" rel="noopener noreferrer">Read pinned README <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="M2 14 14 2M4 2h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+  <a id="source" target="_blank" rel="noopener noreferrer">Open public repository <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="M2 14 14 2M4 2h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+  <section id="history">
+    <h3>Historical replay · Phantom only</h3>
+    <p id="events"></p>
+    <a href="https://github.com/ashlrai/phantom-world/blob/2be8b31161a9352c9b2b1ca6bdc07cfd8a669279/fixtures/phantom-14518.json" target="_blank" rel="noopener noreferrer">View replay source <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="M2 14 14 2M4 2h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+  </section>
+  <p>These links open GitHub in a new tab. Lanterns record your choices here. They say nothing about the current state of a repository.</p>
+</dialog>
+</body>
+</html>

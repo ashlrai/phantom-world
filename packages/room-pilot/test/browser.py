@@ -3,13 +3,14 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
-import shutil
 import signal
 import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
 from playwright.sync_api import expect, sync_playwright
+
+from local_browser import open_page
 
 CLI = ["node", str(Path(__file__).resolve().parents[1] / "cli.js")]
 
@@ -20,7 +21,7 @@ def launch(folder):
     try:
         urls = json.loads(service.stdout.readline())
         assert set(urls) == {"rook", "dawn"} and len(set(urls.values())) == 2
-        assert all(url.startswith("http://127.0.0.1:") for url in urls.values())
+        assert all(url.startswith("https://127.0.0.1:") for url in urls.values())
         print(f"Ready in {1000 * (monotonic() - before):.0f} ms")
         return service, urls
     except BaseException:
@@ -53,15 +54,13 @@ def run(folder, driver, stack):
         errors, navigations = [], []
 
         def player(subject, chief, width):
-            browser = driver.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
-            stack.callback(browser.close)
-            tab = browser.new_page(viewport={"width": width, "height": 850})
             origin = urls[subject]
-            tab.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
+            tab = open_page(driver, stack, folder / "loopback.pem", origin, width)
             tab.add_init_script("localStorage.setItem('yard:render','atlas')")
             tab.on("pageerror", lambda error: errors.append(str(error)))
             tab.on("framenavigated", lambda frame: navigations.append(tab) if frame == tab.main_frame else None)
-            tab.goto(origin)
+            response = tab.goto(origin)
+            assert response.security_details()["protocol"] == "TLS 1.3"
             proof = (folder / (subject + ".key")).read_text().strip()
             tab.fill("#memberKey", proof)
             tab.fill("#name", subject.title())
@@ -69,20 +68,28 @@ def run(folder, driver, stack):
             tab.click("#enter")
             expect(tab.locator("#mission h2")).to_be_visible()
             assert tab.url == origin + "/"
-            return tab, origin, {"Authorization": "Bearer " + proof}
+            return tab
+
+        # Use the browser's authenticated HTTPS connection and certificate checks
+        # for assertions as well as gameplay. No second trust configuration.
+        def api(tab, body=None):
+            return tab.evaluate("""async body => {
+                const headers = {Authorization: 'Bearer ' + sessionStorage.getItem('phantom-world:member:v1')};
+                const response = body
+                    ? await fetch('/api/command', {method: 'POST', body: JSON.stringify(body),
+                        headers: {...headers, 'Content-Type': 'application/json'}})
+                    : await fetch('/api/state', {headers});
+                if (!response.ok) throw Error('Unexpected response ' + response.status);
+                return response.json();
+            }""", body)
 
         crew = [player("rook", "Flux", 1260), player("dawn", "Quill", 390)]
-        a, b = [entry[0] for entry in crew]
+        a, b = crew
 
         def both():
             for tab in (a, b):
                 expect(tab.locator("#count")).to_have_text("2/2", timeout=15000)
-            states = []
-            for tab, origin, headers in crew:
-                response = tab.request.get(origin + "/api/state", headers=headers)
-                assert response.status == 200
-                states.append(response.json())
-            left, right = states
+            left, right = [api(tab) for tab in crew]
             assert left["seat"] == 0 and right["seat"] == 1
             for field in ("roomId", "epoch", "revision", "game", "evidence", "mirror"):
                 assert left[field] == right[field], field
@@ -132,10 +139,8 @@ def run(folder, driver, stack):
                 assert receipt["acceptedRevision"] == settled["revision"] == pending["revision"] + 1
                 assert receipt["to"] == step % 2 and receipt["acceptedAt"]
                 assert settled["evidence"] == pending["evidence"]
-                _, origin, headers = crew[step % 2]
-                retry = captain.request.post(origin + "/api/command", headers=headers,
-                                             data={"type": "accept", "id": receipt["id"]})
-                assert retry.status == 200 and retry.json()["receipt"] == receipt
+                retry = api(captain, {"type": "accept", "id": receipt["id"]})
+                assert retry["receipt"] == receipt
                 assert both()["revision"] == settled["revision"]
             expect(captain.locator("#mission small")).to_contain_text("Your switch")
             captain.keyboard.press("e")

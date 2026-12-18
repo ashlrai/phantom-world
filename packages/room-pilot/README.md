@@ -7,20 +7,38 @@ or that traffic crossed two networks. Never forward these ports or use real keys
 
 ## Run from the repository root
 
-Use Node 22.13+ with built-in SQLite on a private local filesystem. No runtime
-packages or external services are needed. On POSIX, create a fresh fixture outside
-the checkout. Keep the printed URLs local.
+Use Node 22.13+ with built-in SQLite and a private local filesystem. Fixture
+creation and the native tests require a trusted `openssl` CLI on PATH with
+`req -x509` support (tested with OpenSSL 3). Startup uses Node's built-in HTTPS
+server. No npm packages or external services are needed.
+
+For the browser walkthrough use Linux Chromium, Python 3 with Playwright and
+NSS `certutil` (Debian's `libnss3-tools`). The helper trusts only the generated
+server certificate as a peer in a temporary NSS database per browser process.
+Never install it in a regular profile or system store, forward a port or click
+through a certificate warning. On other platforms use the native tests.
+
+Create a new disposable fixture outside the checkout. Keep the printed URLs
+local. Note the scratch path for the second terminal.
 
 ```sh
 pilot="$(mktemp -d)/shift"
+echo "$pilot"
 node packages/room-pilot/cli.js init "$pilot"
 node packages/room-pilot/cli.js start "$pilot"
 ```
 
-1. Open the printed `rook` URL in a fresh browser profile. Enter only the
-   generated contents of `$pilot/rook.key` in **Personal member key**, choose a callsign
-   and chief, then enter. Repeat in a second browser at the **dawn** URL with
-   `$pilot/dawn.key` and a distinct callsign. Wait for **Crew 2/2**.
+In another terminal on the same machine with a graphical display, substitute
+the printed directory and keep this process running until the shift ends.
+
+```sh
+python3 packages/room-pilot/test/local_browser.py /path/to/shift
+```
+
+1. The helper opens two isolated browsers at the printed HTTPS URLs. In
+   **rook**, enter only the generated contents of `$pilot/rook.key` in
+   **Personal member key**, choose a callsign and chief, then enter. Repeat in
+   **dawn** with `$pilot/dawn.key` and a distinct callsign. Wait for **Crew 2/2**.
 2. Rook goes first. Press **E** in both windows. When the other player sees
    **Link armed**, the active player chooses **Claim route**. Dawn accepts the
    handoff. Repeat the movement and choose **Power the rail**.
@@ -31,8 +49,9 @@ node packages/room-pilot/cli.js start "$pilot"
 4. Play **Hold for signal**, **Keep it locked**, then **Release carrier**, taking
    turns and arming the link each time. Both players should see 500/500 and the
    historical public merge. Signing out removes presence. **Close room** deletes
-   that pair permanently. Stop the service and discard the scratch directory
-   after testing. Close both temporary profiles to discard browser state.
+   that pair permanently. Press Enter in the helper terminal to close both
+   browsers and discard their temporary profiles. Stop the service and
+   discard the scratch directory after testing.
 
 For an isolation check, pass `--isolation-pair` only to `init` in a new directory.
 Fern and Ash get their own room, proofs and ports. They have no observer. Closing
@@ -45,24 +64,35 @@ npm --prefix packages/room-pilot test
 python3 packages/room-pilot/test/browser.py
 ```
 
-The first command runs native Node tests separately from the unchanged root
-suite. The second requires Python 3 with Playwright and an installed Chromium
-(`CHROMIUM` can point to its executable). It runs the CLI, creates a temporary
-pair and launches two Chromium processes with the map renderer. Each page can
+The first command runs just the pilot tests included in the root `npm test`
+suite. They check TLS trust, individual authorization, isolation, recovery and
+single ownership. The second uses the Linux browser setup above without a
+display (`CHROMIUM` can point to its executable). It runs the CLI, creates a
+temporary pair and launches two Chromium processes with the map renderer. Each page can
 request only its own origin. The test checks independent profiles, a hard stop
 during a pending handoff, a graceful stop after acceptance, matching snapshots
 in new service epochs, retries of all four receipts, a complete five-station
 shift without reload and sign-out. All files are synthetic and disposable.
 
-One Linux run on Node 24.22.3 took 22.90 s. Across the three service processes
-the startup samples were 165, 242 and 248 ms. Node used 1.33 CPU seconds in
-total and peaked at 47,988 KiB resident. SQLite occupied 40,960 bytes after
+One Linux run on Node 24.22.3 took 21.49 s. Across the three service processes
+the startup samples were 205, 216 and 175 ms. Node used 1.08 CPU seconds in
+total and peaked at 49,780 KiB resident. SQLite occupied 40,960 bytes after
 shutdown. The script samples Linux process counters before each stop. These
-figures exclude browser resources, TLS, identity services and WAN overhead.
+figures include local TLS and exclude browser resources, identity services and WAN overhead.
 They describe one local shift only.
 
 ## Boundaries and recovery
 
+- Every route uses TLS 1.3. Each fixture generates a fresh P-256 server key
+  and a self-signed, non-CA certificate valid for two days for `127.0.0.1`
+  only. Keep `transport.pem` private. The service requires the matching key
+  and `loopback.pem` across restarts. Start a fresh fixture after expiry or
+  when upgrading an older plaintext pilot. There is no plaintext fallback.
+- The HTTPS listener checks the exact loopback Host and port, requires one
+  matching HTTPS Origin on writes and validates any Origin on reads. It
+  consumes this header before in-process dispatch to the existing loopback
+  handler. The dispatcher never binds a second socket. Both the synthetic
+  principal check and the ordinary member-key check still run.
 - Offline `init` requires a new directory. It uses the existing room provisioning
   transaction and writes separate synthetic bearer files privately. The local
   operator can read both. The fixture issuer is `local-synthetic-v1`. The same

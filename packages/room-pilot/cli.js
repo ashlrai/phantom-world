@@ -24,8 +24,8 @@ try {
 } catch {
   console.error(
     action === 'init'
-      ? 'Pilot setup failed. Use a new private directory.'
-      : 'Pilot unavailable. Check the private fixture, single owner and saved loopback ports.',
+      ? 'Pilot setup failed. Check the openssl CLI and use a new private directory.'
+      : 'Pilot unavailable. Check the private fixture, certificate lifetime, single owner and saved loopback ports.',
   );
   process.exitCode = 1;
 }

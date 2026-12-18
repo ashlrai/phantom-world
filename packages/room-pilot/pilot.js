@@ -1,4 +1,4 @@
-import { createServer } from 'node:http';
+import { createServer } from 'node:https';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import { makeServer } from '../../server/http.js';
 import { openStore } from '../../server/store.js';
 import { observer } from '../../server/observer.js';
 import { example } from '../../fixtures/observation.js';
-import { allows, directory, readFixture, readPrivate, writePrivate } from './fixtures.js';
+import { allows, directory, readFixture, readPrivate, transport, writePrivate } from './fixtures.js';
 
 const loopback = '127.0.0.1';
 const routes = new Set(['POST /api/enter', 'GET /api/state', 'GET /api/stream', 'POST /api/command']);
@@ -16,25 +16,39 @@ function reject(res, status) {
   res.end('{"error":"Pilot access denied."}');
 }
 
+function localOrigin(req) {
+  const host = loopback + ':' + req.socket.localPort;
+  const { host: hosts, origin } = req.headersDistinct;
+  if (hosts?.length !== 1 || hosts[0] !== host) return false;
+  // Browsers can omit Origin on same-origin reads. Require it for writes.
+  if (origin === undefined) return req.method === 'GET';
+  return origin.length === 1 && origin[0] === 'https://' + host;
+}
+
 // Reuse the real HTTP dispatcher in process. Its own server never listens.
 // No identity headers, room selectors, forwarding destination or CORS.
-function endpoint(app, access, grant, ready) {
-  return createServer({ requestTimeout: 10000, headersTimeout: 10000, maxHeaderSize: 8192 }, (req, res) => {
-    if (!ready()) return reject(res, 503);
-    const host = loopback + ':' + req.socket.localPort;
-    if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== 'http://' + host))
-      return reject(res, 403);
-    if (req.url.startsWith('/api/')) {
-      if (!routes.has(req.method + ' ' + req.url)) return reject(res, 403);
-      const principal = access.authenticate(req.headers.authorization);
-      if (!allows(grant, principal)) return reject(res, 401);
-    } else if (req.method !== 'GET') return reject(res, 403);
-    app.server.emit('request', req, res);
-  });
+function endpoint(tls, app, access, grant, ready) {
+  return createServer(
+    { ...tls, requestTimeout: 10000, headersTimeout: 10000, maxHeaderSize: 8192 },
+    (req, res) => {
+      if (!ready()) return reject(res, 503);
+      if (!localOrigin(req)) return reject(res, 403);
+      if (req.url.startsWith('/api/')) {
+        if (!routes.has(req.method + ' ' + req.url)) return reject(res, 403);
+        const principal = access.authenticate(req.headers.authorization);
+        if (!allows(grant, principal)) return reject(res, 401);
+      } else if (req.method !== 'GET') return reject(res, 403);
+      // This is the TLS termination point. Consume the validated Origin here.
+      // The unbound dispatcher only understands the ordinary CLI's origin.
+      delete req.headers.origin;
+      app.server.emit('request', req, res);
+    },
+  );
 }
 
 export async function start(dir) {
   const grants = readFixture(dir);
+  const tls = transport(dir);
   const store = openStore(dir);
   const endpoints = [];
   let app,
@@ -68,12 +82,12 @@ export async function start(dir) {
       const port = saved === undefined ? 0 : saved?.[subject];
       if (saved !== undefined && !(Number.isInteger(port) && port >= 1024 && port <= 65535))
         throw Error('Invalid pilot ports.');
-      const server = endpoint(app, access, grant, () => ready);
+      const server = endpoint(tls, app, access, grant, () => ready);
       endpoints.push(server);
       server.listen(port, loopback);
       await once(server, 'listening');
       ports[subject] = server.address().port;
-      urls[subject] = 'http://' + loopback + ':' + ports[subject];
+      urls[subject] = 'https://' + loopback + ':' + ports[subject];
     }
     if (saved === undefined) writePrivate(dir, file, JSON.stringify(ports));
     ready = true;

@@ -4,6 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
 import { createServer } from 'node:net';
+import { request } from 'node:https';
+import { Readable } from 'node:stream';
+import { X509Certificate } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,25 +31,75 @@ function fixture(t, extra = false) {
   init(dir, extra);
   const read = (file) => readFileSync(join(dir, file), 'utf8').trim();
   const key = (subject) => read(subject + '.key');
-  return { dir, read, key };
+  const ca = read('loopback.pem');
+  return { dir, read, key, api: client(ca) };
 }
 
 const profile = (name) => ({ name, chief: name + 'Chief', suit: 'Pilot', shell: 'Kite', tint: tints[0] });
-function api(url, key, path = 'state', body, headers = {}) {
-  return fetch(url + '/api/' + path, {
-    method: body ? 'POST' : 'GET',
-    headers: {
-      ...(key && { Authorization: 'Bearer ' + key }),
-      'Content-Type': 'application/json',
-      Connection: 'close', // Do not reuse a pre-restart socket across service generations.
-      ...headers,
-    },
-    body: JSON.stringify(body),
-  });
+// Trust only this scratch fixture for these requests. Keep the default
+// certificate, validity and IP checks. Do not share a socket across restarts.
+function client(ca) {
+  return (url, key, path = 'state', body, headers = {}) =>
+    new Promise((resolve, reject) => {
+      const req = request(
+        url + '/api/' + path,
+        {
+          ca,
+          agent: false,
+          method: body ? 'POST' : 'GET',
+          headers: {
+            ...(key && { Authorization: 'Bearer ' + key }),
+            'Content-Type': 'application/json',
+            ...(body && { Origin: url }),
+            ...headers,
+          },
+        },
+        (res) => {
+          assert.equal(res.socket.authorized, true);
+          assert.equal(res.socket.getProtocol(), 'TLSv1.3');
+          resolve(new Response(Readable.toWeb(res), { status: res.statusCode }));
+        },
+      );
+      req.on('error', reject);
+      req.end(JSON.stringify(body));
+    });
 }
 
+test('fresh loopback leaves, isolated trust and fail-closed startup', async (t) => {
+  const { dir, read, api } = fixture(t);
+  const other = fixture(t);
+  const leaf = new X509Certificate(read('loopback.pem'));
+  assert.equal(leaf.ca, false);
+  assert.equal(leaf.subjectAltName, 'IP Address:127.0.0.1');
+  assert.deepEqual(leaf.keyUsage, ['1.3.6.1.5.5.7.3.1']);
+  assert.ok(leaf.validToDate - leaf.validFromDate <= 2 * 86400000);
+  assert.notEqual(leaf.fingerprint256, new X509Certificate(other.read('loopback.pem')).fingerprint256);
+  if (process.getuid) assert.equal(statSync(join(dir, 'transport.pem')).mode & 0o077, 0);
+  const app = await start(dir);
+  try {
+    const { rook } = app.urls;
+    // No credentials sent on either negative trust check.
+    for (const untrusted of [client(undefined), other.api])
+      await assert.rejects(untrusted(rook), { code: 'DEPTH_ZERO_SELF_SIGNED_CERT' });
+    assert.equal((await api(rook)).status, 401);
+    assert.equal((await api(rook, null, 'enter', {}, { Origin: [] })).status, 403);
+    assert.equal(
+      (await api(rook, null, 'state', undefined, { Host: new URL(app.urls.dawn).host })).status,
+      403,
+    );
+    for (const Origin of ['null', '', app.urls.dawn, [rook, rook]])
+      assert.equal((await api(rook, null, 'state', undefined, { Origin })).status, 403);
+  } finally {
+    await app.stop();
+  }
+  writeFileSync(join(dir, 'loopback.pem'), other.read('loopback.pem'));
+  await assert.rejects(start(dir), /Invalid or expired/);
+  unlinkSync(join(dir, 'transport.pem'));
+  await assert.rejects(start(dir), { code: 'ENOENT' });
+});
+
 test('provisioning is explicit and private, service never reads delivered proofs', async (t) => {
-  const { dir, read, key } = fixture(t);
+  const { dir, read, key, api } = fixture(t);
   assert.throws(() => init(dir), { code: 'EEXIST' });
   assert.notEqual(key('rook'), key('dawn'));
   const proof = key('rook');
@@ -79,7 +132,7 @@ test('provisioning is explicit and private, service never reads delivered proofs
 });
 
 test('two rooms, four individual principals, exact audience and no client-selected membership', async (t) => {
-  const { dir, key } = fixture(t, true);
+  const { dir, key, api } = fixture(t, true);
   const app = await start(dir);
   const { urls } = app;
   const subjects = Object.keys(urls);
@@ -88,7 +141,7 @@ test('two rooms, four individual principals, exact audience and no client-select
     assert.equal((await api(urls.dawn, key('dawn'), 'enter', { profile: profile('Dawn') })).status, 409);
     for (const subject of subjects) {
       const url = urls[subject];
-      assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
+      assert.match(url, /^https:\/\/127\.0\.0\.1:\d+$/);
       assert.equal((await api(url, null, 'state', undefined, { 'X-Subject': subject })).status, 401);
       assert.equal(
         (await api(url, key(subject), 'enter', { profile: profile(subject), seat: 0 })).status,
@@ -135,7 +188,7 @@ test('two rooms, four individual principals, exact audience and no client-select
 });
 
 test('presence never commits progress, closed pair stays closed and the other pair restarts alone', async (t) => {
-  const { dir, key } = fixture(t, true);
+  const { dir, key, api } = fixture(t, true);
   const app = await start(dir);
   const { rook, fern } = app.urls;
   const request = (path, body) => api(rook, key('rook'), path, body);

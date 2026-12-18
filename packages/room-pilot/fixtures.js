@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { createPrivateKey, generateKeyPairSync, X509Certificate } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { verifier } from '../../server/membership.js';
@@ -13,7 +15,7 @@ export function writePrivate(dir, file, data) {
   writeFileSync(join(dir, file), data, { flag: 'wx', mode: 0o600, flush: true });
 }
 
-export function readPrivate(dir, file) {
+function privateText(dir, file) {
   const path = join(dir, file);
   const s = lstatSync(path);
   if (
@@ -23,13 +25,66 @@ export function readPrivate(dir, file) {
     (process.getuid && (s.uid !== process.getuid() || s.mode & 0o077))
   )
     throw Error('Expected private pilot file.');
-  return JSON.parse(readFileSync(path, 'utf8'));
+  return readFileSync(path, 'utf8');
+}
+
+export function readPrivate(dir, file) {
+  return JSON.parse(privateText(dir, file));
+}
+
+// A fresh server leaf per scratch fixture. No CA key, system trust changes,
+// shell, user-supplied OpenSSL flags or private key on the command line.
+function issueLeaf(dir) {
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  writePrivate(dir, 'transport.pem', privateKey.export({ type: 'pkcs8', format: 'pem' }));
+  // Use a standalone config rather than platform-specific defaults, stdin
+  // filename conventions or the newer -addext command-line extension.
+  writePrivate(
+    dir,
+    'loopback.cnf',
+    `[req]
+prompt = no
+distinguished_name = name
+x509_extensions = leaf
+[name]
+CN = Room pilot
+[leaf]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = IP:127.0.0.1
+`,
+  );
+  const result = spawnSync(
+    'openssl',
+    ['req', '-config', 'loopback.cnf', '-new', '-x509', '-key', 'transport.pem', '-sha256', '-days', '2'],
+    { cwd: dir, timeout: 10000 },
+  );
+  if (result.status !== 0) throw Error('OpenSSL required.');
+  writePrivate(dir, 'loopback.pem', result.stdout);
+  transport(dir);
+}
+
+export function transport(dir) {
+  const cert = new X509Certificate(privateText(dir, 'loopback.pem'));
+  const key = privateText(dir, 'transport.pem');
+  const now = Date.now();
+  if (
+    cert.ca ||
+    cert.subjectAltName !== 'IP Address:127.0.0.1' ||
+    !cert.checkPrivateKey(createPrivateKey(key)) ||
+    !cert.verify(cert.publicKey) ||
+    !(cert.validFromDate.getTime() <= now && now < cert.validToDate.getTime())
+  )
+    throw Error('Invalid or expired pilot certificate.');
+  return { key, cert: cert.toString(), minVersion: 'TLSv1.3' };
 }
 
 // Explicit, offline only. Never adopt a supplied room or add a seat on login.
 // Publish the pilot marker last. An interrupted init cannot become a pilot.
 export function init(dir, extra = false) {
   mkdirSync(dir, { mode: 0o700 });
+  issueLeaf(dir);
   const store = openStore(dir, { provision: true });
   const grants = [];
   try {

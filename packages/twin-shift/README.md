@@ -5,6 +5,19 @@ Phantom change](https://github.com/ashlrai/phantom/pull/14518). Rook inspects
 the record. Dawn chooses the track. Each correct pair of decisions files one
 game receipt. A second shift swaps desks and changes the inspection questions.
 
+## Last Ferry · timed rehearsal
+
+Two players can also take the [Last Ferry](ferry/README.md) through five fictional islands.
+It lasts 8 minutes and 20 seconds of active play. Use the same local prerequisites below.
+
+```sh
+npm --prefix packages/twin-shift run ferry
+```
+
+Route finds a safe channel. Inspect matches the bag and sends a flag back.
+Route lands the bag. Keep a steady pace or risk double cargo on a 16-second rush.
+The original public replay and solo commands below remain available.
+
 ## Play
 
 From the repository root, on a system with a graphical display, Node 22+,

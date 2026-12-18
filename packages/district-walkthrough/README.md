@@ -2,6 +2,28 @@
 
 A standalone visitor walkthrough with two local snapshots. Every listing, decision and receipt is fictional. There is no server, import form, persistent storage, invitation delivery, repository lookup or sign-in.
 
+## Optional expedition through Lantern Hill
+
+[Lantern Hill](lantern-hill/README.md) is an independent offline game. In **Upgrade Trials**, trace a ferry delay at the Studio, compare presses at the Forge and spot a collision at the Observatory. Balance three loads, audit your rule on unseen signs and name the new ferry. Only the three pinned Phantom examples come from the public exercise. All routes and costs are synthetic. No repository operation or invitation is connected.
+
+With Node 22 or newer, run this from the **repository root**.
+
+```sh
+node packages/district-walkthrough/lantern-hill/build.mjs --write
+```
+
+Open **`packages/district-walkthrough/Lantern-Hill.html`** and select **Find the delay**. This single file can travel on its own. Move the existing file before rebuilding. No install or server is required.
+
+For checks, run these from the repository root.
+
+```sh
+cd packages/district-walkthrough
+npm run test:lantern
+npm run test:lantern:browser
+```
+
+Only the browser tests need existing Playwright and Chromium. The default visitor build below still produces the two District Window snapshots.
+
 ## Visitor build
 
 Run `node build.mjs` in this directory with Node 22 or later. Open either generated HTML file in a browser. No installation, server or internet connection is needed.

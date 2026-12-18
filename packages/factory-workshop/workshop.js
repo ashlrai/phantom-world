@@ -11,7 +11,7 @@
   ];
   const samples = ['Status dashboard', 'Package tracker', 'Component library'];
   const steps = all('.step');
-  const dialog = $('dialog');
+  const dialog = $('#import-dialog');
   const units = $('#units');
   const scale = $('#scale');
   let stage = 0;
@@ -193,4 +193,76 @@
     }
   };
   preview();
+})();
+
+// The loading bay has no input from the charter, storage or a live factory.
+(() => {
+  'use strict';
+  const get = (id) => document.getElementById(id);
+  const bay = get('bay');
+  const title = get('bay-title');
+  const samples = [
+    { button: 'labels', id: 'PL-04', part: 'Label template', need: 4, found: 3 },
+    { button: 'guide', id: 'IG-07', part: 'Diagram set', need: 7, found: 7 },
+  ];
+  let selected = null;
+
+  function showBay(view, heading) {
+    bay.dataset.view = view;
+    title.textContent = heading;
+    get('jobs').hidden = view !== 'pick';
+    get('slip').hidden = get('repick').hidden = view === 'pick';
+    get('decide').hidden = view !== 'inspect';
+    get('choice-row').hidden = get('receipt').hidden = view !== 'receipt';
+    const descriptions = { pick: 'brief', inspect: 'slip rule', receipt: 'outcome reason slip' };
+    title.setAttribute('aria-describedby', descriptions[view]);
+    if (bay.open) title.focus({ preventScroll: true });
+    bay.scrollTop = 0;
+  }
+
+  function pick() {
+    selected = null;
+    delete bay.dataset.result;
+    showBay('pick', 'Pick a sample job');
+  }
+
+  function inspect(job) {
+    selected = job;
+    delete bay.dataset.result;
+    get('job-name').textContent = get(job.button).textContent;
+    get('job-id').textContent = job.id;
+    get('part').textContent = job.part;
+    get('need').textContent = 'Revision ' + job.need;
+    get('found').textContent = 'Revision ' + job.found;
+    showBay('inspect', 'Check the parts');
+  }
+
+  function decide(move) {
+    if (!selected || bay.dataset.view !== 'inspect') return;
+    const matches = selected.need === selected.found;
+    const moved = move && matches;
+    bay.dataset.result = moved ? 'review' : 'held';
+    get('call').textContent = move ? 'Move to review' : 'Hold';
+    get('outcome').textContent = moved ? 'Parcel in review' : 'Parcel held';
+    if (!matches) {
+      const feedback = move ? 'Gate blocked the move.' : 'Good call.';
+      get('reason').textContent = feedback + ' Revision ' + selected.found + ' is too old for this job.';
+    } else {
+      get('reason').textContent = moved ? 'The revisions match. The gate opened.' :
+        'The revisions match. You chose to keep the parcel here.';
+    }
+    showBay('receipt', 'Sample receipt');
+  }
+
+  get('play-job').onclick = () => {
+    pick();
+    bay.showModal();
+    title.focus();
+  };
+  get('leave').onclick = () => bay.close();
+  for (const job of samples) get(job.button).onclick = () => inspect(job);
+  get('hold').onclick = () => decide(false);
+  get('move').onclick = () => decide(true);
+  get('repick').onclick = pick;
+  get('retry').onclick = () => inspect(selected);
 })();

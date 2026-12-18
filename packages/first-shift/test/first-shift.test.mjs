@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { inflateSync } from 'node:zlib';
 import workshop from '../../factory-workshop/standalone.cjs';
 
 const here = (name) => new URL(name, import.meta.url);
@@ -14,9 +15,11 @@ const build = (path) => execFileSync(process.execPath, [fileURLToPath(here(path)
 const edition = build('../build.mjs');
 const extras = JSON.parse(edition.split('id="pages">')[1].split('</script>')[0]);
 
+const bundledWorkshop = inflateSync(Buffer.from(extras.workshopDeflate, 'base64')).toString('utf8');
+
 test('portable bytes are deterministic and contain the exact sibling editions', () => {
   assert.equal(edition, build('../build.mjs'));
-  assert.equal(extras.workshop, workshop);
+  assert.equal(bundledWorkshop, workshop);
   assert.equal(extras.tape, build('../../shift-tape/build.mjs'));
   assert.equal(Buffer.byteLength(edition) < 150 * 1024, true);
 });
@@ -33,7 +36,7 @@ test('outer policy pins every inline program and stylesheet and disallows connec
   assert.ok(policy.includes("default-src 'none'"));
   assert.ok(policy.includes("connect-src 'none'"));
   assert.ok(policy.includes("form-action 'none'"));
-  for (const page of [edition, extras.tape, extras.workshop]) {
+  for (const page of [edition, extras.tape, bundledWorkshop]) {
     for (const tag of ['style', 'script']) {
       const content = page.split('<' + tag + '>')[1].split('</' + tag + '>')[0];
       const pin = createHash('sha256').update(content).digest('base64');
@@ -81,7 +84,7 @@ test('first visit uses one existing moment and two fixed, isolated source links'
     assert.match(anchor, /rel="noopener noreferrer"/);
     assert.match(anchor, /referrerpolicy="no-referrer"/);
   }
-  assert.doesNotMatch(edition, /\bfetch\(|XMLHttpRequest|WebSocket/);
+  assert.doesNotMatch(edition + bundledWorkshop, /\bfetch\(|XMLHttpRequest|WebSocket/);
 });
 
 test('the build does not accept a target, credentials or a private receipt', () => {

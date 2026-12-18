@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "base": "2aa49635f5398f70ebbd753d0a96acf06e7adeb4",
+  "avatar": {
+    "head": "345fab660ee8c27518cc38157eff87676adbb396",
+    "sha256": "daf1f1b989e4e3f05ab941a429001a437767f0e6fec8283f475774ba52117a91"
+  },
+  "foundry": {
+    "head": "bb454fb6aac91803b9b3159957e1267bda5961c4",
+    "sha256": "e0e5752809a56cecd33a80cbe09cce3acbb16fe4e938209e76d043e63e01c147"
+  },
+  "html": { "bytes": 3826426, "sha256": "6943f542914304a8cf0f24d16a25f54eaf397f4e9fa2a48cc6b2f1809de0752b" }
+}

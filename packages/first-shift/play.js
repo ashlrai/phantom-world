@@ -141,6 +141,20 @@ document.addEventListener('keyup', (event) => {
 });
 window.addEventListener('blur', () => { shiftOnly = false; });
 
+async function openWorkshop(frameElement) {
+  try {
+    const bytes = Uint8Array.from(atob(extras.workshopDeflate), ch => ch.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    const html = await new Response(stream).text();
+    // Back may have removed this particular frame while decoding.
+    if (frameElement.isConnected) frameElement.srcdoc = html;
+  } catch {
+    if (!frameElement.isConnected) return;
+    frameElement.remove();
+    byId('kind').textContent = 'Workshop unavailable in this browser. Return to First Shift.';
+  }
+}
+
 function display(target) {
   const previous = firstShiftNavigation.current;
   firstShiftNavigation.current = target === 'cross' && !signal.cleared ? 'decision' : target;
@@ -158,8 +172,9 @@ function display(target) {
     frameElement.title = tape ? 'Shift Tape' : 'Factory Workshop';
     // Workshop needs local submit events. CSP still blocks navigation by form and all connections.
     frameElement.setAttribute('sandbox', tape ? 'allow-scripts' : 'allow-scripts allow-forms allow-downloads');
-    frameElement.srcdoc = extras[firstShiftNavigation.current];
+    if (tape) frameElement.srcdoc = extras.tape;
     extra.append(frameElement);
+    if (!tape) void openWorkshop(frameElement);
     byId('return').focus();
     return;
   }

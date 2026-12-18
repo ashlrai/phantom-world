@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { deflateSync } from 'node:zlib';
 import { refresh } from '../public-phantom-feed/refresh.mjs';
 import { spectator } from '../public-phantom-feed/spectator.mjs';
 import workshop from '../factory-workshop/standalone.cjs';
@@ -69,7 +70,8 @@ const substitutions = {
   styles: pins('style', css), scripts: pins('script', js), css, js,
   scene: read('crossing.svg'), trials: read('trials.html'), license: read('LICENSE'),
   // These are trusted static sibling editions, never a URL, upload, or user-controlled string.
-  extras: JSON.stringify({ tape, workshop }).replaceAll('<', '\\u003c'),
+  // Keep Workshop byte-exact, including its own CSP. Only its packaging changes.
+  extras: JSON.stringify({ tape, workshopDeflate: deflateSync(workshop).toString('base64') }).replaceAll('<', '\\u003c'),
 };
 const html = read('page.html').replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!Object.hasOwn(substitutions, key)) throw new Error('Unknown build field ' + key);

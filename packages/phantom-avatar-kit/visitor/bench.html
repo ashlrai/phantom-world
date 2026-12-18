@@ -1,0 +1,99 @@
+<section id="press" hidden aria-label="Signal press">
+  <div class="line"><div><small id="shift"></small><h2 id="factoryTitle" tabindex="-1">Signal press</h2></div>
+    <strong id="level"></strong></div>
+  <div id="meeting">
+  <div id="stationPair"></div>
+  <div><div id="crewLine">
+    <span>Player <b id="playerName"></b></span><span>Chief proxy <b id="proxyName"></b></span>
+    <span>Worker <b>Stamp 01</b></span><span>Other visitor · Redacted demo</span>
+  </div>
+  <p id="voice"></p></div>
+  </div>
+  <p>A1 means lane A, sign 1. Sign 1 says Stop and sign 2 says Go. Cutting costs 3 ticks plus 1 for the label. Reuse costs 1 tick.</p>
+  <ol id="tape" aria-label="Pinned work order"></ol>
+  <p id="budget"></p>
+  <div class="bench">
+    <div class="plan">
+      <div id="diagnose">
+        <h3>Find the bottleneck</h3>
+        <p>Each repeat of an exact code is a wasted cut. Which lane repeats more often?</p>
+        <div class="answers">
+          <button data-answer="A">Lane A</button><button data-answer="B">Lane B</button><button data-answer="tie">Tie</button>
+        </div>
+      </div>
+      <div id="build" hidden>
+        <div id="briefing">
+        <h3>Brief the crew</h3>
+        <label for="address">Address to</label>
+        <select id="address" autocomplete="off"><option value="chief">Chief proxy</option><option value="stamp-01">Stamp 01 · Worker</option></select>
+        <label for="draft">Requested outcome</label>
+        <textarea id="draft" rows="2" maxlength="140" autocomplete="off" spellcheck="false"
+          placeholder="What should the crew check?"></textarea>
+        <p>Required for export. Use fictional details only. Notes are plain text and cannot run commands.</p>
+        <div class="answers">
+          <button id="talk" aria-pressed="false" aria-describedby="sample">Hold to talk · demo</button>
+          <button id="stopTalk" hidden>Stop</button>
+          <button id="cancelDraft">Cancel draft</button>
+        </div>
+        <p id="sample">Sample transcript only. No microphone or speech service.</p>
+        <p id="listening" role="status"></p>
+        <div id="workshopExport" hidden>
+          <label for="workshopScope">Workshop scope · Fictional sample</label>
+          <select id="workshopScope" autocomplete="off"><option value="">Choose one sample</option></select>
+          <button id="reviewExport">Review Workshop proposal</button>
+          <div id="exportReview" hidden>
+            <label for="proposalText">Review worker, scope and transcript</label>
+            <textarea id="proposalText" rows="11" readonly autocomplete="off" spellcheck="false"></textarea>
+            <p>Download saves this text to your device. It grants no access and starts no work.</p>
+            <div class="answers">
+              <button id="cancelExport">Cancel review</button>
+              <button id="exportJson">Download JSON</button>
+            </div>
+          </div>
+          <p id="exportStatus" role="status"></p>
+        </div>
+        </div>
+        <div class="parameters">
+          <label>Team goal<select id="goal" autocomplete="off"></select></label>
+          <label>Cap per press<select id="cap" autocomplete="off"></select></label>
+        </div>
+        <label for="rack">Press design</label>
+        <select id="rack" autocomplete="off"></select>
+        <p id="instructions"></p>
+        <button id="run" class="primary">Review proposed move</button>
+        <p id="response" role="status"></p>
+      </div>
+      <p id="hint" role="status"></p>
+    </div>
+    <div id="test">
+        <div id="proposal" hidden>
+          <h3 id="move" tabindex="-1">Review proposed move</h3>
+          <p id="request"></p><p id="why"></p><p id="cost"></p><p id="scope"></p>
+          <div class="answers">
+            <button id="decline">Decline</button><button id="accept">Accept in simulation</button>
+          </div>
+        </div>
+      <div id="comparison">
+      <h3 id="verdict" tabindex="-1">Before you fit a press</h3>
+      <p id="reason">Save ticks without changing a sign, sharing plates across lanes or losing readable labels. Every gate must pass.</p>
+      <div id="results" hidden>
+        <div id="score"></div>
+        <ul id="gates"></ul>
+        <div class="answers" id="decision">
+          <button id="keep">Keep original</button>
+          <button id="fit">Verify &amp; fit</button>
+        </div>
+        <p id="outcome" role="status"></p>
+        <button id="next" hidden></button>
+      </div>
+      </div>
+    </div>
+  </div>
+  <details id="trace" hidden>
+    <summary>Inspect every plate</summary>
+    <table><caption>Printed plates in order · ticks per job</caption>
+      <thead><tr><th>Due</th><th>Original</th><th>Printed</th><th>Cost</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </details>
+</section>

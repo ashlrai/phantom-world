@@ -164,6 +164,9 @@ async function siblings(page) {
   await page.click('#neighbor');
   const workshop = page.frameLocator('iframe[title="Factory Workshop"]');
   const next = workshop.locator('#next');
+  await next.waitFor();
+  const source = await page.locator('iframe[title="Factory Workshop"]').getAttribute('srcdoc');
+  assert.equal(source, require('../factory-workshop/standalone.cjs'));
   await next.click();
   assert.equal(await workshop.locator('#repos input:checked').count(), 0);
   await workshop.locator('#repos label').first().click();
@@ -173,6 +176,20 @@ async function siblings(page) {
   await page.click('#return');
   await page.locator('#home').waitFor();
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+}
+
+async function unavailableWorkshop(browser) {
+  const broken = html.toString().replace(/"workshopDeflate":"[^"]+"/, '"workshopDeflate":"AA=="');
+  const page = await fresh(browser, 320, 568, true, true, false, Buffer.from(broken));
+  await page.tap('#neighbor');
+  await page.getByText(/Workshop unavailable/).waitFor();
+  assert.equal(await page.locator('iframe').count(), 0);
+  await page.tap('#return');
+  await page.locator('#home').waitFor();
+  await page.tap('#moment');
+  assert.equal(await page.locator('#seek').inputValue(), '42');
+  await page.context().close();
+  console.log('PASS unavailable Workshop keeps Back and the public receipt usable');
 }
 
 async function firstVisit(browser, width, height, touch, reduced) {
@@ -273,6 +290,7 @@ async function checkReadings(browser) {
 async function test(browser) {
   console.log('Chromium', browser.version(), 'Playwright', require('playwright/package.json').version, html.length, 'bytes');
   await checkReadings(browser);
+  await unavailableWorkshop(browser);
   await require('./owner-browser.cjs')(browser, fresh);
   const trials = require('./trial-browser.cjs');
   await trials(await fresh(browser, 320, 568, true, true), fits, true);

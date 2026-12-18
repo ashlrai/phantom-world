@@ -1,0 +1,18 @@
+
+#journey { min-height: 100vh; color: #fffaef; background: #030914; }
+#journey p { color: #b4d7e8; }
+#journey iframe { display: block; border: 0; width: 100%; height: calc(100dvh - 98px); min-height: 440px; }
+.lookout, .manifest { width: min(1120px,94%); margin: auto; padding: 16px 0; }
+.lookout { display: flex; gap: 14px; justify-content: space-between; align-items: center; }
+.lookout strong { font-size: 1.25rem; }
+.lookout button { color: #082531; background: #94ead9; flex-shrink: 0; }
+.manifest { overflow-wrap: anywhere; }
+.manifest h2 { font-size: 1.45rem; }
+.manifest p { margin: 8px 0; }
+.manifest summary { color: #8ef2d3; }
+.manifest pre { color: #102538; }
+@media(max-width:540px) {
+  .lookout { font-size: .8rem; gap: 6px; }
+  .lookout strong { font-size: .95rem; }
+  .lookout button { font-size: .85rem; padding: 0 10px; }
+}

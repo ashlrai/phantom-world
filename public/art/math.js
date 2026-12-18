@@ -17,15 +17,16 @@ export function random(seed) {
 }
 export function camera(width, height, lobby, zoom = 1) {
   const compact = width <= 650;
+  const split = !lobby && !compact && height <= 680;
   const eye = lobby ? [2.53, 1.88, 5.73] : [0, 17, 21.5];
   const aim = lobby ? [0, 1.05, 1.7] : [0, .2, 0];
   const forward = norm(sub(aim,eye));
   const right = norm(cross(forward,[0,1,0]));
   const up = cross(right,forward);
-  const cx = width * (lobby && !compact ? .68 : .5);
-  const cy = height * (lobby ? compact ? .19 : .56 : compact ? .44 : .445);
+  const cx = width * (split ? .695 : lobby && !compact ? .68 : .5);
+  const cy = height * (lobby ? compact ? .19 : .56 : compact ? .44 : split ? .518 : .445);
   const focal = zoom * (lobby ? compact ? Math.min(width*.94,height*.45) : Math.min(width*.67,height*1.15)
-    : Math.min(width/(compact ? 18.9 : 21.6), height/16.55) * Math.hypot(...sub(aim,eye)));
+    : Math.min(width/(split ? 35.6 : compact ? 18.9 : 21.6), height/(split ? 16 : 16.55)) * Math.hypot(...sub(aim,eye)));
   return {
     eye, forward, right, up, cx, cy, focal, width, height,
     lens:[2*focal/width,2*focal/height,2*cx/width-1,1-2*cy/height],

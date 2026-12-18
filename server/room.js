@@ -51,7 +51,7 @@ export class Rooms {
     const owner = profile(body.profile);
     const room = {
       observe, players: [], members: [], lastActive: this.now(), mode: body.mode, key: null,
-      step: 0, switchedAt: this.now(), run: 1, misses: 0, events: [], seq: 0, revision: 0, eventId: 0, sent: 0
+      step: 0, paired: [], switchedAt: this.now(), run: 1, misses: 0, events: [], seq: 0, revision: 0, eventId: 0, sent: 0
     };
     if (body.mode === 'duo') {
       room.key = newKey();
@@ -96,6 +96,18 @@ export class Rooms {
     return room.mode === 'duo' ? room.step % 2 : 0;
   }
 
+  support(room) {
+    if (room.mode !== 'duo' || room.step === stations.length) return null;
+    const captain = this.activeSeat(room);
+    const scout = room.players[1-captain];
+    const next = (room.step + 1) % stations.length;
+    return {
+      next,
+      ready: Boolean(room.players[captain]?.online && scout?.online &&
+        distance(scout,stations[next]) <= reach)
+    };
+  }
+
   view(member) {
     const room = member.room;
     const complete = room.step === stations.length;
@@ -106,6 +118,7 @@ export class Rooms {
       game: {
         step: room.step, switchedAt: room.switchedAt, run: room.run, misses: room.misses, complete,
         turn: complete ? null : this.activeSeat(room), prompt: promptFor(room.step),
+        support: this.support(room), paired: [...room.paired],
         score: Math.max(0, 100 * room.step - 20 * room.misses)
       },
       events: room.events,
@@ -214,7 +227,10 @@ export class Rooms {
         check(distance(actor, station) <= reach, 'Move closer to ' + station.name + '.', 409);
         const result = resolveSwitch(room.step, body.choice);
         room.revision++;
-        this.event(room, seat, result.passed ? 'pass' : 'miss', result.message, station.id);
+        const paired = result.passed && this.support(room)?.ready;
+        if (paired) room.paired.push(room.step);
+        this.event(room, seat, result.passed ? 'pass' : 'miss',
+          paired ? 'Linked! ' + result.message : result.message, station.id);
         if (result.passed) { room.step++; room.switchedAt = now; }
         else room.misses++;
         break;
@@ -227,10 +243,36 @@ export class Rooms {
         room.run++;
         room.switchedAt = now;
         room.step = room.misses = 0;
+        room.paired = [];
         room.events = [];
         for (const p of room.players) Object.assign(p, spawn(p, p.seat), { online: p.online });
         this.event(room, seat, 'restart', 'New shift. The rail is waiting.');
         break;
+      case 'leave':
+        exact(body, 'type');
+        check(seat === 1, 'A host must close the room.', 403);
+        this.sessions.delete(member.token);
+        actor.online = false;
+        actor.target = null;
+        for (const stream of member.streams) stream.end();
+        this.event(room, seat, 'departure', actor.name + ' left the room.');
+        break;
+      case 'reopen': {
+        exact(body, 'type');
+        check(seat === 0 && room.mode === 'duo', 'Only the host can reopen a seat.', 403);
+        const guest = room.members[1];
+        check(guest && !guest.actor.online && guest.streams.size===0, 'That seat is not offline.', 409);
+        this.sessions.delete(guest.token);
+        room.players.pop();
+        room.members.pop();
+        // The replacement gets the current puzzle, never earlier conversations.
+        room.events = [];
+        room.revision++;
+        room.key = newKey();
+        this.keys.set(room.key,room);
+        this.event(room,seat,'reopen','The second seat has reopened.');
+        break;
+      }
       case 'close':
         exact(body, 'type');
         check(seat === 0, 'Only the host can close this room.', 403);

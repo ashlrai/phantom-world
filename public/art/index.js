@@ -2,7 +2,7 @@ import { createAtlas } from './atlas.js';
 import { Mesh } from './mesh.js';
 import { camera, clamp, random, mix } from './math.js';
 import { pipeline } from './gl.js';
-import { populate, drawSignals, drawNodes } from './yard.js';
+import { populate, drawSignals, drawNodes, drawCelebration } from './yard.js';
 import { drawOperator, fireflies } from './actors.js';
 import { drawTrain, drawRoute, stopAt } from './rail.js';
 import { stations } from '../map.js';
@@ -37,6 +37,7 @@ function three(gl) {
     drawTrain(dynamic,travel,time,step);
     drawSignals(dynamic,step,time);
     drawNodes(dynamic,frame.observer,time);
+    drawCelebration(dynamic,frame);
     for(const actor of actors) drawOperator(dynamic,actor,time,lobby);
     fireflies(dynamic,time,random(771));
     gpu.scene(cam,shift,step===5,[focus.x,focus.z],dynamic,lights,changed);

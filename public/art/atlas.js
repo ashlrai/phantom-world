@@ -16,9 +16,10 @@ export function createAtlas(canvas) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const compact = w <= 650;
-    cx = w * (lobby && !compact ? .71 : .5);
-    cy = h * (lobby ? compact ? .20 : .5 : compact ? .44 : .46);
-    unit = Math.min(w / (lobby && !compact ? 25 : 18.3), h / (compact ? 20 : 14.4));
+    const split=!lobby && !compact && h<=680;
+    cx = w * (split ? .695 : lobby && !compact ? .71 : .5);
+    cy = h * (lobby ? compact ? .20 : .5 : compact ? .44 : split ? .518 : .46);
+    unit = Math.min(w / (split ? 34.5 : lobby && !compact ? 25 : 18.3), h / (compact ? 20 : split ? 18 : 15.7));
     const bg = ctx.createLinearGradient(0, 0, w * .35, h);
     bg.addColorStop(0, '#0d162e');
     bg.addColorStop(.38, shift ? '#135347' : '#42365d');
@@ -72,6 +73,14 @@ export function createAtlas(canvas) {
       disc(s.x, s.z, .83, color);
       disc(s.x, s.z, .76, '#21304b');
       disc(s.x, s.z, .38 + Math.sin(t * 3) * (i === step ? .06 : 0), color);
+    }
+    if (frame.support?.ready) {
+      const s=stations[frame.support.next];
+      path([stations[step],s],'#8dffdf',.032);
+    }
+    if (step===stations.length) for (let i=0;i<36;i++) {
+      const a=i*2.41+t*.35, r=2.2+(i%9)*.42;
+      disc(Math.cos(a)*r, Math.sin(a)*r,.043+i%3*.02,i%2?'#ffdf9d':'#69f6d1');
     }
     for (const node of frame.observer?.nodes ?? []) {
       const x=node.slot===1?-3.36:3.36;

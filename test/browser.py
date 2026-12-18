@@ -62,7 +62,10 @@ def check(browser, url, captures, atlas, economy):
         player, witness = (a, b) if not i % 2 else (b, a)
         expect(player.locator("#mission small")).to_contain_text("Your switch")
         expect(witness.locator("#mission small")).not_to_contain_text("Your switch")
-        player.locator("#mission .primary").click()
+        if i==0:
+            player.locator("#mission .primary").click()
+        witness.locator("#mission .primary").click()
+        expect(witness.locator("#mission .teamwork")).to_contain_text("Link armed",timeout=9000)
         option = player.get_by_role("button", name=action, exact=True)
         option.wait_for()
         if i == 2:
@@ -86,6 +89,7 @@ def check(browser, url, captures, atlas, economy):
             ["Claim the signal", "Catch the pulse", "Cross the dead zone", "Split the light", "Light the crossing"][i])
     for tab in (a, b):
         expect(tab.locator("#mission")).to_contain_text("480 / 500")
+        expect(tab.locator("#mission")).to_contain_text("Perfect relay")
         expect(tab.locator("#mission h2")).to_have_text("The line is alight")
     shot(a, "chapter")
     a.get_by_role("button", name="Replay", exact=True).click()

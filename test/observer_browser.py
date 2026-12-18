@@ -20,8 +20,9 @@ def main():
                        "import {example} from './fixtures/observation.js';"
                        f"console.log(JSON.stringify(example(Date.now(),{revision},{phase})))"]
             value = json.loads(subprocess.check_output(command,cwd=ROOT))
-            value["claimExecution"]["rows"][0]["worker"] and value["claimExecution"]["rows"][0]["worker"].update(
-                {"lane":"SYNTHETIC_INTERNAL_LANE"})
+            worker=value["claimExecution"]["rows"][0]["worker"]
+            if worker:
+                worker["lane"]="SYNTHETIC_INTERNAL_LANE"
             value["nodes"][0]["snapshot"]["node"]["hostname"]="SYNTHETIC_INTERNAL_HOST"
             tmp=source.with_suffix(".tmp")
             tmp.write_text(json.dumps(value))

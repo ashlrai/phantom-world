@@ -321,3 +321,37 @@ export function drawNodes(m,observer,time) {
     });
   }
 }
+
+// Cosmetic feedback is keyed solely to game outcomes. These sparks and the
+// co-op link are distinct from the observer's node towers.
+export function drawCelebration(m,frame) {
+  const { support,actors,step,time,elapsed,paired }=frame;
+  if (support?.ready && actors.length===2) {
+    const a=actors[step%2], b=actors[1-step%2];
+    for (let i=0;i<16;i++) {
+      const u=(i/16+time*.19)%1;
+      const x=mix(a.x,b.x,u), z=mix(a.z,b.z,u), y=1.48+Math.sin(u*Math.PI)*.76;
+      m.gem(x,y,z,.03,.084,mint,.91,4);
+      m.halo(x,y,z,.36,mint,.5);
+    }
+  }
+  if(step!==stations.length) return;
+  const rand=random(941);
+  for (let i=0;i<5;i++) {
+    const x=(i-2)*3.52;
+    const hue=paired.includes(i)?mint:cream;
+    const a=time*.9+i*2;
+    const height=3.48+.14*Math.sin(a);
+    m.yaw([x,height,-4.36],a,()=>m.gem(0,0,0,.147,.641,hue,1,5));
+    m.halo(x,height,-4.36,1.79,hue,.81);
+  }
+  if(time===0 || elapsed>9) return;
+  for(let i=0;i<132;i++){
+    const t=(elapsed*.29+rand())%1;
+    const x=(rand()-.5)*15, y=(1-t)*7, z=(rand()-.5)*10;
+    const col=[cream,mint,'#ffa6aa','#aaa6e8'][i%4];
+    m.roll([x+Math.sin(6*t+i)*.541,y,z],time*3+i,()=>{
+      m.box(0,0,0,.057,.152,.017,col,.79);
+    });
+  }
+}

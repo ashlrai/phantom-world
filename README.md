@@ -16,10 +16,10 @@ Open **[http://127.0.0.1:4173](http://127.0.0.1:4173)**. Set the `PORT` environm
 
 1. Select **Host a duo**, pick a callsign, outfit and color, then name your chief and choose its shell.
 2. Press **Show seat key**. In an independent browser profile on the same server choose **Join a crew** and enter the single-use key with a different callsign. For one person choose **Play solo** instead.
-3. Walk with WASD or the arrow keys, tap the platform or a station, or press **E** to travel to the current switch. **Shift** opens the evidence. Each builder operates alternate switches. The off-turn player can scout, mark a station and signal the crew.
+3. Walk with WASD or the arrow keys, tap the platform or a station, or press **E** to travel to the current switch. **Shift** opens the evidence. Each builder operates alternate switches. The other player can scout the **next** station, mark a station and signal the crew. Stand at the next station before your partner makes a safe choice to earn a teamwork mark. Pair Crossing with Intake for the fifth mark.
 4. A good decision earns 100 points. An unsafe one costs 20 and keeps the switch in place. Finish at Crossing for up to 500 points. The host can replay or close the room from **Crew**.
 
-Reload the same tab to recover your seat. The browser stores a session capability in session storage. Losing it loses the seat. Rooms stay in memory and expire after 30 minutes without a connected player. Restarting the server clears them.
+Reload the same tab to recover your seat. The browser stores a session capability in session storage. If the second player loses their session, the host can choose **Crew → Replace offline seat**. That revokes the old token and clears earlier signals before the new key becomes usable. Rooms stay in memory and expire after 30 minutes without a connected player. Restarting the server clears them.
 
 Two computers can reach the same loopback server through an existing private, authenticated tunnel. For example, on a second computer with its own pre-authorized SSH access to the host, use `ssh -N -L 127.0.0.1:4173:127.0.0.1:4173 USER@HOST` and open the local URL above. Use a separate SSH account for each person. This build has no public listener, matchmaking, remote identity service or built-in tunnel. The tested setup uses local browser profiles.
 
@@ -41,7 +41,9 @@ Two computers can reach the same loopback server through an existing private, au
 | `npm start -- --observe FILE` | Attach a scoped local export to one observer room. No file paths are accepted from browsers |
 | `npm test` | Run built-in Node tests |
 | `npm run smoke` | Play a full run over authenticated HTTP with two independent clients and a third isolated room |
-| `python3 test/browser.py` | Optional headless browser test with Python Playwright and Chromium. Add `--atlas` for the map |
+| `python3 test/browser.py` | Optional browser test with Python Playwright and Chromium. Use `--atlas` for the map or `--economy` for reduced-resolution 3D |
+| `python3 test/observer_browser.py` | Test file changes and loss across three separate browser profiles |
+| `python3 test/layout.py` | Check control visibility at ten viewport sizes |
 
 See the [observer contract](docs/observer.md) for opt-in fields, signed inputs and freshness. The [architecture notes](docs/architecture.md) explain room boundaries and the renderer interface. The [source notes](docs/provenance.md) document the fixture, visual assets and licensing.
 

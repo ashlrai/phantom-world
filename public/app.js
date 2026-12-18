@@ -42,7 +42,7 @@ const scene = createScene($('yard'));
 const sound = instrument();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let state, token, stop, online = false, mode = 'duo', tint = tints[0];
-let inspected = null;
+let inspected = null, shiftTap = false;
 let latest = 0, dialog = '', messageTimer, prevHud = '', busy = false;
 const keys = new Set();
 const names = [], labels = [], route = [], sprites = [];
@@ -117,6 +117,8 @@ function fillSheet() {
     note('Tap a station or the travel button. Walk with WASD or arrow keys. E travels to the current switch. Each operator takes alternate switches. You can scout ahead or signal a partner while you wait.');
     page.append(el('h3', 'Open Shift'));
     note('Press Shift to inspect the recorded evidence. A missing pulse means unknown. An open check is different from a passed check. Only a matching merge lights the crossing.');
+    page.append(el('h3', 'Pair the switches'));
+    note('Duo bonus · The waiting player can scout the next station. Stay in its circle until the operator makes a safe choice. Pair Crossing with Intake to close the loop. Collect five teamwork marks for a perfect relay.');
     page.append(el('h3', 'Score'));
     note('Each safe switch earns 100 points. A wrong decision costs 20 and leaves the gate closed. Your crew can try again.');
     note('Public replay of Phantom #14518. This room never launches work. Chiefs are local companions. Game actions only change your playthrough.');
@@ -177,6 +179,10 @@ function fillSheet() {
     for (const p of state.players) page.append(row(p.name + (p.seat === state.seat ? ' · You' : ''),
       p.chief + ' / ' + p.shell + ' · ' + (online && p.online ? 'here' : 'offline')));
     if (state.key) page.append(actions(button('Show seat key', () => openSheet('key'))));
+    if (state.seat===0 && state.players[1] && !state.players[1].online && online) {
+      page.append(actions(button('Replace offline seat…',()=>openSheet('reopen'))));
+    }
+    if (state.mode==='duo') page.append(row('Teamwork marks',state.game.paired.length+' / 5'));
     page.append(el('h3', 'Handoffs'));
     for (const e of state.events.slice(-6).reverse()) {
       page.append(row(state.players[e.seat].name, e.message));
@@ -185,13 +191,18 @@ function fillSheet() {
     note('Reload this tab to reconnect. Closing it loses the seat when the browser clears its session.');
     if (state.seat === 0) page.append(actions(button('Close room…', () => openSheet('exit'))));
     else page.append(actions(button('Disconnect…', () => openSheet('exit'))));
+  } else if (dialog === 'reopen') {
+    heading('Crew change','Replace offline seat?');
+    note('This ends the previous second player’s session and clears signal history. The next player inherits the current run and any shared observer feed.');
+    page.append(actions(button('Keep seat',dismiss),button('Reopen seat',async()=>{
+      if(await send({type:'reopen'})) dismiss();
+    })));
   } else if (dialog === 'exit') {
     const host = state.seat === 0;
     heading('Leaving the yard', host ? 'Close this room?' : 'Leave your seat?');
-    note(host ? 'Both seats and this run will be removed.' : 'You will lose your seat. The host can open a new room.');
+    note(host ? 'Both seats and this run will be removed.' : 'This ends your session. The host can reopen this seat.');
     page.append(actions(button('Stay', dismiss), button(host ? 'Close room' : 'Leave room', async () => {
-      if (host) await send({ type:'close' });
-      reset();
+      if (await send({type:host?'close':'leave'})) reset();
     })));
   } else if (dialog === 'signal') {
     heading('Send to crew', 'Signal');
@@ -275,11 +286,12 @@ $('setup').onsubmit = async e => {
   finally { $('enter').disabled = false; }
 };
 async function send(body) {
-  if (!online) return;
-  try { await request('command', body, token); }
+  if (!online) return false;
+  try { await request('command', body, token); return true; }
   catch (e) {
     if (e.status === 401) reset('This room has closed.');
     else toast(e.message);
+    return false;
   }
 }
 function reset(message = '') {
@@ -310,6 +322,7 @@ function snapshot(next) {
   const last = next.events.at(-1);
   const changed = !online || first || latest !== last.id || next.players.some((p,i) => state.players[i]?.online !== p.online);
   state = next; online = true;
+  sprites.length = state.players.length;
   receivedAt=performance.now(); syncMirror();
   if (first) {
     $('entry').hidden = true; $('play').hidden = false; $('crew').hidden = $('lens').hidden = false;
@@ -363,7 +376,7 @@ function updateHud(force = false) {
   const station = target(), me = myActor();
   const near = station && distance(me, station) <= reach;
   const walking = station && me.target && distance(me.target, station) <= reach;
-  const key = [game.step, game.misses, near, !!walking, online].join(':');
+  const key = [game.step, game.misses, near, !!walking, online, game.support?.ready].join(':');
   if (key === prevHud && !force) return;
   prevHud = key;
   $('count').textContent = players.filter(p => p.online && online).length + '/' + (state.mode === 'duo' ? 2 : 1);
@@ -372,6 +385,8 @@ function updateHud(force = false) {
   for (const [i,s] of stations.entries()) {
     const status = game.step === i ? 'now' : game.step > i ? 'done' : 'next';
     labels[i].dataset.state = route[i].dataset.state = status;
+    labels[i].classList.toggle('scout',Boolean(game.support?.next===i && game.turn!==seat));
+    route[i].classList.toggle('paired',game.paired.includes(i));
     labels[i].textContent = (status === 'done' ? '✓ ' : '') + s.name;
   }
   const card = $('mission');
@@ -384,6 +399,7 @@ function updateHud(force = false) {
     card.append(el('small','Chapter complete · ' + game.score + ' / 500'), el('h2','The line is alight'),
       el('p','Your crew got the carrier across. Phantom #14518 merged into master in the public recording.'),
       el('p', game.misses ? game.misses + ' course correction' + (game.misses===1?'':'s') : 'Perfect shift · All five signals read correctly', 'readout'));
+    if (state.mode==='duo') card.append(el('p',game.paired.length===5 ? 'Perfect relay · All five teamwork marks' : game.paired.length+' / 5 teamwork marks', 'readout'));
     const a = actions(button('See receipts', () => openSheet('shift')));
     if (seat === 0) a.append(button('Replay', () => send({ type:'replay', revision:state.revision }), true));
     card.append(a);
@@ -391,14 +407,22 @@ function updateHud(force = false) {
   }
   const mine = seat === game.turn;
   const operator = players[game.turn];
-  card.append(el('small', station.glyph + ' / 05  ·  ' + station.name + '  ·  ' + (mine ? 'Your switch' : operator ? operator.name : 'Seat 2')),
+  card.append(el('small', 'Replay  ·  ' + station.glyph + ' / 05  ·  ' + station.name + '  ·  ' + (mine ? 'Your switch' : operator ? operator.name : 'Seat 2')),
     el('h2', game.prompt.title), el('p', game.prompt.story));
   const f = state.evidence.frames.at(-1);
-  const readout = [ 'Job queued · No start receipt', 'Job active · Matching start', 'Last pulse 61s ago · Limit 60s',
-    'Fast gate passed · Merge missing', 'Merged · ' + f.commit?.slice(0,8) ][game.step];
+  const readout = {
+    queued:'Job queued · No start receipt', running:'Job active · Matching start',
+    unknown:f.age!==undefined ? 'Last pulse '+Math.floor(f.age/1000)+'s ago · Limit 60s' : 'Signal unknown',
+    checked:'Fast gate passed · Merge missing', merged:'Merged · '+f.commit?.slice(0,8), blocked:'Gate blocked'
+  }[f.status] ?? 'Signal unknown';
   card.append(el('p', me.chief + '  /  ' + readout, 'readout'));
   const last = state.events.at(-1);
   if (last.type === 'miss') card.append(el('p', last.message, 'error'));
+  if (mine && game.support && players[1-seat]?.online) {
+    const helper=players[1-seat], place=stations[game.support.next];
+    const message=game.support.ready ? helper.name+' ready at '+place.name+' · Link armed' : helper.name+' can scout '+place.name+' for a teamwork mark.';
+    card.append(el('p',message,'teamwork'));
+  }
   if (mine && near) {
     card.append(actions(...game.prompt.options.map((choice, index) => button(choice, async () => {
       if (busy) return;
@@ -413,8 +437,14 @@ function updateHud(force = false) {
   } else if (!operator) {
     card.append(actions(button('Show second seat key', () => openSheet('key'), true)));
   } else {
-    card.append(el('p', operator.name + (operator.online ? ' has the switch. Scout ahead or send a signal.' : ' is offline. Their seat is reserved.')));
-    card.append(actions(button('Follow to ' + station.name, () => travel(station)), button('Signal', () => openSheet('signal'))));
+    const scout=stations[game.support.next];
+    const text=!operator.online ? operator.name+' is offline. Their seat is reserved.'
+      : game.support.ready ? 'Link armed · Stay here until '+operator.name+' makes a safe choice.'
+      : 'Get to '+scout.name+' before '+operator.name+' switches for a teamwork mark.';
+    card.append(el('p',text,'teamwork'));
+    const go=button(game.support.ready ? 'In position' : 'Scout '+scout.name+' →',()=>travel(scout),true);
+    go.disabled=game.support.ready;
+    card.append(actions(go,button('Signal',()=>openSheet('signal'))));
   }
 }
 
@@ -422,16 +452,21 @@ const keyMap = { KeyA:[-1,0], ArrowLeft:[-1,0], KeyD:[1,0], ArrowRight:[1,0],
   KeyW:[0,-1], ArrowUp:[0,-1], KeyS:[0,1], ArrowDown:[0,1] };
 window.addEventListener('keydown', e => {
   if (!state || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === 'Shift' && !e.repeat) {
-    if (dialog === 'shift') dismiss(); else if (!dialog) openSheet('shift');
+  if (e.key === 'Shift') {
+    if (!e.repeat) shiftTap=true;
     return;
   }
+  shiftTap=false;
   if (dialog || !online) return;
-  if (e.code === 'KeyE' && !e.repeat) travel(target());
+  if (e.code === 'KeyE' && !e.repeat) travel(state.game.turn===state.seat ? target() : stations[state.game.support?.next]);
   if (keyMap[e.code]) { keys.add(e.code); e.preventDefault(); }
 });
 function stopWalk() { if (keys.size) { keys.clear(); send({ type:'halt' }); } }
 window.addEventListener('keyup', e => {
+  if (e.key==='Shift' && shiftTap && state) {
+    if (dialog==='shift') dismiss(); else if (!dialog) openSheet('shift');
+    shiftTap=false;
+  }
   if (keys.delete(e.code) && !keys.size && state && online) send({ type:'halt' });
 });
 window.addEventListener('blur', stopWalk);
@@ -450,8 +485,9 @@ $('yard').addEventListener('click', e => {
 });
 
 function position(node, [x,y]) {
-  node.style.left = Math.round(x) + 'px';
-  node.style.top = Math.round(y) + 'px';
+  const left=Math.round(x)+'px', top=Math.round(y)+'px';
+  if (node.style.left!==left) node.style.left=left;
+  if (node.style.top!==top) node.style.top=top;
 }
 let lastT = 0;
 function draw(ms) {
@@ -467,7 +503,7 @@ function draw(ms) {
     return a;
   }) : [{ ...profile(), x:0, z:1.7, seat:0, online:true, heading:0 }];
   scene.draw({ ...visualState(state,online,observerView), width:innerWidth, height:innerHeight, time:reduced.matches ? 0 : ms / 1000, dt,
-    actors, elapsed:state ? Math.max(0,(roomClock()-state.game.switchedAt)/1000) : 0, lobby:!state, step:state?.game.step ?? 0, shift:dialog === 'shift', online });
+    actors, paired: state?.game.paired ?? [], support:online?state?.game.support:null, elapsed:state ? Math.max(0,(roomClock()-state.game.switchedAt)/1000) : 0, lobby:!state, step:state?.game.step ?? 0, shift:dialog === 'shift', online });
   if (state) {
     for (const [i,s] of stations.entries()) position(labels[i], scene.project(s.x, 1.4, s.z));
     for (const [i,node] of names.entries()) {
@@ -477,7 +513,8 @@ function draw(ms) {
       const near = stations.some(s => distance(actor, s) < 1.38);
       position(node, scene.project(actor.x, near ? -.85 : 1.75, actor.z));
       node.style.color = actor.tint;
-      node.textContent = actor.name + (actor.seat === state.seat ? ' · You' : '');
+      const label=actor.name + (actor.seat === state.seat ? ' · You' : '');
+      if(node.textContent!==label) node.textContent=label;
     }
   }
   requestAnimationFrame(draw);

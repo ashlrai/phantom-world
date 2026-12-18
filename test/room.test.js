@@ -160,3 +160,64 @@ test('Solo has no second seat and completes the same puzzle without a fake partn
   rooms.command(host,{type:'close'});
   assert.throws(()=>rooms.auth(host.token),status(401));
 });
+
+test('Five simultaneous scout links require two connected humans in different positions',()=>{
+  const {rooms,host,guest,stream,other,go}=play();
+  go(guest,1);
+  assert.equal(stream.latest.game.support.ready,true);
+  other.end();
+  assert.equal(stream.latest.game.support.ready,false);
+  const restored=new Stream();
+  rooms.connect(guest,restored);
+  for(const [i,choice] of [0,1,0,1,0].entries()) {
+    const captain=i%2?guest:host, scout=i%2?host:guest;
+    go(captain,i);go(scout,(i+1)%5);
+    assert.equal(stream.latest.game.support.ready,true);
+    rooms.command(captain,{type:'choose',revision:i,choice});
+    assert.equal(stream.latest.game.paired.length,i+1);
+    assert.deepEqual(restored.latest.game.paired,stream.latest.game.paired);
+  }
+  assert.equal(restored.latest.game.score,500);
+  assert.deepEqual(restored.latest.game.paired,[0,1,2,3,4]);
+  assert.equal(restored.latest.evidence.source,'public-replay');
+  rooms.command(host,{type:'replay',revision:5});
+  assert.deepEqual(stream.latest.game.paired,[]);
+});
+
+test('Host recovers an abandoned seat without passing old sessions or conversations to its replacement',()=>{
+  const {rooms,host,guest,stream,other,go}=play();
+  assert.throws(()=>rooms.command(host,{type:'reopen'}),status(409));
+  assert.throws(()=>rooms.command(guest,{type:'reopen'}),status(403));
+  go(host,0);
+  rooms.command(host,{type:'choose',choice:0,revision:0});
+  rooms.command(guest,{type:'signal',sign:'All clear'});
+  other.end();
+  rooms.command(host,{type:'reopen'});
+  assert.throws(()=>rooms.auth(guest.token),status(401));
+  const key=stream.latest.key;
+  assert.ok(key);
+  const fresh=rooms.join({key,profile:{...second,name:'Newcomer',chief:'Mint'}});
+  assert.equal(fresh.state.game.step,1);
+  assert.equal(fresh.state.game.turn,1);
+  assert.doesNotMatch(JSON.stringify(fresh.state),/All clear|Nia|Flare/);
+  const next=rooms.auth(fresh.token);
+  rooms.connect(next,new Stream());
+  rooms.command(next,{type:'leave'});
+  assert.throws(()=>rooms.auth(next.token),status(401));
+  assert.equal(stream.latest.players[1].online,false);
+});
+
+test('Host may claim the game route before a second player arrives',()=>{
+  const rooms=new Rooms();
+  const first=rooms.create({profile,mode:'duo'});
+  const host=rooms.auth(first.token), stream=new Stream();
+  rooms.connect(host,stream);
+  Object.assign(host.actor,{x:stations[0].x,z:stations[0].z});
+  rooms.command(host,{type:'choose',revision:0,choice:0});
+  assert.equal(stream.latest.game.turn,1);
+  assert.equal(stream.latest.game.support.ready,false);
+  assert.equal(stream.latest.key,first.state.key);
+  const secondSeat=rooms.join({profile:second,key:stream.latest.key});
+  assert.equal(secondSeat.state.game.step,1);
+  assert.equal(secondSeat.state.game.turn,1);
+});

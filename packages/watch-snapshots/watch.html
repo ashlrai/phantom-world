@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JS_HASH'; style-src 'sha256-CSS_HASH'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>First Shift • The Receipt Line</title>
+<style>/*CSS*/</style>
+<main>
+<header>
+<div class="brand"><svg width="40" height="36" viewBox="0 0 44 40" fill="currentColor" aria-hidden="true"><path d="m1 6 17 0 6 7-6 7zm7 13 7 0 5 5-4 5zM19 31 37 5h7L24 36Z"/></svg>PHANTOM WORLD</div>
+<span class="offline">Offline · No live input</span>
+</header>
+<div class="intro"><div><small>FIRST SHIFT &nbsp; / &nbsp; WATCH ONLY</small><h1>The Receipt Line</h1></div>
+<div class="selects">
+<label>Edition <select id="edition" disabled><option value="history">Historical · GitHub</option><option value="synthetic">Synthetic simulation</option></select></label>
+<span id="resume">Preparing archive…</span></div></div>
+<div class="layout">
+<section class="player" aria-label="Spectator player">
+<div class="picture">
+<svg class="landscape" viewBox="0 0 900 506" aria-hidden="true">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171745"/><stop offset=".44" stop-color="#6453ad"/><stop offset=".77" stop-color="#fb9fb4"/><stop offset="1" stop-color="#ffdb93"/></linearGradient>
+  <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#a7f7ff" stop-opacity="0"/><stop offset="1" stop-color="#75ffe4" stop-opacity=".7"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#ffd6ad" stop-opacity=".8"/><stop offset="1" stop-color="#fca6ce" stop-opacity="0"/></radialGradient>
+  <pattern id="stars" width="181" height="117" patternUnits="userSpaceOnUse"><path d="M92 6v8m-4-4h8M8 57v5m-2-2h4" stroke="#ffeeed"/><path d="M23 17h2M78 77h2m-32 25h2M157 40h2M110 49h1M120 108h1M35 39h1" stroke="#ffebcc" stroke-width="2"/></pattern>
+  <pattern id="lights" width="13" height="15" patternUnits="userSpaceOnUse"><path d="M2 3h5v6H2Z" fill="#ffcf94"/></pattern>
+  <g id="tower"><path fill="#3e3776" d="M0 0h40v175H0Z"/><path fill="#574890" d="M4-9h31v9H4ZM29-42h2V0h-2Z"/><path fill="url(#lights)" d="M6 9h28v108H6Z"/><path fill="#312d68" d="M31 0h9v175h-9Z"/></g>
+  <g id="cloud" fill="#ffd3cc" opacity=".42"><ellipse rx="120" ry="5"/><ellipse cx="-17" cy="-8" rx="69" ry="9"/><ellipse cx="-32" cy="-16" rx="35" ry="11"/></g>
+  <g id="cube">
+    <path fill="#91edeb" d="m0-31 48 24-48 24-48-24Z"/>
+    <path fill="#238ab6" d="m-48-7 48 24v51l-48-24Z"/>
+    <path fill="#184570" d="m48-7-48 24v51l48-24Z"/>
+    <path fill="none" stroke="#aefff0" stroke-width="3" d="m0-31 48 24v51L0 68l-48-24V-7Zm0 99V17l48-24M0 17-48-7"/>
+    <path fill="#d8fff0" d="m-29-17 9-5L28 3v21l-9 5V7Z"/>
+    <path fill="#15406b" d="m-38 10 24 12v9l-24-12Z"/>
+  </g>
+  <g id="pier">
+    <path fill="#242149" d="m-80 0 160-3-24 165-56 35-54-33Z"/>
+    <path fill="#493e80" d="m-77 5 77 30v151l-54-24Z"/>
+    <path fill="#ff997d" d="m-70 38 11 6 12 82-12-6zm18 9 10 6 10 83-10-6Z"/>
+    <path fill="#221d4a" d="M-107 0v26L0 79l107-54V0Z"/>
+    <path fill="#eb806d" d="M-107 6v9L0 68l107-54V6L0 59Z"/>
+    <path fill="#7970bf" stroke="#b6a1ef" stroke-width="3" d="M-107 0 0-53 107 0 0 53Z"/>
+    <path fill="#242851" d="M-76 0 0-38 76 0 0 38Z"/>
+    <path fill="none" stroke="#ffdc98" stroke-width="4" d="M-64 0 0-32 64 0 0 32Z"/>
+  </g>
+  <g id="track"><path fill="#28204e" d="M0 0h270v27H0Z"/><path fill="#9686d7" d="M0 0h264l26-14H26Z"/><path stroke="#ffc181" stroke-width="4" d="M0 6h266"/><path stroke="#5c468b" stroke-width="8" stroke-dasharray="13 6" d="M0 18h270"/></g>
+  <g id="post"><path stroke="#2d275d" stroke-width="7" d="M0 0v-112"/><path stroke="#ffc890" stroke-width="3" d="M0-41v-60"/><path fill="#191e4c" d="M-13-123h26v31h-26Z"/><path fill="#ffce8c" d="M-8-118H8v20H-8Z"/><circle cy="-109" r="31" fill="url(#halo)" opacity=".68"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h900v506H0Z"/>
+<path fill="url(#stars)" d="M0 0h900v250H0Z"/>
+<circle cx="680" cy="148" r="185" fill="url(#halo)"/><circle cx="680" cy="148" r="76" fill="#ffdbab"/>
+<path stroke="#f89bac" stroke-width="4" d="M591 175h175m-164 10h163m-165 11h173"/>
+<use href="#cloud" transform="translate(186 167)"/><use href="#cloud" transform="translate(755 192)"/>
+<path fill="#8d6ab3" d="M0 254 92 183l40 19 71-74 90 94 35-16 102 79 91-39 64-74 77 68 94-67 144 92v225H0Z"/>
+<path fill="#c798cc" d="m204 128 88 94-57-34-10 9-31-25-29 9Z"/>
+<g opacity=".88"><use href="#tower" x="6" y="187"/><use href="#tower" x="51" y="217"/><use href="#tower" x="124" y="245"/><use href="#tower" x="263" y="240"/><use href="#tower" x="318" y="203"/><use href="#tower" x="533" y="236"/><use href="#tower" x="595" y="245"/><use href="#tower" x="773" y="210"/><use href="#tower" x="816" y="160"/><use href="#tower" x="858" y="216"/></g>
+<use href="#cloud" transform="translate(430 247) scale(1.7)"/>
+<path fill="#44347a" d="M0 310 900 328v178H0Z"/>
+<g stroke="#282557" stroke-width="3" fill="none"><path d="M0 98Q212 284 453 110T900 114M0 120Q241 306 453 118T900 140"/></g>
+<use href="#post" transform="translate(210 293)"/><use href="#post" transform="translate(730 297)"/>
+<use href="#track" transform="translate(-80 338) skewY(-13)"/><use href="#track" transform="translate(181 285) skewY(10)"/>
+<use href="#track" transform="translate(450 334) skewY(-11)"/><use href="#track" transform="translate(721 284) skewY(12)"/>
+<use href="#pier" transform="translate(166 277) scale(.78)"/><use href="#pier" transform="translate(720 276) scale(.8)"/>
+<use href="#pier" transform="translate(450 304) scale(1.28)"/>
+<path fill="url(#beam)" d="m391 87-9 215 68 34 68-34-9-215Z"/>
+<use href="#cube" transform="translate(164 232) scale(.62)"/><use href="#cube" transform="translate(724 231) scale(.62)"/>
+<g id="parcel"><use href="#cube" transform="translate(450 165) scale(1.28)"/></g>
+<g fill="none" stroke="#fff9d4" stroke-width="3"><path d="M353 152v-20h20m154 0h20v20m0 82v20h-20m-154 0h-20v-20"/></g>
+</svg>
+<div class="badges"><span id="mode">Offline</span><span id="clock">Synthetic clock</span></div>
+<div class="caption"><small id="legend">ILLUSTRATION / HISTORICAL REPLAY</small><h2 id="title" tabindex="-1">Opening archive</h2><p id="story">No live source is connected.</p></div>
+</div>
+<div class="transport">
+<div class="tools"><button id="play" disabled>Play</button><output id="elapsed">00:00 / 01:12</output><button id="follow" disabled>Follow simulation</button></div>
+<label for="seek" class="sr">Scrub the complete offline archive. Seeking pauses in replay.</label>
+<input id="seek" type="range" min="0" max="72" step="1" value="0" disabled>
+<nav id="cuts" aria-label="Jump to replay chapter"></nav>
+<p class="hint">Drag to replay · Space pauses · ← → 5 seconds · <span id="shortcut">Time is compressed</span></p>
+</div>
+</section>
+<aside>
+<div class="heading"><h2>Evidence</h2><span id="count">0 receipts</span></div>
+<section id="status" aria-live="polite" aria-atomic="true">
+<strong id="health">Current state unknown</strong><p id="last">No receipt available</p>
+</section>
+<dl id="meta"></dl>
+<details id="sources" hidden><summary>Full SHA and source URLs</summary><div id="pins"></div></details>
+<div class="jump"><label for="destination">Jump to receipt</label><div><select id="destination"></select><button id="jump">Go</button></div></div>
+<div class="heading"><h3>Receipt timeline</h3><span>UTC</span></div>
+<ol id="history"></ol>
+</aside>
+</div>
+<footer>Local archive and simulation &nbsp; / &nbsp; No account, room or agent access <button id="reset">Clear resume point</button></footer>
+<noscript>This offline reader requires JavaScript and Web Crypto.</noscript>
+</main>
+<script>/*JS*/</script>
+</html>

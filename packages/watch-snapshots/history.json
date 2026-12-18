@@ -1,0 +1,50 @@
+{
+  "schema": "watch.public-history.v1",
+  "base": "2be8b31161a9352c9b2b1ca6bdc07cfd8a669279",
+  "ci": {
+    "url": "https://api.github.com/repos/ashlrai/phantom/actions/runs/50177037388/attempts/1/jobs",
+    "capturedAt": "2026-12-18T02:49:07Z",
+    "data": {
+      "id": 154739757937,
+      "run_id": 50177037388,
+      "run_attempt": 1,
+      "head_sha": "41d43461d7242b1d9e868a9ac1b7e9cb8786962d",
+      "url": "https://api.github.com/repos/ashlrai/phantom/actions/jobs/154739757937",
+      "html_url": "https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937",
+      "check_run_url": "https://api.github.com/repos/ashlrai/phantom/check-runs/154739757937",
+      "run_url": "https://api.github.com/repos/ashlrai/phantom/actions/runs/50177037388",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-17T22:50:44Z",
+      "started_at": "2026-12-17T22:51:02Z",
+      "completed_at": "2026-12-17T22:53:05Z"
+    }
+  },
+  "release": {
+    "url": "https://api.github.com/repos/ashlrai/phantom/releases/latest",
+    "capturedAt": "2026-12-18T02:48:27Z",
+    "data": {
+      "id": 485865804,
+      "url": "https://api.github.com/repos/ashlrai/phantom/releases/485865804",
+      "html_url": "https://github.com/ashlrai/phantom/releases/tag/v4.0.10",
+      "tag_name": "v4.0.10",
+      "draft": false,
+      "prerelease": false,
+      "created_at": "2026-12-17T04:47:00Z",
+      "published_at": "2026-12-17T05:50:36Z"
+    }
+  },
+  "confirmation": {
+    "url": "https://api.github.com/repos/ashlrai/phantom/releases/485865804",
+    "capturedAt": "2026-12-18T02:48:38Z"
+  },
+  "tag": {
+    "url": "https://api.github.com/repos/ashlrai/phantom/git/ref/tags/v4.0.10",
+    "capturedAt": "2026-12-18T02:49:06Z",
+    "ref": "refs/tags/v4.0.10",
+    "object": {
+      "sha": "a87ee221c8f3daa4617209c5b5d7610525e015b4",
+      "type": "commit"
+    }
+  }
+}

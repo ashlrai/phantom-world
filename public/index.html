@@ -20,7 +20,7 @@
       <div id="tray">
         <button id="crew" hidden>Crew <span id="count"></span></button>
         <button id="lens" aria-label="Shift evidence" hidden>Shift <kbd>⇧</kbd></button>
-        <button id="sound" aria-label="Toggle sound" aria-pressed="false" title="Sound">
+        <button id="sound" aria-label="Toggle sound" aria-pressed="false" title="Enable sound">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9h4l5-4v14l-5-4H4Z" />
             <path class="off" d="m17 10 5 5m0-5-5 5" />
@@ -103,6 +103,7 @@
     <div id="toast" role="status" aria-live="polite" hidden></div>
     <dialog id="sheet" class="glass" aria-labelledby="sheetTitle">
       <button id="dismiss" aria-label="Close">×</button>
+      <div id="sheetCue" class="sound-caption" role="status" aria-live="polite"></div>
       <section id="content"></section>
     </dialog>
     <noscript>Enable JavaScript to enter the Switchyard.</noscript>

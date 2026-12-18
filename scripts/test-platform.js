@@ -15,6 +15,7 @@ const suites = [
   ['Signal Crew assets', '../packages/phantom-avatar-kit/test/'],
   ['Avatar Workshop', '../packages/phantom-avatar-kit/duo/'],
   ['Factory Workshop', '../packages/factory-workshop/test/'],
+  ['Room pilot', '../packages/room-pilot/test/'],
 ];
 
 for (const [name, relative] of suites) {

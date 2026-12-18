@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Factory Workshop · Phantom World</title>
+  <link rel="stylesheet" href="workshop.css">
+  <script defer src="charter.js"></script>
+  <script defer src="workshop.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="bug" viewBox="0 0 24 24"><rect x="6.5" y="8" width="11" height="13" rx="5.5"/><path d="M9 8V6a3 3 0 0 1 6 0v2M8 2l2 2m6-2-2 2M2 7l2 3h3m15-3-2 3h-3M2 14h4m12 0h4M2 21l2-3h3m15 3-2-3h-3m-5-5v8"/></symbol>
+      <symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 2.5 7.5v10L12 23l9.5-5.5v-10zM2.5 7.5 12 13l9.5-5.5M12 13v10M7 5l9.5 5.5"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></symbol>
+      <symbol id="repo" viewBox="0 0 24 24"><path d="M20 21V3H6q-3 0-3 3v12q0 3 3 3h1m10 0h3M3 19q0-3 3-3h14m-10 0v6l2-2 2 2v-6M7 7h6"/></symbol>
+      <symbol id="import" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m5-5-5 5-5-5"/></symbol>
+      <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6"/></symbol>
+    </defs>
+  </svg>
+  <header><div class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 48 44" aria-hidden="true"><path fill="#142f33" d="M1 41V17L16 9v9l14-8v8l5-2 1-13h8l2 38z"/><path stroke="#ffb057" stroke-width="5" d="M9 26v7m10-7v7m10-7v7m10-7v7"/></svg>
+      <div><span class="mono"><span>Phantom World</span><span>Local simulation</span></span><h1>Factory Workshop</h1></div>
+    </div>
+    <div class="local mono"><i></i>Local simulation</div>
+    <button id="load" aria-label="Import charter" class="outline"><svg aria-hidden="true"><use href="#import"/></svg>Import<span> charter</span></button>
+  </div></header>
+
+  <noscript>Enable JavaScript to use the local simulation.</noscript>
+  <main>
+    <section class="setup" aria-label="Workshop setup">
+      <ol aria-label="Setup progress">
+        <li aria-current="step"><b>1</b>Goal</li>
+        <li><b>2</b>Repos</li>
+        <li><b>3</b>Compute</li>
+        <li><b>4</b>Review</li>
+      </ol>
+      <form id="setup" novalidate autocomplete="off">
+        <section class="step">
+          <h2 tabindex="-1">Choose a goal</h2>
+          <p>What should your software factory work on first?</p>
+          <fieldset id="goals"><legend class="sr">Factory goal</legend></fieldset>
+        </section>
+        <section class="step" hidden>
+          <h2 tabindex="-1">Enroll repositories</h2>
+          <p>Pick one or more fictional samples. Only checked repositories appear in your charter.</p>
+          <fieldset id="repos"><legend class="sr">Enrolled sample repositories</legend></fieldset>
+        </section>
+        <section class="step" hidden>
+          <h2 tabindex="-1">Reserve compute</h2>
+          <p>Set a simulated budget shared across enrolled repositories. No hardware or money is reserved.</p>
+          <div class="meter">
+            <label for="units">Simulation units</label>
+            <div class="counter">
+              <button type="button" id="less" aria-label="Decrease by one">−</button>
+              <input id="units" type="text" inputmode="numeric" value="40" aria-describedby="hint">
+              <button type="button" id="more" aria-label="Increase by one">+</button>
+            </div>
+            <input id="scale" aria-label="Simulation units slider" type="range" min="1" max="100" value="40">
+            <div class="ends mono"><span>1</span><span>100</span></div>
+            <p id="hint">Choose a whole number from 1 to 100.</p>
+          </div>
+        </section>
+        <section class="step" hidden>
+          <h2 tabindex="-1">Review your charter</h2>
+          <p>This charter describes your setup. It grants no permissions and runs nothing.</p>
+          <h3>Approval preview</h3>
+          <dl class="policy">
+            <div><dt>Read fictional samples</dt><dd>Local preview</dd></div>
+            <div><dt>Change code or open a pull request</dt><dd>Approval required</dd></div>
+            <div><dt>Merge, publish or deploy</dt><dd>Approval required</dd></div>
+            <div><dt>Use other repos or exceed budget</dt><dd>Blocked</dd></div>
+          </dl>
+          <details><summary>View charter JSON · v1</summary><pre id="json"></pre></details>
+        </section>
+        <p class="error" id="error" role="alert"></p>
+        <div class="actions">
+          <button id="back" class="plain" type="button" hidden><svg aria-hidden="true"><use href="#arrow"/></svg>Back</button>
+          <button class="primary" id="next"><span>Continue</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+        <div id="status" role="status"></div>
+      </form>
+    </section>
+    <aside aria-label="Your factory">
+      <div class="diagram">
+        <div class="caption mono"><span>Factory floor</span><span>Fig. 01</span></div>
+        <svg class="floor" viewBox="0 0 600 395" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+             stroke="#17383c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="#fff8dc">
+          <defs>
+            <path id="cloud" d="M0 0h60c11 0 12-14 1-15h-5c2-12-11-19-20-11-7-21-34-14-31 4C-9-22-13 0 0 0Z"/>
+            <g id="stack">
+              <path d="M-15 0l4-83h22l4 83Q0 11-15 0" fill="#f57948"/>
+              <path d="M-13-30q13 6 26 0l-1-16q-12 5-24 0zM-12-60q12 5 24 0l-1-15q-11 4-22 0z"/>
+              <path d="M4-81V4l11-4-4-81" fill="#17383c" opacity=".22" stroke="none"/>
+              <path d="M-14-88v8q14 6 28 0v-8" fill="#68aeaa"/>
+              <ellipse cy="-88" rx="14" ry="4"/><ellipse cy="-88" rx="8" ry="1.5" fill="#17383c"/>
+            </g>
+            <g id="fir">
+              <ellipse cy="1" rx="14" ry="5" fill="#9ec8b4" stroke="none"/>
+              <path d="M0 0v-19" stroke-width="4"/>
+              <path d="M0-51-13-15Q0-5 13-15Z" fill="#55a98e"/>
+              <path d="M0-48v37l12-4" fill="#287777" stroke="none"/>
+            </g>
+            <g id="tooth">
+              <path d="M0 0 0-20 45 22.5Z" fill="#f7b356"/>
+              <path d="M0-20 96-68 141-25.5 45 22.5Z" fill="#468e91"/>
+              <path d="M0-20 96-68v20L0 0Z" fill="#b4eee2"/>
+              <path d="M24-32v20m24-32v20m24-32v20M0-22l96-48" fill="none"/>
+              <path d="M14-6.8l96-48m-81 62.2 96-48" stroke="#87ccc1" stroke-width="1.4"/>
+            </g>
+            <g id="window" fill="#305960">
+              <rect width="32" height="24" rx="1"/>
+              <path d="M3 3h26v9H3Z" fill="#8ad8d1" stroke="none"/>
+              <path d="M16 1v22M0 12h32M-2 25h36"/>
+            </g>
+            <g id="box">
+              <path d="M-15 0V-20l15-7 15 7V0L0 7Z" fill="#f5b451"/>
+              <path d="M0 7v-20l15-7V0Z" fill="#dc7845"/>
+              <path d="M-15-20 0-13l15-7-15-7Z"/>
+              <path d="M-6-24 8-17v6M-11-6l6 3" fill="none"/>
+            </g>
+            <g id="post">
+              <path d="M-3 0v-15h6V0Z" fill="#ffae48"/><path d="M-3-9h6"/>
+            </g>
+            <pattern id="stripe" width="12" height="12" patternUnits="userSpaceOnUse">
+              <path d="M0 12 12 0M-6 6 6-6m0 24L18 6" stroke-width="5"/>
+            </pattern>
+          </defs>
+          <!-- A raised, gridded site plan -->
+          <g stroke="#548f8a" stroke-width="1.4" fill="none">
+            <path d="m30 193 270 135 270-135M30 215l270 135 270-135M62 174 300 55l238 119" stroke-dasharray="5 6"/>
+            <path d="M52 234v12m-6-6h12m486-6v12m-6-6h12M110 84v12m-6-6h12m375 2v12m-6-6h12"/>
+          </g>
+          <use href="#cloud" transform="translate(139 81) scale(.75)" stroke="#72a79d" fill="#f8ffef"/>
+          <use href="#cloud" transform="translate(449 127) scale(.6)" stroke="#72a79d" fill="#f8ffef"/>
+          <path d="M52 236 300 360 548 236" stroke="#77ada6" stroke-width="11" opacity=".5"/>
+          <path d="M52 226v13l248 124 248-124v-13Z" fill="#29545a"/>
+          <path d="M52 226v10l248 124v-10" fill="#70ada8"/>
+          <path d="M52 226 300 102 548 226 300 350Z" fill="#f5e8c7"/>
+          <path d="M70 226 300 111 530 226 300 341Z" stroke="#c9bb9c" fill="none"/>
+          <path d="m90 227 66-33 222-46 127 68-104 52-55-9-80 41-100-50Z" stroke="none" fill="#c5c3a4"/>
+          <use href="#fir" x="119" y="209"/><use href="#fir" transform="translate(96 221) scale(.7)"/>
+          <use href="#fir" x="491" y="220"/><use href="#fir" transform="translate(468 234) scale(.7)"/>
+          <g id="steam" transform="translate(24 0)" fill="#fffef4" stroke="#61948f" stroke-width="1.8">
+            <path d="M337 32c-13-3-15-13-7-17 0-11 18-17 24-4 13-3 19 11 7 16h-15c-5 0-5 8-9 5Z"/>
+            <path d="M371 61c-13-12 1-21 10-18 6-17 28-13 28 0 13-3 19 11 7 14h-33q-5 0-12 4Z"/>
+          </g>
+          <use href="#stack" x="359" y="132"/>
+          <use href="#stack" transform="translate(395 155) scale(.91)"/>
+          <!-- Sawtooth assembly hall -->
+          <g transform="translate(171 116)">
+            <path d="M0 0 136 68v85L0 85Z" fill="#ffc063"/>
+            <path d="M136 68 232 20v85l-96 48Z" fill="#e18a4c"/>
+            <use href="#tooth"/><use href="#tooth" x="45" y="22.5"/><use href="#tooth" x="90" y="45"/>
+            <path d="M-2 0 135 68l99-50M-2 76l138 69 96-48" fill="none" stroke-width="5"/>
+            <g transform="matrix(1 .5 0 1 0 0)">
+              <use href="#window" x="8" y="10"/><use href="#window" x="52" y="10"/><use href="#window" x="96" y="10"/>
+              <path d="M0 42h136M46 42v35m47-35v35" stroke="#a15b37" stroke-width="1.8"/>
+              <rect x="8" y="51" width="30" height="25" fill="#66ada0"/>
+              <path d="M13 57h20m-20 6h20m-20 6h20"/>
+              <rect x="101" y="48" width="25" height="28" rx="1" fill="#315b60"/>
+              <path d="M106 54h15v8h-15Z" fill="#bde6d8"/>
+              <rect x="50" y="41" width="38" height="36" rx="4"/>
+              <g fill="none" stroke-width="2">
+                <use id="emblem" href="#bug" x="56" y="46" width="26" height="26"/>
+              </g>
+            </g>
+            <g transform="matrix(1 -.5 0 1 136 68)">
+              <use href="#window" x="8" y="11"/><use href="#window" x="54" y="11"/>
+              <path d="M0 41h96"/>
+            </g>
+          </g>
+          <!-- Signal pennant and rooftop service pipes -->
+          <path d="M226 68V21" stroke-width="3"/><path d="M226 23q15 5 35 1l-7 9 7 8q-19 5-35-1Z" fill="#ff7244"/>
+          <circle cx="226" cy="21" r="3"/>
+          <path d="M397 168v-17l20 10v30h29v15" fill="none" stroke-width="10"/>
+          <path d="M397 168v-17l20 10v30h29v15" fill="none" stroke="#7db9af" stroke-width="5"/>
+          <!-- Generator -->
+          <g transform="translate(411 202)">
+            <path d="M0 0v34l35 18 22-11V7Z" fill="#448889"/>
+            <path d="M0 0l22-11L57 7 35 18Z" fill="#99d5c8"/>
+            <path d="M35 18v34M42 20l9-5m-9 12 9-5m-9 12 9-5"/>
+          </g>
+          <!-- Loading bay -->
+          <path d="M311 219v52l50 25 73-36v-52Z" fill="#4d9995"/>
+          <path d="M311 219v52l50 25v-52Z" fill="#85c8b8"/>
+          <path d="M308 214v8l53 27 76-38v-8Z" fill="#346168"/>
+          <path d="M308 214l53 27 76-38-53-27Z" fill="#afe0cd"/>
+          <path d="M325 214l59-29 36 18-59 30Z" fill="#77b6ac"/>
+          <path d="M318 235v39l36 18v-39Z" fill="#17383c"/>
+          <g transform="matrix(1 -.5 0 1 361 253)">
+            <use href="#window" x="7" y="5"/><path d="M48 9h17m-17 6h17m-17 6h17m-17 6h17"/>
+          </g>
+          <path d="M318 235l36 18v8l-36-18Z" fill="#f6ba59"/>
+          <path d="M318 235l36 18v8l-36-18Z" fill="url(#stripe)"/>
+          <!-- Belt and enrolled cargo -->
+          <path d="M226 307v9l38 19 90-45v-9Z" fill="#40767a"/>
+          <path d="M226 307l90-45 38 19-90 45Z" fill="#96bbb1"/>
+          <path d="M237 302l37 18m-25-24 37 18m-25-24 37 18m-25-24 37 18m-25-24 37 18m-25-24 37 18m-25-24 37 18" stroke="#356165"/>
+          <path d="M264 326v9m15-13 4-2m8-4 4-2m8-4 4-2" stroke="#e9c071"/>
+          <g id="cargo"><use href="#box" x="322" y="273"/><use href="#box" x="292" y="288"/><use href="#box" x="262" y="303"/></g>
+          <!-- Storage drum and utility meter -->
+          <g transform="translate(155 243)">
+            <path d="M-25 0v-63h50V0C25 17-25 17-25 0" fill="#6eb8ae"/>
+            <path d="M-15 10v-64h10v66" stroke="none" fill="#9ed9c9"/>
+            <path d="M-25-18c0 18 50 18 50 0v-23c0 18-50 18-50 0Z"/>
+            <ellipse cy="-63" rx="25" ry="12"/>
+            <ellipse cy="-64" rx="15" ry="6" fill="#83b3a3"/>
+            <path d="M-8-66v-8H8v8q-8 5-16 0" fill="#48797a"/>
+            <ellipse cy="-74" rx="8" ry="3"/>
+            <path d="M18-14v21l38 19v-9" stroke-width="9" fill="none"/>
+            <path d="M18-14v21l38 19v-9" stroke-width="4.5" stroke="#ffb14f" fill="none"/>
+          </g>
+          <g transform="translate(196 249)">
+            <path d="M0 0v17l35 18 16-8V9Z" fill="#46847f"/>
+            <path d="M0 0l16-8 35 17-16 9Z" fill="#b1d6c6"/>
+            <path d="M35 18v17"/>
+            <g id="cells" transform="skewY(26.565)" fill="#325357" stroke-width="1.2">
+              <rect x="3" y="3" width="5" height="11"/><rect x="9" y="3" width="5" height="11"/>
+              <rect x="15" y="3" width="5" height="11"/><rect x="21" y="3" width="5" height="11"/>
+              <rect x="27" y="3" width="5" height="11"/>
+            </g>
+          </g>
+          <use href="#post" x="301" y="272"/><use href="#post" x="374" y="301"/><use href="#post" x="411" y="283"/>
+          <path d="M321 327l33-16m-18 19 33-16" stroke="#b6aa8f" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="ticket">
+        <div class="ticket-title"><h3>Factory charter</h3><span id="tag" class="mono">Draft</span></div>
+        <dl id="summary">
+          <div><dt>Goal</dt><dd id="chosen"></dd></div>
+          <div><dt>Repositories</dt><dd id="scope"></dd></div>
+          <div><dt>Compute</dt><dd id="budget"></dd></div>
+        </dl>
+      </div>
+    </aside>
+  </main>
+  <footer><svg aria-hidden="true"><use href="#shield"/></svg>Simulation only. No repository access, real spending or code execution.</footer>
+  <dialog aria-labelledby="import-title">
+    <button type="button" class="plain" id="close" aria-label="Close">×</button>
+    <h2 id="import-title">Import charter</h2>
+    <p>Preview a v1 description before replacing your draft. Confirming enrolls only the listed samples and grants no access.</p>
+    <label for="source">Choose a JSON file up to 4 KiB</label>
+    <input id="source" type="file" accept=".json,application/json">
+    <label for="paste">Or paste charter JSON</label>
+    <textarea id="paste" rows="7" spellcheck="false" autocomplete="off"></textarea>
+    <div id="incoming" hidden>
+      <h3>Charter preview</h3>
+      <p id="proposal" tabindex="-1"></p>
+    </div>
+    <p class="error" role="alert" id="issue"></p>
+    <button type="button" class="primary" id="apply">Preview charter</button>
+  </dialog>
+</body>
+</html>

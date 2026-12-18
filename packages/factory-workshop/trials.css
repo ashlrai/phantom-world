@@ -59,7 +59,7 @@ body.on-trial {
 #trials h2 { font-size: clamp(1.62rem, 3.15vw, 2.36rem); }
 #trials .board p { color: #354c50; margin: 10px 0 16px; }
 #trials p.fine, #trials small { display: block; font-size: .9rem; }
-.briefing, .trace, .lead { background: var(--soft); padding: 16px; margin: 16px 0; border-radius: 12px; }
+.briefing, .trace { background: var(--soft); padding: 16px; margin: 16px 0; border-radius: 12px; }
 .briefing strong { font-size: 1.1rem; }
 #trials .briefing p { margin: 3px 0; }
 .legend { gap: 6px; margin: 12px 0 0; flex-wrap: wrap; }
@@ -94,7 +94,7 @@ body.on-trial {
 .rule:has(:checked) { background: var(--soft); border-color: var(--teal); }
 .rule input { width: 20px; height: 20px; accent-color: var(--teal); flex-shrink: 0; }
 .rule small { color: var(--muted); font-weight: normal; }
-.net { font-size: 1.23rem; font-weight: bold; margin-top: 8px; }
+
 #trials table { width: 100%; border-collapse: collapse; text-align: right; font-size: .93rem; }
 #trials table caption { text-align: left; color: #375057; padding: 4px 0 8px; }
 #trials tr { border-bottom: 1px solid #cbd5c7; }
@@ -138,13 +138,13 @@ body.on-trial {
   #trials .dim { padding: 0 8px; font-size: .82rem; }
   #trials .board { border-radius: 14px; padding: 16px 13px; }
   #trials .board p { font-size: .92rem; }
-  .briefing, .trace, .lead { padding: 11px; }
+  .briefing, .trace { padding: 11px; }
   .knobs { gap: 6px; font-size: .9rem; }
   .knobs select { padding: 3px; font-size: .86rem; }
   #trials .chips { grid-template-columns: repeat(4,1fr); }
   .stubs, .chips { gap: 6px; }
   #trials .stub { font-size: .77rem; }
-  #trials table, #trials table caption, .legend span { font-size: .79rem; }
+  #trials table, #trials table caption, .legend span { font-size: .875rem; }
   #trials .go { padding: 5px 6px; font-size: .94rem; }
   .under { padding: 8px; }
   .under strong { font-size: 1rem; }
@@ -158,3 +158,26 @@ body.on-trial {
 #tick { width: 100%; display: block; height: 44px; margin: 0; accent-color: var(--teal); }
 .track { padding: 10px; background: #e2f3e9; border-radius: 10px; margin-bottom: 10px; }
 .track progress { display: block; margin: 2px 0; width: 100%; accent-color: var(--teal); }
+
+/* Give the decision and the evidence shortcut priority over the full scorecard. */
+.verdict {
+  --signal: #146358;
+  margin-top: 12px; padding: 14px 16px;
+  background: var(--soft); border-left: 5px solid var(--signal); border-radius: 4px 12px 12px 4px;
+}
+.verdict[data-tone="blocked"] { --signal: var(--rust); background: #ffeadb; }
+.verdict[data-tone="loss"] { --signal: #754b0e; background: #fff0c9; }
+.net { font-size: 1.25rem; line-height: 1.25; font-weight: bold; color: var(--signal); }
+#trials .verdict .lead { color: var(--ink); line-height: 1.4; font-size: 1rem; margin: 7px 0 12px; }
+.verdict-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict-actions button { padding: 5px 12px; border: 1px solid var(--ink); }
+.verdict-actions .inspect { color: white; background: var(--ink); }
+.verdict-actions .inspect:hover { background: #215254; }
+.verdict-actions .edit { background: #fffcf2; }
+.verdict-actions .edit:hover { background: #ffe2ae; }
+#trials table, .net { font-variant-numeric: tabular-nums; }
+@media (max-width: 510px) {
+  .verdict { padding: 12px; }
+  .verdict-actions button { flex-grow: 1; }
+  #trials .board .mono { font-size: .72rem; letter-spacing: .03em; }
+}

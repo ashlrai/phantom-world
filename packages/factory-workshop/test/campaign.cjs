@@ -9,9 +9,9 @@ const origin = 'http://127.0.0.1/';
 const portable = execFileSync(process.execPath, [join(__dirname, '..', 'standalone.cjs'), '--trials']);
 const files = ['index.html', 'charter.js', 'workshop.js', 'workshop.css', 'trial-engine.js', 'proposal.js', 'trials.js', 'trials.css'];
 
-async function exercise(browser, standalone, keyboard, width) {
+async function exercise(browser, standalone, keyboard, width, height = 860) {
   const page = await browser.newPage({
-    viewport: { width, height: width === 320 ? 568 : 860 }, offline: true, serviceWorkers: 'block',
+    viewport: { width, height: width === 320 ? 568 : height }, offline: true, serviceWorkers: 'block',
     hasTouch: !keyboard, reducedMotion: keyboard ? 'reduce' : 'no-preference',
   });
   page.setDefaultTimeout(4500);
@@ -70,6 +70,20 @@ async function exercise(browser, standalone, keyboard, width) {
       await page.selectOption('#guard', String(guard));
     }
   }
+  async function checkVerdict(delta, ticket, reason) {
+    assert.equal(await text('.net'), delta);
+    assert.equal(await text('#inspect-case'), 'Inspect ' + ticket);
+    assert.match(await text('.lead'), reason);
+    assert.equal(await page.locator('#mission-focus:focus').getAttribute('aria-describedby'), 'verdict-text');
+    const visible = await page.locator('.verdict').evaluate(panel => {
+      const { top, bottom } = panel.getBoundingClientRect();
+      const actions = [...panel.querySelectorAll('button')];
+      return top >= 0 && bottom <= innerHeight &&
+        actions.every(button => button.offsetWidth >= 44 && button.offsetHeight >= 44);
+    });
+    assert.ok(visible, 'The verdict, explanation and touch targets fit in the first viewport');
+    assert.equal(await page.locator('#install, #second-run, .stamped').count(), 0);
+  }
   async function stamp() {
     const ticket = page.locator('[data-show]').filter({ hasText: /\+\d/ }).first();
     const id = await ticket.getAttribute('data-show');
@@ -90,7 +104,7 @@ async function exercise(browser, standalone, keyboard, width) {
     if (!i) {
       await pick('#run-test');
       assert.equal(await text('#mission-focus'), 'Rejected');
-      assert.match(await text('.net'), /\+47/);
+      await checkVerdict('47 fewer late ticks', 'J04', /J04 was passed 6 times. The limit is 3/);
       assert.match(await text('.seals'), /Fair queue · Fail J04/);
       await pick('.timebox summary');
       if (keyboard) await tabTo('#tick');
@@ -105,7 +119,10 @@ async function exercise(browser, standalone, keyboard, width) {
       await stamp();
       await pick('#second-run');
       assert.equal(await text('#mission-focus'), 'No upgrade');
-      assert.match(await text('.net'), /-4/);
+      await checkVerdict('4 more late ticks', 'J03', /J03 had 7 more late ticks/);
+      await pick('#inspect-case');
+      assert.match(await text('.trace:focus'), /J03[\s\S]*7 more late ticks/);
+      assert.equal(await page.locator('.stamped').count(), 0);
       assert.equal(await page.locator('#install').count(), 0);
       await pick('#revise');
     }
@@ -113,6 +130,12 @@ async function exercise(browser, standalone, keyboard, width) {
     await pick('#run-test');
     await stamp();
     await pick('#second-run');
+    if (!i) {
+      await pick('#flip');
+      assert.match(await text('.lead'), /Evidence stamped for 212\.$/);
+      await pick('#flip');
+      assert.match(await text('.lead'), /Inspect a saving to stamp this run\.$/);
+    }
     assert.equal(await page.locator('#install').count(), 0);
     await stamp();
     await pick('#install');
@@ -168,5 +191,6 @@ async function exercise(browser, standalone, keyboard, width) {
     await exercise(browser, true, true, 320);
     await exercise(browser, false, false, 320);
     await exercise(browser, true, false, 1280);
+    await exercise(browser, true, true, 1024, 640);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

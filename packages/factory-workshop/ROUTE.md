@@ -16,7 +16,7 @@ Then build offline with one command.
 node packages/factory-workshop/build-route.cjs
 ```
 
-The result is `packages/factory-workshop/Founder-Route.html`. The builder checks the expected 3,826,426 bytes and SHA-256 `6943f542914304a8cf0f24d16a25f54eaf397f4e9fa2a48cc6b2f1809de0752b` before writing. A second build compares the existing file and refuses to overwrite different bytes. See `route-lock.json` for the exact source and output pins. Generated files stay out of Git.
+The result is `packages/factory-workshop/Founder-Route.html`. The builder checks the expected 3,829,525 bytes and SHA-256 `dc60b879534b81f17cce0ad674873157987d6e0ecb249641c7589d3ed0dc44f3` before writing. A second build compares the existing file and refuses to overwrite different bytes. See `route-lock.json` for the exact source and output pins. Generated files stay out of Git.
 
 ## Review order
 

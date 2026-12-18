@@ -1,0 +1,8 @@
+{
+  "name": "@phantom-world/room-directory",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/directory.test.js" }
+}

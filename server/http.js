@@ -22,6 +22,11 @@ function loadAssets(root, prefix = '/') {
   }
 }
 loadAssets(new URL('../public/', import.meta.url));
+// One fixed asset, read at startup. No package directory is served.
+assets.set('/yard-mixer.js', {
+  type: mime['.js'],
+  data: readFileSync(new URL('../packages/switchyard-feedback/src/sound.mjs', import.meta.url)),
+});
 
 async function readBody(req) {
   check(req.headers['content-type']?.split(';')[0] === 'application/json', 'JSON required.', 415);

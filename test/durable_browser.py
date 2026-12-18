@@ -64,9 +64,12 @@ def write_exercise(path, revision, phase):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--sound", action="store_true", help="Audit opt-in audio across saved handoffs")
     parser.add_argument("--context-loss", action="store_true", help="Require WebGL 2 and WEBGL_lose_context")
     parser.add_argument("--captures", type=Path, help="Capture only the synthetic game, never the sign-in form")
     args = parser.parse_args()
+    if args.sound:
+        from sound_browser import PROBE
 
     def shot(tab, name):
         if args.captures:
@@ -91,10 +94,13 @@ def main():
 
                 def player(key, name, width):
                     browser = driver.chromium.launch(
+                        args=["--mute-audio"],
                         executable_path=os.getenv("CHROMIUM") or shutil.which("chromium")
                     )
                     stack.callback(browser.close)
                     tab = browser.new_page(viewport={"width": width, "height": 844})
+                    if args.sound:
+                        tab.add_init_script(PROBE)
                     if not args.context_loss:
                         tab.add_init_script("localStorage.setItem('yard:render','atlas')")
                     tab.set_default_timeout(20000)
@@ -134,6 +140,37 @@ def main():
 
                 expect(a.locator("#count")).to_have_text("2/2")
 
+                def bells(expected):
+                    for tab, _ in crew:
+                        assert tab.evaluate("window.audioAudit.starts").count(0.69) == expected
+                        if not expected:
+                            expect(tab.locator(".sound-caption.verified")).to_have_count(0)
+
+                def opt_in():
+                    for tab, _ in crew:
+                        speaker = tab.locator("#sound")
+                        expect(speaker).to_have_attribute("aria-pressed", "false")
+                        previous = tab.evaluate("window.audioAudit.starts")
+                        speaker.click()
+                        expect(speaker).to_have_attribute("aria-pressed", "true")
+                        assert tab.evaluate("window.audioAudit.starts") == previous + [12]
+
+                def repeat_accept(saved):
+                    tab, key = crew[saved["to"]]
+                    before = shared_state()
+                    reply = tab.request.post(url + "api/command", headers={"Authorization": "Bearer " + key},
+                                             data={"type": "accept", "id": saved["id"]})
+                    assert reply.ok and reply.json()["receipt"] == saved
+                    after = shared_state()
+                    for field in ["revision", "events", "game", "evidence"]:
+                        assert before[field] == after[field], field
+
+                if args.sound:
+                    for tab, _ in crew:
+                        assert tab.evaluate("window.audioAudit.count") == 0
+                    opt_in()
+                    print("PASS · both signed-in members silent until explicit speaker activation")
+
                 def restart(force):
                     nonlocal server
                     previous, server = server, None
@@ -143,6 +180,14 @@ def main():
                     server, _ = launch(directory, observer_args, port)
                     for tab in (a, b):
                         expect(tab.locator("#count")).to_have_text("2/2", timeout=10000)
+                    if args.sound:
+                        for tab, _ in crew:
+                            audit = tab.evaluate("window.audioAudit")
+                            assert audit["closed"] == audit["count"]
+                            expect(tab.locator(".sound-caption.verified")).not_to_be_visible()
+                        opt_in()
+                        print("PASS · silent reconnect after", "forced" if force else "graceful",
+                              "stop · fresh opt-in starts ambience alone")
 
                 def stale_relay():
                     write_exercise(observation, 2, 2)
@@ -187,8 +232,22 @@ def main():
                             expect(take).to_be_visible()
                         if step == 2:
                             stale = stale_relay()
+                            if args.sound:
+                                for tab, _ in crew:
+                                    assert tab.evaluate("window.audioAudit.starts")[-1] == 0.365
+                                    expect(tab.locator("#sound")).to_have_attribute("aria-pressed", "true")
+                                bells(0)
+                        if step == 3 and args.sound:
+                            bells(1)
+                            restart(False)
+                            expect(take).to_be_visible()
+                            repeat_accept(receipt)
+                            bells(1)
                         take.click()
                         expect(take).not_to_be_visible(timeout=10000)
+                        if args.sound:
+                            repeat_accept(shared_state()["game"]["handoff"])
+                            bells(int(step > 2))
                         if step == 2:
                             settled = shared_state()
                             receipt = settled["game"]["handoff"]
@@ -211,6 +270,10 @@ def main():
                     captain.get_by_role("button", name=choice, exact=True).click()
                     if step == 2:
                         expect(b.get_by_role("button", name="Accept handoff", exact=True)).to_be_visible()
+                        if args.sound:
+                            for tab, _ in crew:
+                                expect(tab.locator("#toast .verified")).to_contain_text("Public replay · Fast gate passed")
+                            bells(1)
                         passed = shared_state()
                         assert passed["game"]["score"] == 300 and passed["game"]["step"] == 3
                         assert passed["revision"] == receipt["acceptedRevision"] + 1
@@ -241,6 +304,9 @@ def main():
                 print("PASS · both browsers display the same public merge · revision 9 · no page reload")
                 a.get_by_role("button", name="Replay", exact=True).click()
                 expect(b.locator("#mission h2")).to_have_text("Claim the signal")
+                if args.sound:
+                    repeat_accept(receipt)
+                    bells(1)
                 b.click("#crew")
                 b.get_by_role("button", name="Sign out", exact=True).click()
                 expect(a.locator("#count")).to_have_text("1/2")
@@ -248,6 +314,10 @@ def main():
                 b.fill("#memberKey", peer_key)
                 b.click("#enter")
                 expect(a.locator("#count")).to_have_text("2/2")
+                if args.sound:
+                    expect(b.locator("#sound")).to_have_attribute("aria-pressed", "false")
+                    bells(1)
+                    print("PASS · one 690 ms replay bell per member through duplicate accepts, restart, replay and return")
                 b.click("#crew")
                 expect(b.locator("#content")).to_contain_text("DawnChief")
                 expect(b.locator("#content")).not_to_contain_text("Changed")

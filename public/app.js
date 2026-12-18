@@ -2,7 +2,7 @@ import { stations, suits, shells, tints, signs, distance, onFloor, reach, floor 
 import { request, subscribe } from './net.js';
 import { createScene } from './art/index.js';
 import { visualState, viewOfMirror } from './projection.js';
-import { instrument } from './sound.js';
+import { chapterCue, instrument } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 function el(tag, text, className) {
@@ -42,7 +42,14 @@ if (observerPin) {
   $('observerMode').hidden = false;
 }
 const scene = createScene($('yard'));
-const sound = instrument();
+const sound = instrument(
+  (on) => {
+    $('sound').setAttribute('aria-pressed', String(on));
+    $('sound').title = on ? 'Mute sound' : 'Enable sound';
+  },
+  () => toast('Sound is unavailable in this browser.'),
+);
+let captions = true;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let state,
   token,
@@ -95,28 +102,51 @@ const roomClock = () => state.serverTime + Math.max(0, performance.now() - recei
 const myActor = () => state.players[state.seat];
 const target = () => stations[state.game.step];
 
-function toast(text) {
+function toast(text, cue = null) {
   clearTimeout(messageTimer);
   $('toast').textContent = text;
+  if (cue) $('toast').append(el('span', cue.caption, 'sound-caption ' + cue.kind));
   $('toast').hidden = false;
   messageTimer = setTimeout(() => {
     $('toast').hidden = true;
   }, 3800);
 }
+function clearCue() {
+  $('sheetCue').textContent = '';
+  if ($('toast').querySelector('.sound-caption')) {
+    $('toast').hidden = true;
+    $('toast').textContent = '';
+  }
+}
+function silence() {
+  sound.mute(true);
+  clearCue();
+}
+window.addEventListener('pagehide', silence);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) silence();
+});
 function openSheet(type) {
   dialog = type;
   inspected = null;
   stopWalk();
   fillSheet();
   if (!$('sheet').open) $('sheet').showModal();
+  const caption = sound.focus(type === 'shift');
+  $('sheetCue').className = 'sound-caption';
+  $('sheetCue').textContent = captions ? caption : '';
+}
+function closedSheet() {
+  if ($('sheet').open) return;
+  dialog = '';
+  sound.focus(false);
+  $('sheetCue').textContent = '';
 }
 function dismiss() {
   $('sheet').close();
-  dialog = '';
+  closedSheet();
 }
-$('sheet').addEventListener('close', () => {
-  dialog = '';
-});
+$('sheet').addEventListener('close', closedSheet);
 $('sheet').addEventListener('click', (e) => {
   const rect = $('sheet').getBoundingClientRect();
   if (
@@ -135,13 +165,7 @@ $('showKey').onclick = () => openSheet('key');
 $('ping').onclick = () => {
   if (target()) send({ type: 'ping', station: target().id });
 };
-$('sound').onclick = () => {
-  try {
-    $('sound').setAttribute('aria-pressed', String(sound.toggle()));
-  } catch {
-    toast('Sound is unavailable in this browser.');
-  }
-};
+$('sound').onclick = sound.toggle;
 
 function fillSheet() {
   const page = $('content'),
@@ -180,6 +204,36 @@ function fillSheet() {
     page.append(
       actions(graphics('3D', 'webgl2'), graphics('Economy 3D', 'economy'), graphics('Map', 'atlas')),
     );
+    page.append(el('h3', 'Sound'));
+    note(
+      'Use the speaker to enable or mute sound. Two knocks mean a game switch stayed closed. The rising bell marks only the recorded Fast gate check.',
+    );
+    const volume = el('input');
+    volume.type = 'range';
+    volume.min = '1';
+    volume.max = '100';
+    volume.value = sound.volume;
+    volume.id = 'cueVolume';
+    const level = el('label', 'Volume · ' + sound.volume + '%');
+    level.htmlFor = volume.id;
+    volume.oninput = () => {
+      sound.volume = volume.valueAsNumber;
+      level.textContent = 'Volume · ' + sound.volume + '%';
+    };
+    const toggle = button('', () => {
+      captions = !captions;
+      renderCaptions();
+    });
+    function renderCaptions() {
+      toggle.setAttribute('aria-pressed', String(captions));
+      toggle.textContent = 'Sound captions · ' + (captions ? 'on' : 'off');
+      if (!captions) {
+        $('toast').querySelector('.sound-caption')?.remove();
+        if (!$('toast').textContent) $('toast').hidden = true;
+      }
+    }
+    renderCaptions();
+    page.append(level, volume, toggle);
     page.append(el('h3', 'Read the line'));
     note(
       'Tap a station or the travel button. Walk with WASD or arrow keys. E travels to your assigned station. Each operator takes alternate switches. You can scout ahead or signal a partner while you wait.',
@@ -212,6 +266,7 @@ function fillSheet() {
     const timebar = el('div', undefined, 'timeline');
     for (const [n, station] of stations.entries()) {
       const b = button(station.glyph, () => {
+        $('sheetCue').textContent = '';
         inspected = n === e.frames.length - 1 ? null : n;
         fillSheet();
         document.querySelectorAll('.timeline button')[n].focus();
@@ -495,6 +550,7 @@ async function send(body) {
   }
 }
 function reset(message = '') {
+  silence();
   stop?.();
   stop = null;
   dismiss();
@@ -520,6 +576,7 @@ function connect(bearer) {
     snapshot,
     offline() {
       online = false;
+      silence();
       keys.clear();
       $('linkstate').hidden = false;
       if (state) updateHud(true);
@@ -535,12 +592,19 @@ function snapshot(next) {
   if (state && state.epoch === next.epoch && state.seq > next.seq) return;
   if (state && state.epoch !== next.epoch) {
     // A new service process starts a fresh transport sequence and offline poses.
+    silence();
     latest = 0;
     sprites.length = 0;
     inspected = null;
   }
+  if (state && state.game.run !== next.game.run) clearCue();
   const first = !state;
   const last = next.events.at(-1);
+  // Reconnection, joining and browsing old receipts never replay sounds.
+  const cue =
+    online && last.id > latest && !document.hidden && (!dialog || (dialog === 'shift' && inspected === null))
+      ? chapterCue(state, next)
+      : null;
   const changed =
     !online ||
     first ||
@@ -556,22 +620,32 @@ function snapshot(next) {
     $('play').hidden = false;
     $('crew').hidden = $('lens').hidden = false;
     document.body.classList.add('playing');
-    sound.play('enter');
   }
   $('linkstate').hidden = true;
   if (!first && latest < last.id) {
+    let visibleCue = null;
+    if (cue) {
+      // Use the same projected label as the 3D and map views. Before the
+      // first draw (or with no station), the mixer falls back to the center.
+      const x = Number.parseFloat(labels[stations.indexOf(cue.station)]?.style.left);
+      const played = sound.play(cue, (2 * x) / innerWidth - 1);
+      if (captions) visibleCue = played;
+    }
+    if (dialog === 'shift') {
+      $('sheetCue').textContent = visibleCue?.caption ?? '';
+      $('sheetCue').className = 'sound-caption ' + (visibleCue?.kind ?? '');
+      visibleCue = null;
+    }
     if (last.type === 'ping') {
       const marked = labels[stations.findIndex((s) => s.id === last.station)];
       marked.classList.add('marked');
       setTimeout(() => marked.classList.remove('marked'), 3400);
     }
     if (last.type === 'signal' || last.type === 'ping' || last.type === 'arrival') {
-      toast(last.type === 'signal' ? state.players[last.seat].name + ' · ' + last.message : last.message);
-      sound.play('ping');
-    } else if (last.type === 'pass' || last.type === 'miss') {
-      sound.play(state.game.complete ? 'finish' : last.type);
-      if (last.type === 'pass' && !state.game.complete) toast(last.message);
-    }
+      const text = last.type === 'signal' ? state.players[last.seat].name + ' · ' + last.message : last.message;
+      toast(text, visibleCue);
+    } else if (last.type === 'pass' && !state.game.complete) toast(last.message, visibleCue);
+    else if (visibleCue) toast('', visibleCue);
   }
   latest = last.id;
   if (dialog === 'key' && !state.key) dismiss();

@@ -2,7 +2,7 @@
 
 ## Boundary
 
-Phantom World is a separate application. The Node process runs one loopback HTTP server and optionally reads one host-selected observation file. Static files come from the in-memory allowlist built from `public/`. The default runtime makes no outbound requests. Source links in the evidence dialog open GitHub only when selected. The browser has no path to a scheduler, provider, shell, Git, claim write, signing key or publication API.
+Phantom World is a separate application. The Node process runs one loopback HTTP server and optionally reads one host-selected observation file. The in-memory static allowlist includes `public/` and one fixed alias, `/yard-mixer.js`, for the [standalone mixer](../packages/switchyard-feedback/src/sound.mjs). The default runtime makes no outbound requests. Source links in the evidence dialog open GitHub only when selected. The browser has no path to a scheduler, provider, shell, Git, claim write, signing key or publication API.
 
 The server owns all game state. Network presence, replay cursor and external observations occupy different fields in a snapshot. A route claim, score, signal, appearance, encounter or reconnect cannot create a fleet observation. An observer is optional and display-only. It cannot complete a switch.
 

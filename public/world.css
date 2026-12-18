@@ -505,6 +505,29 @@ dialog p {
   width: max-content;
   max-width: min(520px, 90vw);
 }
+.sound-caption {
+  display: block;
+  color: var(--mint);
+  font: 12px/1.5 var(--mono);
+}
+.sound-caption.blocked {
+  color: #ffb09a;
+}
+.sound-caption.movement {
+  color: #c9d3e2;
+}
+#toast:has(.sound-caption) {
+  top: 65px;
+  padding: 8px 14px;
+}
+#sheetCue:not(:empty) {
+  margin: 0 30px 12px 0;
+}
+#cueVolume {
+  padding: 0;
+  margin: -12px 0 4px;
+  accent-color: var(--mint);
+}
 dialog {
   width: min(calc(100vw - 32px), 480px);
   max-height: 85dvh;
@@ -578,6 +601,16 @@ dialog::backdrop {
   #toast,
   #linkstate {
     top: 117px;
+  }
+  #toast:has(.sound-caption) {
+    top: 109px;
+    max-width: calc(100vw - 20px);
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  #toast .sound-caption {
+    font: inherit;
   }
   #tips {
     display: none;
@@ -679,6 +712,24 @@ dialog::backdrop {
     padding: 4px 6px;
   }
   #toast {
+    font-size: 12px;
+  }
+  /* Leave the observer and seat controls clear above the map. The mission
+     panel can occupy at most 43dvh plus its safe-area margin below it. */
+  #play:has(#feed:not([hidden]), #invitation:not([hidden])) + #toast:has(.sound-caption) {
+    top: auto;
+    bottom: calc(43dvh + max(18px, env(safe-area-inset-bottom)));
+    padding: 3px 5px;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 350px) {
+  #toast:has(.sound-caption) {
+    max-width: calc(100vw - 8px);
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+  #toast .sound-caption {
     font-size: 12px;
   }
 }
@@ -860,6 +911,12 @@ dialog::backdrop {
   #linkstate {
     top: 65px;
     font-size: 12px;
+  }
+  #toast:has(.sound-caption) {
+    inset: auto 18px 57px auto;
+    transform: none;
+    max-width: calc(100vw - clamp(252px, 36vw, 345px) - 50px);
+    padding: 6px 10px;
   }
   #tags button {
     min-height: 26px;

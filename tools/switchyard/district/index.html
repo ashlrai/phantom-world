@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Signal Foundry · Renderer demo</title>
+<link rel="stylesheet" href="review.css">
+<link rel="stylesheet" href="district.css">
+<header><div><img src="../../../public/mark.svg" width="34" height="34" alt=""> Phantom World</div><span>Renderer demo</span><small>Offline</small></header>
+<main>
+<section id="district" aria-label="Switchyard cameras">
+  <div class="scene">
+  <div data-lens aria-hidden="true">
+    <picture><source media="(max-width: 700px)" srcset="plates/0-0-small.webp"><img src="plates/0-0.webp" alt=""></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/0-1-small.webp"><img src="plates/0-1.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/0-2-small.webp"><img src="plates/0-2.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/0-3-small.webp"><img src="plates/0-3.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/1-0-small.webp"><img src="plates/1-0.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/1-1-small.webp"><img src="plates/1-1.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/1-2-small.webp"><img src="plates/1-2.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/1-3-small.webp"><img src="plates/1-3.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/2-0-small.webp"><img src="plates/2-0.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/2-1-small.webp"><img src="plates/2-1.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/2-2-small.webp"><img src="plates/2-2.webp" alt="" hidden></picture>
+    <picture><source media="(max-width: 700px)" srcset="plates/2-3-small.webp"><img src="plates/2-3.webp" alt="" hidden></picture>
+  </div>
+  <div class="top"><span class="badge" data-state>Waiting</span>
+  <div role="group" aria-label="Camera">
+    <button type="button" data-view aria-pressed="true">Yard</button><button type="button" data-view aria-pressed="false">Drive</button><button type="button" data-view aria-pressed="false">Intake</button>
+  </div></div>
+  <div class="caption"><span>Switchyard &nbsp;/&nbsp; 01</span><h1>Signal Foundry</h1>
+    <div data-caption aria-live="polite" aria-atomic="true"></div>
+  </div>
+  </div>
+  <div class="receipt" role="status" aria-atomic="true">
+    <strong data-source></strong>
+    <span data-receipt></span>
+  </div>
+</section>
+<section id="desk" aria-label="Trial controls">
+<div>
+<div class="label">Demo &nbsp;·&nbsp; Lamp cache</div>
+<h2>Stop rebuilding identical signals.</h2>
+<p>Choose what must match before reusing a lamp. Save builds without changing the signal, mixing yards or losing a spoken cue.</p>
+<fieldset><legend>Match on</legend>
+<label><input type="checkbox" checked>Signal</label>
+<label><input type="checkbox">Yard</label>
+<label><input type="checkbox">Spoken cue</label>
+</fieldset>
+<div class="actions"><button id="run">Run comparison</button><button id="reset">Reset</button></div>
+</div>
+<div id="report">
+<div class="label">Intake 01 &nbsp;·&nbsp; Pinned simulation</div>
+<p class="pin">Same 12 requests &nbsp;·&nbsp; 4 slots &nbsp;·&nbsp; 12 builds max per side</p>
+<div class="meter"><span>Incumbent</span><progress max="12" value="0" aria-label="Incumbent builds"></progress><output>—</output></div>
+<div class="meter"><span>Challenger</span><progress max="12" value="0" aria-label="Challenger builds"></progress><output>—</output></div>
+<div id="notice" role="status" aria-atomic="true"></div>
+<button id="inspect" hidden>View drive</button>
+<details><summary>Inspect requests</summary>
+<p>Each row compares the original lamp with the replacement. The shape and spoken cue must match within the same yard.</p>
+<table><thead><tr><th>№</th><th>Original</th><th>Replacement</th></tr></thead><tbody></tbody></table>
+</details>
+</div>
+</section>
+</main>
+<footer>Synthetic renderer demo &nbsp;·&nbsp; No live jobs or system permissions</footer>
+<script src="district.js"></script>
+<script src="bench.js"></script>
+<script src="review.js"></script>
+</html>

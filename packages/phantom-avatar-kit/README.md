@@ -8,6 +8,10 @@ Two original, textureless 3D characters for Phantom World. The human designer we
 
 Run `node duo/build.mjs` and open **duo/workshop.html** to try four characters, lock individual outfit parts, forge a look from a seed and rehearse a field book handoff. The [workshop guide](duo/README.md) covers keyboard controls, local events, outfit codes and measured budgets. This separate demo uses the kit’s procedural patterns and preview drawing functions. The original turntable and both GLBs keep their exact bytes.
 
+## Character studio
+
+Run `node studio-lobby/build.mjs` and open **studio-lobby/dist/studio.html**. Try two local drafts, compare game models and confirm or undo each look. The [studio guide](studio-lobby/README.md) covers exact transfer of all 54 lobby combinations, Workshop suggestions and the optional browser checks. The studio stays separate from the live lobby.
+
 ## Try the portable preview
 
 Run `node tools/build-preview.mjs`, then open **preview.html** in a browser that permits local HTML. The generated preview is not tracked in the source repository. All scripts, geometry and controls are embedded. No installation, account or network is required.

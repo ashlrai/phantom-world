@@ -91,7 +91,8 @@ async function start(){
   const rows=archiveRows(archive)
   let historical=true, position=0, following=false, playing=false
   let replayStart=0, origin=performance.now(), replayAt=origin
-  let timer, edgeTimer, previous='', lastSaved=null, writable=true
+  let timer, edgeTimer, lastSaved=null, writable=true
+  let previousCut=-1, previousFrame=''
   let activeCuts=[], buttons=[]
   function edge(){return Math.min(duration,Math.floor((performance.now()-origin)/1000))}
   function save(){
@@ -112,9 +113,9 @@ async function start(){
     buttons.forEach((b,i)=>i===active?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
     if(historical){
       document.body.dataset.hold=String(!playing)
-      if(active!==previous){
+      if(active!==previousCut){
         paintArchive(historicalFrame(rows,position))
-        previous=active
+        previousCut=active
       }
       return
     }
@@ -122,13 +123,13 @@ async function start(){
     $('clock').textContent=utc(f.now)+' UTC'
     document.body.dataset.hold=String(!playing||!f.current||f.state!=='sample')
     const id=f.state+'-'+f.last?.seq+'-'+f.receipts.length
-    if(id!==previous){
+    if(id!==previousFrame){
       const row=catalog[f.last?.seq-101]
       const [title,detail]=notices[f.state]??[row?.title??'Unknown',row?.detail??'No evidence']
       $('title').textContent=title
       $('story').textContent=detail
       evidence(f)
-      previous=id
+      previousFrame=id
     }
     if(!writable)$('resume').textContent='Local storage unavailable · session only'
   }
@@ -164,7 +165,8 @@ async function start(){
     clearTimeout(timer)
     clearInterval(edgeTimer)
     historical=$('edition').value==='history'
-    previous=''
+    previousCut=-1
+    previousFrame=''
     document.body.dataset.archive=String(historical)
     $('follow').hidden=historical
     $('reset').hidden=historical

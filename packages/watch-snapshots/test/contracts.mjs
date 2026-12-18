@@ -12,6 +12,14 @@ import {verifyCapture} from '../capture.mjs'
 
 const {ci,release}=verifyCapture(readFileSync(new URL('../history.json',import.meta.url),'utf8'))
 
+const releaseKeys=record=>Object.keys(record).sort((a,b)=>a.localeCompare(b,'en'))
+
+test('release key order is independent of insertion order and preserves unexpected casing',()=>{
+  const expected=['id','page','publishedAt','Tag']
+  assert.deepEqual(releaseKeys({Tag:1,publishedAt:2,page:3,id:4}),expected)
+  assert.deepEqual(releaseKeys({page:3,id:4,Tag:1,publishedAt:2}),expected)
+})
+
 test('merged exact CI contract accepts only the selected job and retires its result',()=>{
   assert.equal(subject.job,ci.data.id)
   assert.equal(subject.head,ci.data.head_sha)
@@ -48,7 +56,7 @@ test('merged release reader independently accepts metadata and clears stale or p
   const observation=reader.read()
   assert.equal(observation.state,'observed')
   assert.equal(observation.authority,'none')
-  assert.deepEqual(Object.keys(observation.release).sort(),['id','page','publishedAt','tag'])
+  assert.deepEqual(releaseKeys(observation.release),['id','page','publishedAt','tag'])
   assert.equal(observation.release.tag,release.data.tag_name)
   now+=60000
   assert.equal(reader.read().reason,'stale')

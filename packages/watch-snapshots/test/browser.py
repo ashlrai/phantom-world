@@ -31,6 +31,31 @@ def stored(page):
 def history(page):
     return page.locator('#history').text_content()
 
+def verify_cut_cache(page):
+    # A same-cut seek must preserve the node. A different cut must refresh it.
+    page.locator('#cuts button').nth(1).click()
+    receipt=page.locator('#history li').element_handle()
+    seek=page.locator('#seek')
+    seek.press('ArrowRight')
+    assert seek.input_value()=='6' and receipt.evaluate('node=>node.isConnected')
+    page.locator('#cuts button').nth(2).click()
+    assert not receipt.evaluate('node=>node.isConnected')
+    assert 'Fast gate created' in history(page)
+    page.locator('#cuts button').nth(1).click()
+    assert 'Fast gate' not in history(page) and 'v4.0.10' in history(page)
+    # Re-enter the same opening cut after viewing a fresh simulated receipt.
+    seek.press('Home')
+    page.select_option('#edition','synthetic')
+    page.locator('#cuts button').first.click()
+    assert 'Within the 12-second window' in page.locator('#health').text_content()
+    assert 'PHM-DEMO-101' in history(page)
+    page.select_option('#edition','history')
+    assert not history(page) and page.locator('#health').text_content()=='No receipt visible'
+    page.select_option('#edition','synthetic')
+    assert 'PHM-DEMO-101' in history(page)
+    page.locator('#reset').click()
+    page.select_option('#edition','history')
+
 def verify_playback(browser, edition):
     # Admit one in-memory navigation. Count every later request, including
     # repeats to the same URL. No remote transport or service worker is used.
@@ -92,6 +117,7 @@ with sync_playwright() as pw:
     assert 'Historical replay' in at('mode') and 'Paused' in at('mode')
     assert not history(p) and 'No receipt' in at('health')
     assert not p.locator('a[href],iframe,audio,video,img').count()
+    verify_cut_cache(p)
     p.locator('#play').click()
     p.get_by_text('00:01 / 01:12',exact=True).wait_for(timeout=4000)
     p.locator('#play').click()

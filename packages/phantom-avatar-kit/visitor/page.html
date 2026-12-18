@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{scriptHash}}'; style-src 'sha256-{{styleHash}}'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>The Upgrade Trials · Signal Crew</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span aria-hidden="true">{{mark}}</span>Phantom World</div>
+  <span class="tag">Offline visitor</span>
+</header>
+<main>
+  <div class="intro">
+    <h1 id="title" tabindex="-1">The Upgrade Trials</h1>
+    <p id="boundary">Your look is local. Joining a crew happens separately in the lobby.</p>
+  </div>
+  <noscript>Enable JavaScript for the offline preview.</noscript>
+  <nav aria-label="Visitor workshop" hidden>
+    <button id="crewTab" aria-pressed="true">Crew card</button>
+    <button id="pressTab" aria-pressed="false">Signal press</button>
+    <button id="bookTab" aria-pressed="false">Field book <span id="total">0/3</span></button>
+  </nav>
+  <p class="local">Synthetic workshop · No live workers · Reload resets trials and marks.</p>
+  <section id="desk" hidden aria-label="Workshop briefing">
+    <h2 id="deskTitle" tabindex="-1">Workshop proposal</h2>
+    <p>Write a local note to a simulated worker. Review the exact JSON before downloading. No connection to Phantom.</p>
+  </section>
+  {{bench}}
+  <div class="layout" hidden>
+    <section id="portrait" aria-label="Visitor portrait">
+      <div class="strip"><span>Signal Crew</span><span id="signal"></span></div>
+      <div class="scene">
+        <svg class="yard" aria-hidden="true" viewBox="0 0 720 480" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#173953"/><stop offset=".43" stop-color="#8f7181"/><stop offset=".8" stop-color="#ffac73"/><stop offset="1" stop-color="#ffdc9c"/>
+            </linearGradient>
+            <linearGradient id="deck" x2="0" y2="1"><stop stop-color="#405560"/><stop offset="1" stop-color="#122433"/></linearGradient>
+            <pattern id="panes" width="29" height="22" patternUnits="userSpaceOnUse"><path fill="#ffdda2" d="M4 5h4v6H4zM12 5h4v6h-4zM22 14h4v5h-4z"/></pattern>
+            <pattern id="hazard" width="24" height="10" patternUnits="userSpaceOnUse"><path fill="#ffc985" d="M0 0h11l-9 10h-11zm24 0v10h-9z"/></pattern>
+          </defs>
+          <path fill="url(#sky)" d="M0 0h720v390H0z"/>
+          <circle cx="554" cy="181" r="84" fill="#ffeabb"/>
+          <path d="M0 96h94l21-9h58l36 14H0zm438 81h105l-19 6H388zm137-53h145v7H542zM32 210h178v4H0z" fill="#ffceaa" opacity=".65"/>
+          <path d="M42 64h4m42 79h4m217-86h4m65 51h3m80-45h4m138 4h4m-172 36h3" stroke="#fff5d4" stroke-width="4" stroke-linecap="round"/>
+          <path fill="#795f74" d="M0 211l96 20 70-17 85 46 85-44 43 13 43-18 96 45 87-39 35 14 80-24v155H0z"/>
+          <path fill="#46506a" d="M0 260h40v-34h23v-56h13v62h18v27h60v-29h24v28h108v-19h60v-46h14v-12h5v12h13v72h156v-30h90v-39h25v42h28v-68h18v90h25v78H0z"/>
+          <path fill="#243b50" d="M0 249h62v28h44v-23h90v64h75v-29h39v-21h90v39h67v-24h81v-25h25v37h34v-26h113v96H0z"/>
+          <path fill="url(#panes)" opacity=".72" d="M0 258h49v61H0zm112 6h78v41h-78zm202 9h80v54h-80zm310 4h96v52h-96z"/>
+          <g fill="none" stroke="#132938">
+            <path d="M0 52q202 126 378-52m-154 0q288 185 496 54M0 22q202 130 344-22m98 0q153 134 278 29" stroke-width="3"/>
+            <path d="M0 324h720M0 357h720" stroke-width="9"/>
+            <path d="M0 324l28 34 42-34 42 34 42-34 42 34 42-34 42 34 42-34 42 34 42-34 42 34 42-34 42 34 42-34 42 34 42-34 42 34 42-34" stroke-width="6"/>
+          </g>
+          <path fill="#112534" d="M0 0h720v20h-16l-82 117v225h-11V124l64-104H45l64 104v238H98V137L16 20H0z"/>
+          <path stroke="#ffcf91" stroke-width="5" d="M108 14h107m24 0h46m150 0h46m24 0h107"/>
+          <path fill="url(#deck)" d="M0 360h720v120H0z"/>
+          <path stroke="#9bb9c5" opacity=".27" d="M0 397h720M0 449h720M122 360 0 459m233-99L125 480m235-120v120m122-120 107 120m10-120 121 99"/>
+          <path fill="url(#hazard)" d="M0 362h720v8H0z"/>
+          <ellipse fill="#101e2d" opacity=".6" cx="360" cy="429" rx="283" ry="34"/>
+          <ellipse stroke="currentColor" stroke-width="2" fill="none" cx="360" cy="429" rx="270" ry="29"/>
+        </svg>
+        <canvas id="pair" role="img" aria-label="Player and chief proxy portrait"></canvas>
+        <div id="badge" hidden></div>
+        <p id="fallback" hidden>3D preview unavailable. Your crew details are below.</p>
+      </div>
+      <div class="names" aria-live="polite" aria-atomic="true">
+        <div><small>Player</small><strong id="alias"></strong><span id="job"></span></div>
+        <div><small>Chief proxy</small><strong id="chief"></strong><span id="finish"></span></div>
+      </div>
+      <div class="moves">
+        <button id="wave">Wave</button><button id="turn">Turn</button>
+        <span id="motion" role="status"></span>
+      </div>
+    </section>
+    <section id="controls" aria-label="Customize your card">
+      <label for="duo">Callsign pair</label>
+      <select id="duo" autocomplete="off"></select>
+      <fieldset><legend>Crew role</legend><div id="outfit"></div></fieldset>
+      <fieldset><legend>Chief shell</legend><div id="shell"></div></fieldset>
+      <fieldset><legend>Signal color <span id="colorName"></span></legend><div id="tint"></div></fieldset>
+      <button class="primary" id="show" aria-describedby="boundary">View visitor card <span aria-hidden="true">→</span></button>
+      <button id="start">Meet your chief at the signal press</button>
+      <button id="openDesk">Write a Workshop brief</button>
+      <details id="memory">
+        <summary>Local profile &amp; reset</summary>
+        <p>Save one pair, look, goal, cap and last choice in this browser. Recall replaces those choices. No marks or trials are stored.</p>
+        <div class="answers"><button id="save">Save locally</button><button id="recall">Recall</button></div>
+        <button id="reset">Reset choices &amp; erase saved copy</button>
+        <p id="memoryNote" role="status"></p>
+      </details>
+    </section>
+    {{pins}}
+    <button id="edit" hidden>Edit my look</button>
+  </div>
+</main>
+<script>{{js}}</script>
+<!-- {{license}} -->
+</body>
+</html>

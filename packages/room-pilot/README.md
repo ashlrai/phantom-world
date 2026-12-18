@@ -8,9 +8,19 @@ or that traffic crossed two networks. Never forward these ports or use real keys
 ## Run from the repository root
 
 Use Node 22.13+ with built-in SQLite and a private local filesystem. Fixture
-creation and the native tests require a trusted `openssl` CLI on PATH with
-`req -x509` support (tested with OpenSSL 3). Startup uses Node's built-in HTTPS
-server. No npm packages or external services are needed.
+creation and native tests require a system-managed OpenSSL-compatible CLI with
+`req -x509` support. The pilot checks only these fixed locations.
+
+- Linux and macOS use `/usr/bin/openssl`.
+- Windows checks `C:\Program Files\OpenSSL\bin\openssl.exe` and then
+  `C:\Program Files\OpenSSL-Win64\bin\openssl.exe`.
+
+The executable must be a regular file. Keep the installation directory under
+administrator control. Setup ignores the caller's PATH and passes only the
+selected binary's directory as the child PATH. Setup fails if the binary is
+missing or certificate issuance fails. Service startup uses Node's
+built-in HTTPS server and the existing fixture. No npm packages or external
+services are needed.
 
 For the browser walkthrough use Linux Chromium, Python 3 with Playwright and
 NSS `certutil` (Debian's `libnss3-tools`). The helper trusts only the generated

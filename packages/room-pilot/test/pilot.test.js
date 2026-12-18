@@ -2,7 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
+import fs, {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  unlinkSync,
+} from 'node:fs';
 import { createServer } from 'node:net';
 import { request } from 'node:https';
 import { Readable } from 'node:stream';
@@ -22,6 +30,35 @@ test('only the assigned synthetic issuer and subject match a grant', () => {
   assert.ok(!allows(undefined, principal));
   assert.ok(!allows(grant, { ...principal, issuer: 'other' }));
   assert.ok(!allows(grant, { ...principal, subject: 'dawn' }));
+});
+
+test('the real init CLI issues a certificate with no tools on the caller PATH', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'pilot-path-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, 'private fixture');
+  const cli = fileURLToPath(new URL('../cli.js', import.meta.url));
+  const result = spawnSync(process.execPath, [cli, 'init', dir], {
+    cwd: root,
+    env: { PATH: root },
+    timeout: 15000,
+  });
+  assert.equal(result.status, 0);
+  const cert = new X509Certificate(readFileSync(join(dir, 'loopback.pem')));
+  assert.equal(cert.subjectAltName, 'IP Address:127.0.0.1');
+  assert.equal(cert.ca, false);
+});
+
+test('missing system OpenSSL stops init before any keys, store or marker exist', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'pilot-missing-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, 'pilot');
+  const probe = t.mock.method(fs, 'lstatSync', () => undefined);
+  try {
+    assert.throws(() => init(dir), /No supported system OpenSSL installation/);
+  } finally {
+    probe.mock.restore();
+  }
+  assert.deepEqual(readdirSync(dir), []);
 });
 
 function fixture(t, extra = false) {

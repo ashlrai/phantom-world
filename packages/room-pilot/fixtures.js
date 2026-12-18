@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createPrivateKey, generateKeyPairSync, X509Certificate } from 'node:crypto';
-import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import fs, { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { verifier } from '../../server/membership.js';
 import { openStore } from '../../server/store.js';
 
@@ -17,7 +17,7 @@ export function writePrivate(dir, file, data) {
 
 function privateText(dir, file) {
   const path = join(dir, file);
-  const s = lstatSync(path);
+  const s = fs.lstatSync(path);
   if (
     !s.isFile() ||
     s.nlink !== 1 ||
@@ -32,9 +32,22 @@ export function readPrivate(dir, file) {
   return JSON.parse(privateText(dir, file));
 }
 
+// Only system installation paths. Never search PATH, the working directory
+// or a caller-supplied prefix, even if the preferred installation is absent.
+function issuerExecutable() {
+  const locations =
+    process.platform === 'win32'
+      ? ['C:\\Program Files\\OpenSSL\\bin\\openssl.exe', 'C:\\Program Files\\OpenSSL-Win64\\bin\\openssl.exe']
+      : ['/usr/bin/openssl'];
+  const executable = locations.find((file) => fs.lstatSync(file, { throwIfNoEntry: false })?.isFile());
+  if (!executable) throw Error('No supported system OpenSSL installation.');
+  return executable;
+}
+
 // A fresh server leaf per scratch fixture. No CA key, system trust changes,
 // shell, user-supplied OpenSSL flags or private key on the command line.
 function issueLeaf(dir) {
+  const executable = issuerExecutable();
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
   writePrivate(dir, 'transport.pem', privateKey.export({ type: 'pkcs8', format: 'pem' }));
   // Use a standalone config rather than platform-specific defaults, stdin
@@ -56,9 +69,9 @@ subjectAltName = IP:127.0.0.1
 `,
   );
   const result = spawnSync(
-    'openssl',
+    executable,
     ['req', '-config', 'loopback.cnf', '-new', '-x509', '-key', 'transport.pem', '-sha256', '-days', '2'],
-    { cwd: dir, timeout: 10000 },
+    { cwd: dir, env: { PATH: dirname(executable) }, shell: false, timeout: 10000 },
   );
   if (result.status !== 0) throw Error('OpenSSL required.');
   writePrivate(dir, 'loopback.pem', result.stdout);
@@ -104,7 +117,7 @@ export function init(dir, extra = false) {
 }
 
 export function readFixture(dir) {
-  const s = lstatSync(dir);
+  const s = fs.lstatSync(dir);
   if (!s.isDirectory() || (process.getuid && (s.uid !== process.getuid() || s.mode & 0o077)))
     throw Error('Expected private pilot directory.');
   const fixture = readPrivate(dir, 'pilot.json');

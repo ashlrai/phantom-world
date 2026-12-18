@@ -1,0 +1,61 @@
+:root{color-scheme:dark;--ink:#061426;--ice:#8ef2d3;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#030914;color:#f6fafc;font:16px/1.4 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(96vw,1460px,max(860px,calc((100vh - 194px)*16/9)));padding-block:16px}
+#program{--accent:var(--ice);container-type:inline-size;position:relative;width:100%;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:linear-gradient(#06192d,#1b4761,#081c36);border-radius:14px}
+#program[data-mode=R1]{--accent:#ffdb92}
+#program[data-loss=true]{--accent:#ff987e}
+canvas{width:100%;height:100%;display:block}
+[data-loss=true] canvas{filter:saturate(.35) brightness(.6)}
+header,.row,.bar,.status,.brand{display:flex;align-items:center}
+header,.row{justify-content:space-between}
+header{position:absolute;top:5.25%;left:4.3%;right:4.3%}
+.brand{gap:.8cqw;font-size:1.63cqw;line-height:1.25;letter-spacing:.13em;font-weight:790;text-shadow:0 2px 8px #031023}
+.brand svg{width:4.45cqw;color:var(--ice)}
+small{display:block;font:600 1.04cqw var(--mono);letter-spacing:.19em;color:#b4d7e8;margin-top:.28cqw}
+.status{gap:.7cqw}
+.status span{background:#051328e8;color:var(--accent);border:1px solid #86adc356;border-radius:.45cqw;padding:.53cqw 1cqw;font:700 1.45cqw var(--mono);letter-spacing:.07em;text-transform:uppercase}
+#badge::before{content:"";display:inline-block;vertical-align:.13em;border:solid .17cqw currentColor;width:.6cqw;height:.6cqw;border-radius:50%;margin-right:.65cqw}
+#held{color:#fff}
+#slate{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);text-align:center;background:#051328f2;padding:1.6cqw 3.2cqw;border-radius:.8cqw;border-top:.24cqw solid var(--accent);min-width:46%}
+#slate b{display:block;font-size:3.2cqw;letter-spacing:-.03em}
+#slate span{font-size:1.6cqw;color:#e7eaf4}
+.strip{position:absolute;bottom:5.3%;left:4.3%;right:4.3%;padding:1.04cqw 1.6cqw 1.04cqw 1.7cqw;background:linear-gradient(100deg,#08152dfc,#08182edb);border:1px solid #a1d1ff38;border-left:.31cqw solid var(--accent);border-radius:.25cqw .95cqw .95cqw .25cqw}
+.row{font:600 1.26cqw/1.25 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+#code{font-size:1.4cqw;letter-spacing:.04em;color:#f3fbff}
+h1{font-size:2.65cqw;line-height:1.18;margin:.35cqw 0 .2cqw;font-weight:720;letter-spacing:-.033em}
+#detail{font:500 1.56cqw/1.25 system-ui,sans-serif;color:#d9e8f8}
+.evidence{border-top:1px solid #96cbd340;padding-top:.58cqw;margin-top:.72cqw;letter-spacing:.01em;text-transform:none;color:#c5d9ec;font-weight:500;font-size:1.34cqw}
+#stamp{color:var(--accent)}
+.fiction{position:absolute;bottom:1.75%;left:4.4%;font:500 .95cqw var(--mono);color:#bbd3e0;letter-spacing:.1em}
+#desk{padding:14px 0 0}
+.bar{gap:10px;flex-wrap:wrap}
+button,input,select{min-height:39px;border:1px solid #314561;background:#132239;color:#eff7ff;border-radius:8px;font:600 14px system-ui,sans-serif;padding:0 13px;cursor:pointer}
+button:hover,select:hover{background:#203755}
+button:disabled,select:disabled{opacity:.56;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f8d285;outline-offset:2px}
+#pause,button[aria-pressed=true]{background:var(--ice);color:#05192b}
+#pause{min-width:95px}
+#clean{margin-left:auto}
+#drop[data-lost=true]{color:#ffaf8d;border-color:currentColor}
+#position,label,#hint{font:13px/1.45 var(--mono);color:#b4c9e2}
+input[type=range]{flex:1;min-width:80px;padding:0;margin:0 10px 0 0;accent-color:var(--ice)}
+#mark{width:141px;font:15px var(--mono);cursor:text;text-transform:uppercase}
+#mark::placeholder{color:#a8b9cf}
+.second{margin-top:10px}
+#hint{margin:9px 0 0}
+body.capture{overflow:hidden;background:black}
+.capture main{width:min(100vw,calc(100vh * 16/9));padding:0}
+.capture #program{border-radius:0;cursor:none}
+.capture #desk{display:none}
+@media(max-width:760px){
+  main{width:98vw}
+  #desk{padding:12px 8px}
+  .bar{gap:6px}
+  #clean{margin-left:0}
+  button,select{font-size:13px;padding:0 9px}
+  input[type=range]{min-width:60%;margin:0}
+  .second label{margin-left:0}
+  #program{border-radius:4px}
+}

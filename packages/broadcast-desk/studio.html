@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'sha256-STYLE_HASH'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>North Relay • Phantom World</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+<section id="program" aria-label="Broadcast scene">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5"><path d="M7 39A27 27 0 0 1 57 39M16 39A18 18 0 0 1 48 39"/><path d="M21 50L32 26L43 50Z" stroke-linejoin="round" fill="currentColor"/></svg>
+      <div>PHANTOM WORLD<small>NORTH RELAY &nbsp; / &nbsp; LOOP</small></div>
+    </div>
+    <div class="status"><span id="badge">Rehearsal</span><span id="held" hidden>Paused</span></div>
+  </header>
+  <div id="slate" hidden><b>Signal lost</b><span>Simulated interruption · last frame held</span></div>
+  <section class="strip" aria-label="Program captions and source">
+    <div class="row"><span id="chapter">NORTH RELAY</span><span id="code"></span></div>
+    <h1 id="caption">Offline rehearsal</h1>
+    <div id="detail">Synthetic cues only</div>
+    <div class="row evidence"><span id="source"></span><span id="stamp"></span></div>
+  </section>
+  <div class="fiction">FICTIONAL LANDSCAPE</div>
+</section>
+<noscript>Playback requires JavaScript. The synthetic rehearsal has no live input or audio.</noscript>
+<section id="desk" hidden aria-label="Local controls">
+  <div class="bar">
+    <button id="pause">Pause</button>
+    <select id="mode" aria-label="Source"><option value="S1">Rehearsal</option><option value="R1">Recorded</option></select>
+    <button id="motion" aria-pressed="false">Still view</button>
+    <button id="drop">Simulate loss</button>
+    <button id="clean">Capture view</button>
+  </div>
+  <div class="bar second">
+    <span id="position"></span>
+    <input type="range" id="scrub" min="0" max="119" step="1" value="0" aria-label="Program position in seconds">
+    <label for="mark">Cue code</label>
+    <input id="mark" placeholder="S1.01.00:00" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="11">
+    <button id="go">Go</button>
+  </div>
+  <p id="hint">Use the on-screen code to revisit a second. Space pauses · D toggles signal · C or Esc returns from capture.</p>
+</section>
+</main>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

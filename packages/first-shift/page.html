@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; style-src {{styles}}; script-src {{scripts}}; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>First Shift · Phantom World</title>
+<style>{{css}}</style>
+</head>
+<body data-view="home">
+<main id="yard">
+  <div class="art" aria-hidden="true">{{scene}}</div>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 46 34" width="39" height="32" aria-hidden="true"><path fill="currentColor" d="M0 4h16l10 11-5 6L12 11H6zm9 11h4l6 7-4 4zm8 13L37 4h9L22 33zm11-18-3-4 4-5 4 4z"/></svg>
+      Phantom World
+    </div>
+    <div class="tools">
+      <button id="back" hidden>← Back</button>
+      <button id="inspect" aria-controls="facts" aria-haspopup="dialog" aria-keyshortcuts="Shift I"><kbd>Shift</kbd> Evidence</button>
+    </div>
+  </header>
+  <div class="deck">
+    <section id="home">
+      <div class="kicker"><i></i>Public replay <span>/</span> Phantom #14518</div>
+      <h1 tabindex="-1">First Shift</h1>
+      <p>This train carries a software change. It crosses when the change joins Phantom’s main codebase.</p>
+      <div class="player">
+        <div class="current"><span id="cue"></span><span id="clock"></span></div>
+        <div class="transport">
+          <button id="toggle" aria-label="Pause replay"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path id="glyph" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+          <input id="seek" type="range" aria-label="Replay position in seconds" min="0" max="75" step="1" value="0">
+          <small id="timer">0:00 / 1:15</small>
+        </div>
+      </div>
+      <button class="watch" data-open="tape">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2"/><path d="m8 7 5 3-5 3z"/></svg>
+        Watch the original Shift Tape
+      </button>
+    </section>
+    <section id="decision" hidden>
+      <div class="kicker">Contributor rehearsal <span>/</span> 01</div>
+      <h2 tabindex="-1">Clear the crossing</h2>
+      <p>Which receipt proves change <strong>#14518</strong> joined the main codebase on <strong>master</strong>?</p>
+      <div class="options">
+        <button data-choice="check"><span><small>{{checkTime}} UTC</small>Fast gate passed</span><span aria-hidden="true">→</span></button>
+        <button data-choice="merge"><span><small>{{mergeTime}} UTC</small>Change merged into master</span><span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <section id="hold" hidden>
+      <div class="kicker">Signal 01 <span>/</span> Check selected</div>
+      <h2 tabindex="-1">Rail on hold</h2>
+      <p>One check passed. That tells you how the test went, but the train needs proof the change landed.</p>
+      <button class="primary" id="retry">Try again <span aria-hidden="true">↻</span></button>
+    </section>
+    <section id="cross" hidden>
+      <div class="kicker">Signal 01 <span>/</span> Merge selected</div>
+      <h2 tabindex="-1">Rail open</h2>
+      <p>The merge names the exact revision of #14518. Your train can cross. Deployment is still unknown.</p>
+      <button class="primary" data-open="workshop">Start a neighboring factory <span aria-hidden="true">→</span></button>
+      <div class="note">Local simulation only. No access granted.</div>
+      <button class="watch" data-open="tape">Watch Shift Tape <small>1:15</small></button>
+      <button id="again">Play again</button>
+    </section>
+    <noscript>Enable JavaScript for the silent offline replay of Phantom #14518.</noscript>
+  </div>
+  <div class="paths" id="paths">
+    <button id="play">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V5m5 22V5M5 12h5m-5 7h5m0 3c0-8 13-5 13-17m-13 22c2-9 18-6 18-22M4 5h7m10 0h9"/></svg>
+      <span><small>Contributor · Phantom’s mission</small>Rehearse the crossing</span><b aria-hidden="true">→</b>
+    </button>
+    <button id="neighbor" data-open="workshop">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27V13l9-5v6l9-6v6l3-1 1-9h4v23ZM8 20v2m6-2v2m6-2v2"/></svg>
+      <span><small>Neighbor · Local simulation</small>Start your own factory</span><b aria-hidden="true">→</b>
+    </button>
+  </div>
+  <footer>Offline demo <span>·</span> Fictional railway <span>·</span> No account or live actions</footer>
+</main>
+<dialog aria-labelledby="why">
+  <button id="close" aria-label="Close inspector" autofocus>×</button>
+  <div class="kicker">Shift inspector</div>
+  <h2 id="why">What moves the train?</h2>
+  <p id="reason"></p>
+  <div class="source">ashlrai/phantom · PR #14518 · 17 Dec 2026 UTC</div>
+  <dl id="facts"></dl>
+  <p class="note">Deployment, installation and live workers are unknown. Your choice only moves the fictional train.</p>
+  <button id="resume" class="primary">Return to rail</button>
+</dialog>
+<section id="extra" hidden>
+  <nav><button id="return">← Back to First Shift</button><span id="kind"></span></nav>
+</section>
+<script type="application/json" id="pages">{{extras}}</script>
+<script>{{js}}</script>
+<!-- {{license}} -->
+</body>
+</html>

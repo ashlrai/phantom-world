@@ -30,6 +30,17 @@ test('all 25 golden checkpoints pass and replay is deterministic without mutatin
   assert.deepEqual(recording.frames.map(f => f.ms), readScript().steps.map(s => s.atMs));
 });
 
+test('mixed-case frame field names compare exactly regardless of insertion order', () => {
+  const run = copy();
+  const frame = run.frames[0];
+  const expected = verify(run);
+  run.frames[0] = Object.fromEntries(Object.entries(frame).reverse());
+  assert.deepEqual(verify(run), expected);
+  run.frames[0].a = run.frames[0].A;
+  delete run.frames[0].A;
+  assert.throws(() => verify(run), /join.*missing or extra fields/);
+});
+
 test('script provides a separate copy of each replay input', () => {
   const script = readScript();
   const byId = id => script.steps.find(s => s.id === id).input;

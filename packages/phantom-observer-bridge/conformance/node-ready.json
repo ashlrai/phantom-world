@@ -1,0 +1,54 @@
+{
+  "generatedBy": "packages/phantom-observer-bridge/tools/generate-conformance.mjs",
+  "phantomCommit": "1a0b990c7f65b427c838fd667d7f98bdb772c0b6",
+  "synthetic": true,
+  "exit": 0,
+  "stdout": {
+    "schemaVersion": 1,
+    "command": "node readiness",
+    "readOnly": true,
+    "readiness": {
+      "schema": "phantom.node-readiness",
+      "schemaVersion": 1,
+      "generatedAt": "2026-12-18T02:59:58.000Z",
+      "node": {
+        "id": "example-1",
+        "hostname": "example-host",
+        "platform": "linux",
+        "arch": "x64",
+        "release": "synthetic"
+      },
+      "status": "ready",
+      "grants": [
+        {
+          "name": "example-grant",
+          "granted": true,
+          "required": true
+        }
+      ],
+      "cli": [
+        {
+          "id": "example-cli",
+          "label": "Example CLI",
+          "status": "pass",
+          "detail": "synthetic"
+        }
+      ],
+      "pools": [
+        {
+          "id": "sample",
+          "provider": "example",
+          "available": true,
+          "laneCapacity": 4,
+          "lanesBusy": 2
+        }
+      ],
+      "capacity": {
+        "lanes": 4,
+        "busy": 2,
+        "free": 2
+      },
+      "blockers": []
+    }
+  }
+}

@@ -40,6 +40,7 @@ Two computers can reach the same loopback server through an existing private, au
 | `npm run replay` | Print each recorded state and why it changed |
 | `npm run --silent replay -- --json` | Export the deterministic projection to stdout |
 | `npm run observe:demo` | Host an optional synthetic feed that cycles through claimed, running and stale states. Open the host-only URL printed by the server |
+| `npm run observe:export -- …` | Write that export from real `phm` read-only JSON with the [observer bridge](packages/phantom-observer-bridge) |
 | `npm start -- --observe FILE` | Attach a scoped local export to one observer room. No file paths are accepted from browsers |
 | `npm test` | Run the chapter, replay QA, city layout, and feedback tests without shell globs |
 | `npm run smoke` | Play a full run over authenticated HTTP with two independent clients and a third isolated room |

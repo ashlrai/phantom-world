@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'sha256-STYLE_HASH'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Shift Tape 01 • Phantom World</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 46 34" aria-hidden="true" width="44" height="34"><path fill="currentColor" d="M0 4h16l10 11-5 6L12 11H6zm9 11h4l6 7-4 4zm8 13L37 4h9L22 33zm11-18-3-4 4-5 4 4z"/></svg>
+    <span>Phantom World</span>
+  </div>
+  <div class="tools interactive">
+    <label for="mode" class="sr">Playback view</label>
+    <select id="mode"><option value="film">Cinema</option><option value="still">Still frames</option><option value="text">Text only</option></select>
+    <button id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+      <svg width="21" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="2" width="22" height="14" rx="3"/><path d="M5 6h2m2 0h2m2 0h2m2 0h2M5 9h2m2 0h2m2 0h2m2 0h2M8 12h8"/></svg>
+    </button>
+  </div>
+</header>
+<div class="masthead">
+  <h1>Shift Tape <small>01</small></h1>
+  <div class="label">ashlrai/phantom <strong>#14518</strong><span> &nbsp; / &nbsp; 17 DEC 2026</span></div>
+</div>
+<noscript>
+  <h2>Public record · PR #14518</h2>
+  On 17 December 2026 at 22:50:40 UTC the PR opened at 41d43461d7242b1d9e868a9ac1b7e9cb8786962d.
+  GitHub created Fast gate job 154739757937 in run 50177037388, attempt 1, at 22:50:44.
+  It started at 22:51:02. Intermediate steps are withheld. Its condition during that gap is unknown.
+  This one check passed at 22:53:05. A separate receipt at 22:56:30 records the same PR and head merged into master as 90d71f5cd4aba3c1d2cd7fef645094e900983418.
+  Other checks, worker activity, installation and deployment remain unknown. The railway is fictional.
+</noscript>
+<section class="deck interactive" aria-label="Recorded replay">
+  <div id="scene">
+    <canvas width="800" height="336" aria-hidden="true"></canvas>
+    <div class="sceneLabel"><span id="shot"></span> &nbsp; / &nbsp; FICTIONAL SCENE</div>
+    <div class="caption">
+      <h2 id="title"></h2>
+      <p id="caption"></p>
+      <p id="description" hidden></p>
+    </div>
+  </div>
+  <div id="proof">
+    <div class="source"><div class="label">GITHUB &nbsp;·&nbsp; #14518 &nbsp;·&nbsp; <span id="utc"></span></div>
+      <div id="summary" aria-live="off"></div></div>
+    <button id="inspect" aria-expanded="false" aria-controls="receipts"><kbd>Shift</kbd> <span>Receipts</span></button>
+  </div>
+  <div class="transport">
+    <div class="bar">
+      <button id="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path id="glyph" d="M6 3L21 12L6 21Z"/></svg></button>
+      <span id="now">00:00</span>
+      <label class="sr" for="scrub">Tape position in seconds</label>
+      <input id="scrub" type="range" min="0" max="75" step="0.001" value="0">
+      <span class="end">01:15</span>
+      <button id="speed" title="Playback speed">1×</button>
+      <button id="cc" aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button>
+    </div>
+    <nav id="chapters" aria-label="Seek to scene"></nav>
+  </div>
+  <section id="receipts" hidden aria-label="Receipt inspector">
+    <div class="inspectHead"><h2>Visible receipts</h2><button id="close">Close ×</button></div>
+    <p id="scope"></p>
+    <ol id="facts"></ol>
+    <p id="limits"></p>
+    <details><summary>Source &amp; timing</summary>
+      Pinned transcription from ashlrai/phantom-world at <code>c918389ecff4a11c9bd98292612189c828ee88dc</code>,
+      <code>fixtures/phantom-14518.json</code>. See <code>docs/provenance.md</code>.
+      The timer measures film time. Each UTC time belongs to the last visible record.
+      Scene 04 withholds intermediate messages for the story. No outage is established.
+      This offline copy cannot verify current state or authorize actions.
+    </details>
+  </section>
+</section>
+<footer class="interactive"><span>Offline replay &nbsp; / &nbsp; No live data</span><span>Space to play &nbsp; · &nbsp; ← → seek &nbsp; · &nbsp; Shift to inspect</span></footer>
+<dialog id="keys" aria-label="Keyboard shortcuts">
+  <h2>Keyboard shortcuts</h2>
+  <dl><dt>Space / K</dt><dd>Play or pause</dd><dt>← / →</dt><dd>Seek 5 seconds</dd><dt>1 – 6</dt><dd>Jump to a scene</dd><dt>Home / End</dt><dd>Start or end</dd><dt>Shift / I</dt><dd>Toggle receipts</dd><dt>C</dt><dd>Toggle captions</dd><dt>?</dt><dd>Open shortcuts</dd><dt>Esc</dt><dd>Close panel</dd></dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</main>
+<script id="archive" type="application/json">/*DATA*/</script>
+<script>/*CODE*/</script>
+</body>
+</html>

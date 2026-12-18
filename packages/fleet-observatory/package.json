@@ -1,0 +1,17 @@
+{
+  "name": "@phantom-world/fleet-observatory",
+  "version": "0.1.0",
+  "description": "Read-only fleet evidence projections and a local, synthetic observatory for Phantom World.",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "./observatory.js",
+  "exports": "./observatory.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node preview.mjs",
+    "test": "node --test test/contract.test.mjs test/entry.test.mjs",
+    "test:browser": "python3 test/browser.py",
+    "bundle": "node bundle.mjs"
+  }
+}

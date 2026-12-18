@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>Fleet observatory · Phantom World</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="observatory.js"></script>
+  <script defer src="exercise.js"></script>
+  <script defer src="skyline.js"></script>
+  <script defer src="panel.js"></script>
+</head>
+<body>
+  <a class="skip" href="#instruments">Skip to readings</a>
+  <svg aria-hidden="true" width="0" height="0" class="symbols">
+    <defs>
+      <symbol id="node-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M5 7h4"/></symbol>
+      <symbol id="session-icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+      <symbol id="pool-icon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+      <symbol id="work-icon" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></symbol>
+      <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="book-icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+      <symbol id="down-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="arrow-icon" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+      <symbol id="close-icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+      <symbol id="lock-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+      <symbol id="scope-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></symbol>
+    </defs>
+  </svg>
+  <header class="top">
+    <div class="bar shell">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 36 36" width="34" height="34">
+          <path d="M4 31V16a14 14 0 0 1 28 0v15l-7-5-7 6-7-6z" fill="currentColor"/>
+          <path d="M10 17c3-7 13-7 16 0-3 7-13 7-16 0" fill="#0d1522"/>
+          <circle cx="18" cy="17" r="2.3" fill="currentColor"/>
+        </svg>
+        <span>Phantom <b>World</b></span>
+      </div>
+      <div class="badge"><span aria-hidden="true"></span>Synthetic fixture</div>
+      <span class="read-only"><svg aria-hidden="true" class="icon"><use href="#lock-icon"/></svg>Read only</span>
+      <button id="guide-open" class="subtle" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#book-icon"/></svg>Guide
+      </button>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="title-row">
+      <h1>Fleet observatory</h1>
+      <div class="clock-control">
+        <label for="phase">Exercise clock</label>
+        <div class="select-box">
+          <svg class="icon" aria-hidden="true"><use href="#clock-icon"/></svg>
+          <select id="phase" aria-describedby="clock-hint"></select>
+          <svg class="icon" aria-hidden="true"><use href="#down-icon"/></svg>
+        </div>
+        <span id="clock-hint" class="sr">Choose a point in the synthetic replay. No real network is connected.</span>
+      </div>
+    </div>
+    <section id="sky" aria-label="Three synthetic node locations">
+      <svg id="skyline" aria-hidden="true" focusable="false"></svg>
+      <div id="stations" role="group" aria-label="Inspect a compute node"></div>
+      <div class="map-caption">
+        <span id="rev"></span>
+        <button id="evidence-open" aria-haspopup="dialog">
+          <span id="feed"></span><svg class="icon" aria-hidden="true"><use href="#arrow-icon"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div id="instruments" tabindex="-1">
+      <div id="categories" role="group" aria-label="Choose a record type"></div>
+      <div id="board">
+        <section class="registry" aria-labelledby="registry-title">
+          <div class="registry-head">
+            <h2 id="registry-title">Readings</h2>
+            <div class="select-box compact" id="filter-wrap">
+              <label class="sr" for="filter">Filter readings</label>
+              <select id="filter"></select>
+              <svg class="icon" aria-hidden="true"><use href="#down-icon"/></svg>
+            </div>
+          </div>
+          <div id="records"></div>
+        </section>
+        <aside id="details" class="details" aria-labelledby="detail-title" tabindex="-1"></aside>
+      </div>
+    </div>
+
+    <footer>
+      <span>Local exercise only · No connection to Phantom or providers</span>
+      <span>Fresh through 60 seconds · Older readings become unknown</span>
+    </footer>
+    <p id="notice" class="sr" aria-live="polite" aria-atomic="true"></p>
+    <noscript>JavaScript is required for this offline exercise. No fleet connection is made.</noscript>
+  </main>
+
+  <dialog id="evidence" aria-labelledby="evidence-title">
+    <div class="dialog-title">
+      <h2 id="evidence-title">Evidence age</h2>
+      <button id="evidence-close" class="subtle" aria-label="Close evidence" autofocus>
+        <svg class="icon" aria-hidden="true"><use href="#close-icon"/></svg>
+      </button>
+    </div>
+    <p id="coverage"></p>
+    <p>Readings older than 60 seconds and records without a timestamp carry no current status. Inspect a record below.</p>
+    <div id="gaps"></div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-title">
+      <h2 id="guide-title">Reading the observatory</h2>
+      <button id="guide-close" class="subtle" aria-label="Close guide" autofocus>
+        <svg class="icon" aria-hidden="true"><use href="#close-icon"/></svg>
+      </button>
+    </div>
+    <p>This is a synthetic, read-only exercise. Select a tower or a row to trace the evidence. Use the exercise clock to compare snapshots.</p>
+    <dl>
+      <dt>Compute nodes</dt>
+      <dd>Reachability comes from a recent report. Advertised capabilities describe what a machine can do. Readiness describes its condition. None of these grants permission to run work.</dd>
+      <dt>Worker sessions</dt>
+      <dd>Observed means a worker process was seen. Not seen means a fresh check found none. Neither observation establishes progress, completion or a human player's presence.</dd>
+      <dt>Provider pools</dt>
+      <dd>Connected means the node reports a pool link. A linked pool can be unavailable or full. An explicit worker-to-pool link only describes this exercise. It establishes no billing or account ownership.</dd>
+      <dt>Work</dt>
+      <dd>Stalled needs a fresh lane report and a currently observed worker. A guardrail hold and a claim without a worker are separate states. Missing evidence cannot establish a stall.</dd>
+      <dt>Freshness</dt>
+      <dd>Each record has its own clock. After 60 seconds its current facts become unknown. Losing the whole source clears all readings until a newer snapshot arrives. The clock is paused between selections.</dd>
+    </dl>
+  </dialog>
+</body>
+</html>

@@ -19,10 +19,12 @@ try {
   await pilot.reload();
   const seat = await pilot.getByRole('button', { name: 'Take Route' }).elementHandle();
   await seat.focus();
+  const position = await seat.boundingBox();
   await choose(reader, 'Take Inspect');
   await prompt(reader, 'Waiting for Dawn');
   await pilot.waitForFunction(() => state.ready[0]);
   assert.ok(await seat.evaluate((button) => button.isConnected && button === document.activeElement));
+  assert.deepEqual(await seat.boundingBox(), position);
   await pilot.keyboard.press('Enter');
   await prompt(pilot, 'Send a channel');
   await choose(pilot, 'Guide');
@@ -39,6 +41,7 @@ try {
   const pending = await view(reader);
   await pilot.clock.pauseAt(new Date(start.getTime() + 60000));
   await prompt(reader, 'Partner paused');
+  assert.match(await reader.locator('#handoff').innerText(), /Dawn must reconnect/);
   const held = await view(reader);
   assert.equal(held.phase, 'land');
   assert.deepEqual(held.links, [true, false]);
@@ -47,8 +50,10 @@ try {
   assert.equal((await view(reader)).seconds, held.seconds);
   await pilot.clock.resume();
   await prompt(pilot, 'Your desk is paused');
+  assert.match(await pilot.locator('#handoff').innerText(), /Reconnect here/);
   await choose(pilot, 'Reconnect');
   await prompt(pilot, 'ashore');
+  assert.equal(await pilot.locator('#handoff').innerText(), '4 · Land · Your turn');
   const restored = await view(pilot);
   assert.deepEqual(restored.ticket, pending.ticket);
   assert.deepEqual(restored.pennant, pending.pennant);

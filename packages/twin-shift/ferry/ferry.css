@@ -204,6 +204,24 @@ dialog {
 #role {
   color: var(--aqua);
 }
+#handoff {
+  margin-top: 7px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #17394d;
+  color: #c9eafa;
+  font-size: 14px;
+  font-weight: 650;
+}
+#handoff.mine {
+  background: #18483f;
+  color: #a7ffe2;
+}
+@media (max-width: 480px) {
+  #handoff {
+    font-size: 13px;
+  }
+}
 #bag {
   color: #c3d8df;
 }
@@ -288,6 +306,15 @@ footer,
   color: #aec6d3;
   font-size: 13px;
   margin-top: 9px;
+}
+@media (max-height: 820px) {
+  .story,
+  #score {
+    padding-block: 8px;
+  }
+  .desk {
+    padding-block: 10px;
+  }
 }
 #connection:empty {
   display: none;

@@ -10,6 +10,7 @@ const suites = [
   ['City layout', '../packages/city-layout/test/'],
   ['Switchyard feedback', '../packages/switchyard-feedback/test/'],
   ['Signal Crew assets', '../packages/phantom-avatar-kit/test/'],
+  ['Avatar Workshop', '../packages/phantom-avatar-kit/duo/'],
   ['Factory Workshop', '../packages/factory-workshop/test/'],
 ];
 

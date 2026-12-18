@@ -2,6 +2,20 @@
 
 A standalone visitor walkthrough with two local snapshots. Every listing, decision and receipt is fictional. There is no server, import form, persistent storage, invitation delivery, repository lookup or sign-in.
 
+## Optional walk through Lantern Hill
+
+[Lantern Hill](lantern-hill/README.md) is an independent offline game. The Studio, Forge and Observatory turn a pinned Phantom code exercise into a ferry sign repair. Compare the original and repaired outputs, check an accented name, then return with a brief you can give your agent. The walkthrough uses public examples and local calculations. No repository operation or invitation is connected.
+
+From this package with Node 22 or newer, run
+
+```sh
+npm run --silent build:lantern > Lantern-Hill.html
+npm run test:lantern
+npm run test:lantern:browser
+```
+
+Open `Lantern-Hill.html` to play. Only the browser tests need existing Playwright and Chromium. The default visitor build below still produces the two District Window snapshots.
+
 ## Visitor build
 
 Run `node build.mjs` in this directory with Node 22 or later. Open either generated HTML file in a browser. No installation, server or internet connection is needed.

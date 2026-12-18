@@ -16,13 +16,13 @@ if (hash(source, 'hex') !== '7eef3bc57f67a5569815bfc42ee0fedbda7c339e6ecfb7d1ae5
 const tape = execFileSync(process.execPath, [fileURLToPath(here('../shift-tape/build.mjs')), '--stdout'],
   { encoding: 'utf8' });
 const record = JSON.parse(source);
-const time = (stamp) => stamp.slice(11, 19);
 const css = read('style.css');
 // Share the tape's pinned projection and editorial clock. Only the scene changes.
 const js = [
   "(() => { 'use strict';",
   read('../shift-tape/tape.js'),
   'const recording = ' + JSON.stringify(record) + ';',
+  read('signal.js'),
   read('play.js'),
   '})();',
 ].join('\n');
@@ -38,7 +38,6 @@ function pins(tag, own) {
 const substitutions = {
   styles: pins('style', css), scripts: pins('script', js), css, js,
   scene: read('crossing.svg'), license: read('LICENSE'),
-  checkTime: time(record.check.completed_at), mergeTime: time(record.publication.merged_at),
   // These are trusted static sibling editions, never a URL, upload, or user-controlled string.
   extras: JSON.stringify({ tape, workshop }).replaceAll('<', '\\u003c'),
 };

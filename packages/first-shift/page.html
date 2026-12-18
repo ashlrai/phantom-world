@@ -39,19 +39,14 @@
       </button>
     </section>
     <section id="decision" hidden>
-      <div class="kicker">Contributor rehearsal <span>/</span> 01</div>
-      <h2 tabindex="-1">Clear the crossing</h2>
-      <p>Which receipt proves change <strong>#14518</strong> joined the main codebase on <strong>master</strong>?</p>
+      <div class="kicker">Signal rehearsal <span id="signal-step"></span></div>
+      <h2 tabindex="-1">Take the Signal</h2>
+      <p id="signal-brief">Inspect the receipts, then choose what the train can do.</p>
       <div class="options">
-        <button data-choice="check"><span><small>{{checkTime}} UTC</small>Fast gate passed</span><span aria-hidden="true">→</span></button>
-        <button data-choice="merge"><span><small>{{mergeTime}} UTC</small>Change merged into master</span><span aria-hidden="true">→</span></button>
+        <button data-choice="hold"><span>Hold the train</span><span aria-hidden="true">■</span></button>
+        <button data-choice="clear"><span>Clear the crossing</span><span aria-hidden="true">→</span></button>
       </div>
-    </section>
-    <section id="hold" hidden>
-      <div class="kicker">Signal 01 <span>/</span> Check selected</div>
-      <h2 tabindex="-1">Rail on hold</h2>
-      <p>One check passed. That tells you how the test went, but the train needs proof the change landed.</p>
-      <button class="primary" id="retry">Try again <span aria-hidden="true">↻</span></button>
+      <p id="signal-result" role="status"></p>
     </section>
     <section id="cross" hidden>
       <div class="kicker">Signal 01 <span>/</span> Merge selected</div>
@@ -67,7 +62,7 @@
   <div class="paths" id="paths">
     <button id="play">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V5m5 22V5M5 12h5m-5 7h5m0 3c0-8 13-5 13-17m-13 22c2-9 18-6 18-22M4 5h7m10 0h9"/></svg>
-      <span><small>Contributor · Phantom’s mission</small>Rehearse the crossing</span><b aria-hidden="true">→</b>
+      <span><small>Contributor · Phantom’s mission</small>Take the Signal</span><b aria-hidden="true">→</b>
     </button>
     <button id="neighbor" data-open="workshop">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27V13l9-5v6l9-6v6l3-1 1-9h4v23ZM8 20v2m6-2v2m6-2v2"/></svg>

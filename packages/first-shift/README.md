@@ -13,7 +13,7 @@ A silent public replay starts immediately. The train carries one change through 
 
 ## Take a turn
 
-**Contributor · Phantom’s mission** goes straight to the two receipts. Pick the evidence that proves the change landed. A check leaves the rail on hold and offers a retry. A matching merge opens it. The inspector at the decision shows both records. At the outcome it explains the selected receipt. Only the fictional scene changes. This is practice and submits no contribution.
+**Take the Signal** lets you operate the fictional crossing at three points in the same recording. Start at the gap, when no new receipt has arrived. **Hold the train** waits for the next recorded receipt; **Clear the crossing** only works once the matching merge is visible. Use **Shift Evidence** to inspect the receipts at each cut. An early clear leaves the train on hold and explains why. No points, approvals, live activity or contribution are recorded. The silent replay is unchanged unless you choose to play.
 
 **Neighbor · Local simulation** opens the existing Factory Workshop. Its example repositories, budget and charter are fictional. No grant, account, payment, dispatch or live access is involved. Export any charter you want to keep before going back. Closing either embedded page discards its local state. These roles describe ways to participate in the demo and carry no ownership, employment or reward rights.
 

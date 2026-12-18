@@ -23,6 +23,7 @@ let anchor;
 let resumeReplay = false;
 const triggers = new Map();
 let extras;
+let signal = { index: 0, cleared: false };
 
 function timecode(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -36,11 +37,15 @@ function paint(ms) {
   const seconds = Math.floor(position / 1000);
   byId('seek').value = seconds;
   byId('timer').textContent = timecode(seconds) + ' / 1:15';
-  yard.classList.toggle('open', cut.supported);
+  paintYard(cut, cut.supported);
+}
+
+function paintYard(cut, opened) {
+  yard.classList.toggle('open', opened);
   // Motion is illustrative. Recorded clocks and the bridge depend only on the pinned cut.
   let x = 0;
-  if (cut.supported) x = reduced.matches ? 404 : Math.min(404, Math.max(0, (ms - 56800) / 23));
-  else if (!reduced.matches) x = Math.min(0, -115 + ms / 90);
+  if (opened) x = reduced.matches ? 404 : Math.min(404, Math.max(0, (cut.ms - 56800) / 23));
+  else if (!reduced.matches) x = Math.min(0, -115 + cut.ms / 90);
   byId('train').setAttribute('transform', 'translate(' + x + ' 0)');
 }
 
@@ -69,14 +74,13 @@ document.addEventListener('visibilitychange', () => {
 });
 reduced.onchange = () => {
   if (view === 'home') paint(position);
+  else if (view === 'decision' || view === 'cross') paintSignal();
 };
 
 function inspect() {
   if (dialog.open || yard.hidden) return;
   playback(false);
-  // The decision offers both receipts. A hold inspects only the selected test cut.
-  const exerciseTime = view === 'hold' ? 42000 : LENGTH;
-  const cut = frame(recording, view === 'home' ? position : exerciseTime);
+  const cut = frame(recording, view === 'home' ? position : signalCuts[signal.index]);
   byId('reason').textContent = cut.valid ? explanations[cut.chapter] : 'The recording could not be verified.';
   byId('facts').replaceChildren();
   for (const row of cut.rows) {
@@ -108,7 +112,7 @@ window.addEventListener('blur', () => { shiftOnly = false; });
 
 function display(target) {
   const previous = view;
-  view = target;
+  view = target === 'cross' && !signal.cleared ? 'decision' : target;
   if (dialog.open) dialog.close();
   document.body.dataset.view = view;
   extra.querySelector('iframe')?.remove();
@@ -135,10 +139,7 @@ function display(target) {
   if (watching) {
     paint(position);
     playback(resumeReplay && !document.hidden);
-  } else {
-    byId('train').removeAttribute('transform');
-    yard.classList.toggle('open', view === 'cross');
-  }
+  } else paintSignal();
   window.scrollTo(0, 0);
   const returning = previous === 'tape' || previous === 'workshop' || watching;
   const heading = byId(view).querySelector('h1,h2');
@@ -147,7 +148,7 @@ function display(target) {
   (restore ? originButton : heading).focus();
 }
 
-const parents = { decision: 'home', hold: 'decision', cross: 'decision' };
+const parents = { decision: 'home', cross: 'decision' };
 function remember(target) {
   try {
     history.pushState({ firstShift: target }, '');
@@ -174,12 +175,32 @@ window.onpopstate = (event) => {
   playback(false);
   display(event.state?.firstShift || 'home');
 };
-byId('back').onclick = byId('return').onclick = byId('retry').onclick = byId('again').onclick = back;
-byId('play').onclick = (event) => visit('decision', event.currentTarget);
+function paintSignal(previous) {
+  const cut = frame(recording, signalCuts[signal.index]);
+  paintYard(view === 'cross' ? frame(recording, LENGTH) : cut, view === 'cross' && cut.supported);
+  if (view !== 'decision') return;
+  byId('signal-step').textContent = (signal.index + 1) + ' / ' + signalCuts.length;
+  byId('signal-brief').textContent = cut.valid
+    ? (cut.chapter === 3 ? 'No new receipt' : 'New receipt') + ' · ' + cut.clock + ' UTC. Inspect before deciding.'
+    : 'Record unavailable. The rail stays closed.';
+  if (previous !== undefined) byId('signal-result').textContent = previous;
+}
+
+function startSignal(button) {
+  signal = { index: 0, cleared: false };
+  byId('signal-result').textContent = '';
+  if (view === 'cross') back();
+  else visit('decision', button);
+}
+byId('back').onclick = byId('return').onclick = back;
+byId('again').onclick = () => startSignal();
+byId('play').onclick = (event) => startSignal(event.currentTarget);
 for (const button of document.querySelectorAll('[data-choice]')) {
   button.onclick = () => {
-    const cut = frame(recording, button.dataset.choice === 'merge' ? LENGTH : 42000);
-    visit(cut.supported ? 'cross' : 'hold');
+    const next = chooseSignal(recording, signal.index, button.dataset.choice);
+    signal = next;
+    if (next.cleared) visit('cross');
+    else paintSignal(next.message);
   };
 }
 for (const button of document.querySelectorAll('[data-open]')) {

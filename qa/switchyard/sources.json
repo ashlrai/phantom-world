@@ -1,0 +1,25 @@
+{
+  "world": {
+    "revision": "322fa816e8f3fbfba4d79fafc81d9b17c6b7c336",
+    "source": "https://github.com/ashlrai/phantom-world/blob/322fa816e8f3fbfba4d79fafc81d9b17c6b7c336/README.md#L7-L21",
+    "blob": "3068071bffdbe5230b42810d0c3181477272163a"
+  },
+  "item": {
+    "origin": "public-snapshot",
+    "url": "https://github.com/ashlrai/phantom/pull/10744",
+    "title": "feat(prs): batch offline three-way evidence by exact head",
+    "head": "1c05fd14eb6ceb92e5c2db23212f055231d6f365",
+    "source": "https://github.com/ashlrai/phantom/commit/1c05fd14eb6ceb92e5c2db23212f055231d6f365",
+    "mergedAt": "2026-11-28T07:19:37Z",
+    "mergeCommit": "a4fbdbbf38b676763b4425b893c91ae5f52c3381"
+  },
+  "scenario": {
+    "origin": "synthetic-rehearsal",
+    "room": "sim:yard-01",
+    "work": "sim:signal-9",
+    "current": "sim:track-b",
+    "tested": "sim:track-a",
+    "check": "sim:brake-test",
+    "result": "passed"
+  }
+}

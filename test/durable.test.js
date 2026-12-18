@@ -287,7 +287,7 @@ async function launch(dir, room, path) {
       '--observe',
       path,
     ],
-    { env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] },
+    { env: { ...process.env, PORT: '0', PHANTOM_WORLD_OBSERVER_DIR: dir }, stdio: ['ignore', 'pipe', 'pipe'] },
   );
   let output = '';
   child.stderr.on('data', (s) => {

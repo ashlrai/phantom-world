@@ -26,7 +26,7 @@ npm run --silent observe:export -- --out /abs/dir/observation.json \
   --phm phm --this-node 1 --with-replay --every 5
 ```
 
-Then start the game with `npm start -- --observe /abs/dir/observation.json`. Each write prints what World will show for that file at that moment, for example `World will show: running · A fresh, matching process was observed. · node 1 ready 2/4 busy`. Notes on stderr explain an unknown result, such as a stale capture or a missing claim.
+Then select that [export directory](../../docs/observer.md) and start the game with `PHANTOM_WORLD_OBSERVER_DIR=/abs/dir npm start -- --observe /abs/dir/observation.json` on POSIX. Each write prints what World will show for that file at that moment, for example `World will show: running · A fresh, matching process was observed. · node 1 ready 2/4 busy`. Notes on stderr explain an unknown result, such as a stale capture or a missing claim.
 
 | Flag | Meaning |
 | --- | --- |

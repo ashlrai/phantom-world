@@ -1,7 +1,7 @@
 import { stopOnSignals } from './shutdown.js';
 import { parseArgs } from 'node:util';
 import { makeServer } from './http.js';
-import { fileObserver } from './observer.js';
+import { fileObserver, observerInput } from './observer.js';
 import { busy, loadStore, requirement } from './store-runtime.js';
 
 const { values } = parseArgs({
@@ -19,6 +19,7 @@ if (values.help) {
     'npm start -- --room-dir DIR [--observe-room ROOM_ID --observe FILE [--observer-key PUBLIC.pem]]',
   );
   console.log(requirement);
+  console.log('Use .json and .pem files directly in the working directory or PHANTOM_WORLD_OBSERVER_DIR.');
   console.log('Loopback only. No network ingest. Supply only a scoped, opted-in observation.');
   process.exit(0);
 }
@@ -57,9 +58,14 @@ if (values.observe && store && !store.hasRoom(observeRoom)) {
   console.error('Observer offline. The selected room no longer exists. No observer is attached.');
 } else if (values.observe) {
   try {
-    mirror = await fileObserver(values.observe, values['observer-key'], store?.watermark(observeRoom));
+    // No command-line argument, including --room-dir, selects the trusted root.
+    const root = process.env.PHANTOM_WORLD_OBSERVER_DIR ?? process.cwd();
+    const source = observerInput(root, values.observe, '.json');
+    const key = values['observer-key'];
+    const pem = key === undefined ? undefined : observerInput(root, key, '.pem');
+    mirror = await fileObserver(source, pem, store?.watermark(observeRoom));
   } catch {
-    console.error('Unable to load the configured observer key or room.');
+    console.error('Check the observer directory, JSON file and optional public PEM key. See --help.');
     process.exit(1);
   }
   await mirror.refresh();

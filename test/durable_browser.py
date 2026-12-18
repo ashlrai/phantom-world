@@ -40,7 +40,7 @@ def launch(directory, observer_args, port=0):
         [*prefix, "--room-dir", directory, *observer_args],
         cwd=ROOT,
         stdout=subprocess.PIPE,
-        env={**os.environ, "PORT": str(port)},
+        env={**os.environ, "PORT": str(port), "PHANTOM_WORLD_OBSERVER_DIR": str(directory)},
         text=True,
         start_new_session=os.name == "posix",
     )

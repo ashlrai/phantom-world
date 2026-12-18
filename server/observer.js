@@ -1,10 +1,22 @@
 import { constants } from 'node:fs';
 import { lstat, open, realpath } from 'node:fs/promises';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto';
 import { projectObservation, unavailable } from './phantom.js';
 
 const MAX_BYTES = 256 * 1024;
+
+// Only the host can choose the input directory, independently of --observe
+// and --observer-key. Never reinterpret a path in another directory by name.
+export function observerInput(directory, requested, extension) {
+  const name = basename(requested);
+  if (!/^[\p{L}\p{N}_ .-]+$/u.test(name) || !name.endsWith(extension))
+    throw Error('Expected a local observation or public key file.');
+  const local = resolve(directory, name);
+  if (requested.split(/[\\/]/).includes('..') || !requested.endsWith(name) || resolve(requested) !== local)
+    throw Error('Expected an observer file in the selected directory.');
+  return local;
+}
 
 // The host selects one file. Pin its directory once available, but allow the
 // producer to atomically replace the file between refreshes.

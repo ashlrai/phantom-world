@@ -12,7 +12,7 @@ import {
   clockProjection,
   projectObservation,
 } from '../server/phantom.js';
-import { observer, readBounded, fileObserver } from '../server/observer.js';
+import { observer, observerInput, readBounded, fileObserver } from '../server/observer.js';
 import { viewOfMirror, visualState } from '../public/projection.js';
 
 const now = Date.UTC(2026, 10, 5, 12);
@@ -234,6 +234,18 @@ test('Missing, oversized and partial files fail closed. Atomic source reads neve
     await symlink(path, link);
     await assert.rejects(() => readBounded(link));
   }
+});
+
+test('The observer CLI selects a typed file only in the host-approved directory', () => {
+  const root = join(tmpdir(), 'World exports');
+  const json = join(root, 'fresh observation.json');
+  const key = join(root, 'observer-public.pem');
+  assert.equal(observerInput(root, json, '.json'), json);
+  assert.equal(observerInput(root, key, '.pem'), key);
+  assert.equal(observerInput(process.cwd(), './exercise.json', '.json'), join(process.cwd(), 'exercise.json'));
+  assert.throws(() => observerInput(root, json, '.pem'));
+  assert.throws(() => observerInput(root, key, '.json'));
+  assert.throws(() => observerInput(join(tmpdir(), 'other room'), json, '.json'));
 });
 
 test('A pinned observer follows atomic replacements without granting authority to a signed exercise', async (t) => {

@@ -37,8 +37,8 @@ precision highp float;
 void main(){}
 `;
 
-export const skyFragment =
-  `#version 300 es
+export function skyWith(treatment) {
+  return `#version 300 es
 precision highp float;
 in vec2 uv;
 uniform float shift, dawn;
@@ -82,8 +82,10 @@ void main(){
     col=mix(col,mix(vec3(.41,.31,.46),vec3(.22,.23,.37),k/2.),(1.-smoothstep(ridge-.002,ridge+.002,y))*.57);
   }
   col=mix(col,vec3(.035,.19,.21),shift*.78);
-  outColor=vec4(col,1.);
+${treatment}  outColor=vec4(col,1.);
 }`;
+}
+export const skyFragment = skyWith('');
 
 export const worldVertex =
   `#version 300 es
@@ -100,8 +102,8 @@ void main() {
   vPos=pos; vNorm=normal; vColor=color; vGlow=glow;
   gl_Position=project(pos);
 }`;
-export const worldFragment =
-  `#version 300 es
+export function worldWith(treatment) {
+  return `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 in vec3 vPos,vNorm,vColor;
@@ -150,8 +152,10 @@ void main(){
     vec2 q=abs(fract(p.xz*2.+.5)-.5)/max(fwidth(p.xz*2.),vec2(.0001));
     col+=vec3(.08,.35,.32)*(1.-smoothstep(0.,1.,min(q.x,q.y)))*shift*max(n.y,0.);
   }
-  outColor=vec4(col+dawn*vec3(.064,.035,.013),1.);
+${treatment}  outColor=vec4(col+dawn*vec3(.064,.035,.013),1.);
 }`;
+}
+export const worldFragment = worldWith('');
 
 export const glowVertex =
   `#version 300 es

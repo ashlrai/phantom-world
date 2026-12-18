@@ -323,9 +323,9 @@ function fixtures(m) {
   }
 }
 
-export function populate(m) {
+export function populate(m, railMaterial = 0) {
   base(m);
-  track(m);
+  track(m, railMaterial);
   terminal(m);
   skyline(m);
   fixtures(m);

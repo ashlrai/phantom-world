@@ -61,6 +61,8 @@ async function checkVerdict(page, act, stage) {
     await act(advance);
     await act('input#copy');
   }
+  const name = stage ? 'Take the oldest matching crate' : 'Wait for the matching chute';
+  assert.ok(await page.getByRole('checkbox', { name, exact: true }).isVisible());
   await act('input#route');
   if (!stage) {
     await act('input#split');
@@ -92,6 +94,7 @@ module.exports = async function trials(page, fits, touch) {
   await act('#trial-entry');
   assert.equal(await page.evaluate(() => window.actions.length), 1);
   assert.equal(await page.locator('#trial-title:focus').count(), 1);
+  assert.ok(await page.getByRole('dialog', { name: 'One idle chute', exact: true }).isVisible());
   await page.keyboard.press('Shift');
   assert.equal(await page.locator('dialog[open]').count(), 1);
   await page.keyboard.press('Escape');

@@ -6,7 +6,7 @@ Walk a railway above the city with a second builder and two custom chiefs. A tra
 
 ## Start in one minute
 
-Use Node.js 22 or newer. From this directory run
+Use Node.js 22 or newer and a browser. From this directory run on macOS, Windows PowerShell or Linux:
 
 ```sh
 npm start
@@ -39,13 +39,17 @@ Two computers can reach the same loopback server through an existing private, au
 | `npm run --silent replay -- --json` | Export the deterministic projection to stdout |
 | `npm run observe:demo` | Host an optional synthetic feed that cycles through claimed, running and stale states. Open the host-only URL printed by the server |
 | `npm start -- --observe FILE` | Attach a scoped local export to one observer room. No file paths are accepted from browsers |
-| `npm test` | Run built-in Node tests |
+| `npm test` | Run the chapter, replay QA, city layout, and feedback tests without shell globs |
 | `npm run smoke` | Play a full run over authenticated HTTP with two independent clients and a third isolated room |
 | `python3 test/browser.py` | Optional browser test with Python Playwright and Chromium. Use `--atlas` for the map or `--economy` for reduced-resolution 3D |
 | `python3 test/observer_browser.py` | Test file changes and loss across three separate browser profiles |
 | `python3 test/layout.py` | Check control visibility at ten viewport sizes |
 
 See the [observer contract](docs/observer.md) for opt-in fields, signed inputs and freshness. The [architecture notes](docs/architecture.md) explain room boundaries and the renderer interface. The [source notes](docs/provenance.md) document the fixture, visual assets and licensing.
+
+## Platform checks
+
+The [native CI matrix](.github/workflows/native.yml) runs the Node tests, evidence replay, and two-client loopback smoke on macOS, Windows, and Linux. The game uses browser WebGL 2 with a lightweight map fallback. Passing the native matrix does not certify browser graphics drivers, frame rate, or phone controls.
 
 ## Contributing
 

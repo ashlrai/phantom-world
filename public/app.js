@@ -50,6 +50,8 @@ const sound = instrument(
   () => toast('Sound is unavailable in this browser.'),
 );
 let captions = true;
+// The optional marker loads only on request and lasts for this page.
+let firstAction = null;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let state,
   token,
@@ -176,6 +178,27 @@ $('ping').onclick = () => {
 };
 $('sound').onclick = sound.toggle;
 
+function stationGuideSetting() {
+  const guide = button('', async () => {
+    guide.disabled = true;
+    try {
+      firstAction = firstAction ? null : (await import('./arrival.js')).firstAction;
+      showSetting();
+      if (state) updateHud(true);
+    } catch {
+      guide.textContent = 'Guide unavailable · Retry';
+    } finally {
+      guide.disabled = false;
+    }
+  });
+  function showSetting() {
+    guide.setAttribute('aria-pressed', String(Boolean(firstAction)));
+    guide.textContent = 'First station guide · ' + (firstAction ? 'on' : 'off');
+  }
+  showSetting();
+  return guide;
+}
+
 function fillSheet() {
   const page = $('content'),
     active = document.activeElement?.textContent;
@@ -229,6 +252,7 @@ function fillSheet() {
       ),
       viewNote,
     );
+    if (!state?.revision) page.append(stationGuideSetting());
     page.append(el('h3', 'Sound'));
     note(
       'Use the speaker to enable or mute sound. Two knocks mean a game switch stayed closed. The rising bell marks only the recorded Fast gate check.',
@@ -857,6 +881,7 @@ function updateHud(force = false) {
       true,
     );
     btn.disabled = !!walking;
+    firstAction?.(btn, labels[game.step], station, state.revision);
     card.append(actions(btn));
   } else if (!operator) {
     card.append(actions(button('Show second seat key', () => openSheet('key'), true)));
@@ -875,6 +900,7 @@ function updateHud(force = false) {
       true,
     );
     go.disabled = game.support.ready;
+    firstAction?.(go, labels[game.support.next], scout, state.revision);
     card.append(
       actions(
         go,

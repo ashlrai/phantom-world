@@ -68,9 +68,17 @@ async function swapDesks() {
   assert.equal(await rook.locator('#choices button').count(), 0);
   assert.equal((await state(dawn)).run, 1);
   await shot(dawn, 'swap');
+  await button(rook, 'Mail log');
+  assert.equal(await rook.locator('#ledger article').count(), 6);
   await button(dawn, 'Swap & replay');
   await wait(rook, 'role', 'Now Route');
   await wait(dawn, 'role', 'Now Inspect');
+  assert.ok(await rook.locator('dialog').isHidden());
+  assert.equal(await rook.evaluate(() => document.activeElement.id), 'book');
+  await button(rook, 'Mail log');
+  await wait(rook, 'ledger', '0 bags finished');
+  assert.equal(await rook.locator('#ledger article').count(), 0);
+  await rook.keyboard.press('Escape');
   await turn(rook, dawn, '1 · Send', 'Rook');
 }
 async function firstSwappedBag() {

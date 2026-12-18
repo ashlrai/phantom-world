@@ -147,6 +147,7 @@ function actions(s) {
 }
 function render(s) {
   if (state && s.version <= state.version) return;
+  if (state) syncLedger(s);
   state = s;
   const end = s.phase === 'end',
     light = s.seals[s.port];
@@ -226,41 +227,47 @@ async function send(op) {
     if (op.type !== 'view') pending = false;
   }
 }
+function syncLedger(s) {
+  const reading = dialog.open && !$('ledger').hidden;
+  if (s.run !== state.run) {
+    if (reading) dialog.close();
+    $('ledger').replaceChildren();
+  } else if (reading && s.summary.mail !== state.summary.mail) {
+    // The last six rows roll over, but the receipt count grows throughout a run.
+    renderLedger(s);
+  }
+}
+function renderLedger(s) {
+  const bags = tally(s.summary.mail, 'bag');
+  $('ledger').replaceChildren(element('p', 'Practice only · elapsed shift time · ' + bags + ' finished'));
+  for (const item of s.log.slice().reverse()) {
+    const row = document.createElement('article');
+    row.append(
+      element('b', item.island + ' #' + item.bag + ' · +' + tally(item.sparks, 'spark')),
+      element(
+        'p',
+        'Sent ' + clock(item.ticket.at) + ' → Flag ' + clock(item.pennant.at) + ' → Landed ' + clock(item.at),
+      ),
+      element('p', marks(item.ticket) + ' → ' + item.pennant.label + ' → ' + item.berth),
+      element(
+        'p',
+        (item.express ? 'Rush' : 'Steady') +
+          ' · ' +
+          tally(item.errors, 'correction') +
+          ' · ' +
+          item.points +
+          ' pts. ' +
+          item.lesson,
+      ),
+    );
+    $('ledger').append(row);
+  }
+}
 function book(guide) {
   set('title', guide ? 'Field guide' : 'Last six bags');
   $('rules').hidden = !guide;
   $('ledger').hidden = guide;
-  if (!guide) {
-    const bags = tally(state.summary.mail, 'bag');
-    $('ledger').replaceChildren(element('p', 'Practice only · elapsed shift time · ' + bags + ' finished'));
-    for (const item of state.log.slice().reverse()) {
-      const row = document.createElement('article');
-      row.append(
-        element('b', item.island + ' #' + item.bag + ' · +' + tally(item.sparks, 'spark')),
-        element(
-          'p',
-          'Sent ' +
-            clock(item.ticket.at) +
-            ' → Flag ' +
-            clock(item.pennant.at) +
-            ' → Landed ' +
-            clock(item.at),
-        ),
-        element('p', marks(item.ticket) + ' → ' + item.pennant.label + ' → ' + item.berth),
-        element(
-          'p',
-          (item.express ? 'Rush' : 'Steady') +
-            ' · ' +
-            tally(item.errors, 'correction') +
-            ' · ' +
-            item.points +
-            ' pts. ' +
-            item.lesson,
-        ),
-      );
-      $('ledger').append(row);
-    }
-  }
+  if (!guide) renderLedger(state);
   dialog.showModal();
   dialog.scrollTop = 0;
 }

@@ -57,8 +57,18 @@ try {
   const restored = await view(pilot);
   assert.deepEqual(restored.ticket, pending.ticket);
   assert.deepEqual(restored.pennant, pending.pennant);
+  await choose(reader, 'Mail log');
+  const ledger = reader.locator('#ledger');
+  assert.match(await ledger.innerText(), /0 bags finished/);
   await pilot.keyboard.press('1');
   await prompt(reader, 'Watch for');
+  assert.ok(await ledger.isVisible());
+  assert.match(await ledger.innerText(), /1 bag finished/);
+  assert.match(await ledger.innerText(), /Reed · R10 · A1 → Hold → Wait at buoy/);
+  assert.equal(await reader.evaluate(() => document.activeElement.id), 'close');
+  await choose(pilot, 'Mail log');
+  assert.equal(await ledger.innerText(), await pilot.locator('#ledger').innerText());
+  await Promise.all(session.pages.map((p) => p.keyboard.press('Escape')));
   const [a, b] = await Promise.all(session.pages.map(view));
   assert.deepEqual(a.log, b.log);
   assert.equal(a.summary.mail, 1);

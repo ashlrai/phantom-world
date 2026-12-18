@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: MIT
+const { chromium }=require('playwright')
+const { readFileSync }=require('node:fs')
+const { join }=require('node:path')
+const assert=require('node:assert/strict')
+const read=name=>readFileSync(join(__dirname,name),'utf8')
+const html=read('crew-card.html')
+const expected=read('workshop-proposal.v1.json').replaceAll('\r\n','\n')
+
+async function check(browser,width) {
+  const phone=width===320
+  const p=await browser.newPage({offline:true,serviceWorkers:'block',hasTouch:phone,isMobile:phone,
+    viewport:{width,height:phone?568:900},reducedMotion:'reduce',acceptDownloads:true})
+  const failures=[],downloads=[]
+  p.setDefaultTimeout(4000)
+  for(const kind of ['request','pageerror','websocket','popup']) p.on(kind,e=>failures.push(String(e)))
+  p.on('download',d=>downloads.push(d.suggestedFilename()))
+  p.on('console',e=>{if(e.type()==='error') failures.push(e.text())})
+  await p.evaluate(()=>{
+    for (const [obj,fields] of [[navigator,['mediaDevices','clipboard']],[window,['localStorage','indexedDB','sessionStorage']]]) {
+      for (const key of fields) Object.defineProperty(obj,key,{get(){console.error('Unexpected '+key)}})
+    }
+  })
+  await p.setContent(html)
+  const el=id=>p.locator('#'+id)
+  const act=id=>phone?el(id).tap():el(id).press('Enter')
+  const sample='loom-demo/parcel'
+  const cleared=async()=>{
+    assert.ok(await el('exportReview').isHidden())
+    assert.equal(await el('proposalText').inputValue(),'')
+  }
+  await act('openDesk')
+  assert.equal(await el('address').inputValue(),'stamp-01')
+  await act('reviewExport')
+  await cleared()
+  await el('workshopScope').selectOption(sample)
+  await act('reviewExport')
+  await cleared()
+  if(phone) await el('talk').tap()
+  else await el('talk').press('Space')
+  assert.match(await el('draft').inputValue(),/Compare these plates/)
+  await cleared()
+  await el('draft').fill(JSON.parse(expected).transcript)
+  await act('reviewExport')
+  assert.equal(await el('proposalText').inputValue(),expected)
+  await act('cancelExport')
+  await cleared()
+  await act('reviewExport')
+  await el('workshopScope').selectOption('loom-demo/beacon')
+  await cleared()
+  await act('reviewExport')
+  await el('draft').fill('Changed outcome')
+  await cleared()
+  await act('reviewExport')
+  await act('cancelDraft')
+  await cleared()
+  assert.deepEqual(downloads,[])
+  await el('draft').fill(JSON.parse(expected).transcript)
+  await el('workshopScope').selectOption(sample)
+  await act('reviewExport')
+  assert.equal(await el('proposalText').inputValue(),expected)
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'proposalText')
+  assert.equal(await el('proposalText').evaluate(el=>el.scrollTop),0)
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  if(process.env.SCREENSHOT_DIR) await p.screenshot({path:join(process.env.SCREENSHOT_DIR,width+'-workshop.png'),fullPage:true})
+  if (!phone) {
+    await p.keyboard.press('Tab')
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'cancelExport')
+    await p.keyboard.press('Tab')
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'exportJson')
+  }
+  const [saved]=await Promise.all([p.waitForEvent('download'),act('exportJson')])
+  assert.equal(readFileSync(await saved.path(),'utf8'),expected)
+  await cleared()
+  await act('pressTab')
+  await p.locator('[data-answer=B]').click()
+  assert.equal(await el('address').inputValue(),'chief')
+  assert.ok(await el('workshopExport').isHidden())
+  await el('address').selectOption('stamp-01')
+  await el('workshopScope').selectOption(sample)
+  await el('draft').fill('Worker note')
+  await act('reviewExport')
+  assert.match(await el('proposalText').inputValue(),/Worker note/)
+  await el('address').selectOption('chief')
+  await cleared()
+  assert.equal(await el('draft').inputValue(),'')
+  assert.equal(await el('workshopScope').inputValue(),'')
+  assert.equal(await el('total').innerText(),'1/3')
+  assert.deepEqual(downloads,['workshop-proposal.json'])
+  assert.deepEqual(failures,[])
+  console.log(width,'fixture download exact, stale reviews invalidated, no network, storage or microphone access')
+  await p.close()
+}
+async function run(){
+  assert.equal(html,await (await import('./build.mjs')).buildCard())
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined})
+  try{for(const width of [1280,320])await check(browser,width)}
+  finally{await browser.close()}
+}
+run().catch(e=>{ console.error(e);process.exitCode=1 })

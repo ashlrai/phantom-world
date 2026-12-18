@@ -1,0 +1,11 @@
+{
+  "kind": "world-workshop-proposal",
+  "version": 1,
+  "workerId": "stamp-01",
+  "scope": {
+    "repositories": [
+      "loom-demo/parcel"
+    ]
+  },
+  "transcript": "Compare the parcel labels and report missing text."
+}

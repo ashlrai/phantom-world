@@ -4,6 +4,7 @@ This optional offline visitor edition combines the existing First Shift film wit
 
 ```sh
 node packages/first-shift/queue/build.mjs --stdout > ../First-Shift-Queue.html
+node packages/first-shift/build.mjs --stdout > ../First-Shift.html
 node --test packages/first-shift/test/queue.test.mjs
 node packages/first-shift/queue/browser.cjs
 ```
@@ -17,6 +18,12 @@ Open the generated HTML in a browser that permits local HTML. The optional brows
 - Open **Separate record** below the map. Compare the npm provenance statement with the publisher run, then compare that run with the Git tag. Neither is joined to the queue job.
 - Choose **Synthetic trial**. The first attempt is blocked. Inspect **Review** for the cause, fictional owner and age. Step to the retry or rewind to the issue. Neither a previous pass nor a skip admits the patch. Delivery requires its own destination receipt. Eligibility pauses playback for a question. The answer cannot move the train, the report clock or the deployment state.
 - **Watch First Shift** opens the bundled sibling in a script-only sandbox. Return with **Job queue**. Closing the film discards its ephemeral state and preserves the queue cut. No browser connections, accounts, persistence, job mutations or room controls are implemented by the queue. Only explicit source links open external sites.
+
+## Workshop in the two editions
+
+The embedded film runs in a script-only sandbox. Workshop needs local form submission, so the queue omits its payload. Select **Neighbor · Standalone only** on the rail or after clearing the crossing for directions. Enter or Space expands the notice. **Upgrade Trials** and **Shift Tape** still work in the queue.
+
+For the factory simulation, open the separately built **First-Shift.html** directly and choose **Neighbor**. **Continue** advances from **Choose a goal** to **Enroll repositories** with fictional samples. No state passes between editions.
 
 ## What the public ticket supports
 

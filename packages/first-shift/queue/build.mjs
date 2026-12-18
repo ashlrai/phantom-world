@@ -21,8 +21,44 @@ const ticket = publicTicket(
 if (!ticket) throw Error('Mismatched ticket.');
 const comparison = compareSources(pinned('provenance.json', 'ca163dcd07ed50e8a4498c9f3ffdbcec359f4742094ae351006093ab8060f52e'));
 if (!comparison.publisher || !comparison.tag) throw Error('Unrecognized provenance.');
-const film = execFileSync(process.execPath, [fileURLToPath(path('../build.mjs')), '--stdout'], { encoding: 'utf8' })
-  .replace('aria-label="Close inspector" autofocus', 'aria-label="Close inspector"');
+// The outer frame permits scripts only. Show a native disclosure in place of
+// each form-dependent entrance. Refuse to silently ship a changed template.
+function workshopHelp(html, opener, id) {
+  const start = html.indexOf(opener);
+  const end = html.indexOf('</button>', start);
+  if (start < 0 || end < 0 || html.lastIndexOf(opener) !== start) throw Error('Review Workshop entrance ' + id);
+  const help = `<details class="workshop-help">
+    <summary id="${id}">Neighbor · Standalone only</summary>
+    <p>Workshop forms are unavailable here. Open <strong>First-Shift.html</strong> separately and choose <strong>Neighbor</strong>.</p>
+    <p>To play here, choose <strong>Upgrade Trials</strong> on the First Shift home screen.</p>
+  </details>`;
+  return html.slice(0, start) + help + html.slice(end + '</button>'.length);
+}
+
+// Replace the existing hash in place. Never add a source or relax directives.
+function appendPinned(html, tag, file) {
+  const original = html.split('<' + tag + '>')[1].split('</' + tag + '>')[0];
+  const pin = "'sha256-" + hash(original) + "'";
+  if (!html.includes(pin)) throw Error('Unpinned film ' + tag);
+  const scoped = original + '\n' + read(file);
+  return html.replace(original, () => scoped).replace(pin, "'sha256-" + hash(scoped) + "'");
+}
+
+function embeddedFilm(standalone) {
+  const home = workshopHelp(standalone, '<button id="neighbor" data-open="workshop">', 'neighbor');
+  const html = workshopHelp(home, '<button class="primary" data-open="workshop">', 'neighbor-cross');
+  if (html.includes('data-open="workshop"')) throw Error('Unexpected Workshop entrance.');
+  const pages = html.split('id="pages">')[1].split('</script>')[0];
+  const { tape, workshopDeflate } = JSON.parse(pages);
+  if (!tape || !workshopDeflate) throw Error('Review First Shift pages.');
+  const stripped = html.replace(pages, () => JSON.stringify({ tape }).replaceAll('<', '\\u003c'))
+    .replace('aria-label="Close inspector" autofocus', 'aria-label="Close inspector"');
+  const styled = appendPinned(stripped, 'style', 'film.css');
+  return appendPinned(styled, 'script', 'film.js');
+}
+
+const standalone = execFileSync(process.execPath, [fileURLToPath(path('../build.mjs')), '--stdout'], { encoding: 'utf8' });
+const film = embeddedFilm(standalone);
 const policy = film.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 function pins(kind, content) {
   const line = policy.split('; ').find(item => item.startsWith(kind + '-src '));

@@ -236,6 +236,27 @@ test('offline assembly is deterministic, pins both documents and accepts no targ
   assert.doesNotMatch(bytes, /\bfetch\(|XMLHttpRequest|WebSocket/);
 });
 
+test('only the nested film replaces both Workshop forms with guidance and keeps its CSP restrictive', () => {
+  const raw = build('--stdout');
+  const { film } = JSON.parse(raw.split('id="material" type="application/json">')[1].split('</script>')[0]);
+  const standalone = execFileSync(process.execPath, [fileURLToPath(path('../build.mjs')), '--stdout'], { encoding: 'utf8' });
+  const pages = html => JSON.parse(html.split('id="pages">')[1].split('</script>')[0]);
+  const policy = html => html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+  const shape = html => policy(html).replaceAll(/'sha256-[\w+/]{43}='/g, 'PIN');
+  assert.equal(shape(film), shape(standalone));
+  assert.match(policy(film), /form-action 'none'/);
+  assert.match(raw, /pane.setAttribute\('sandbox', 'allow-scripts'\)/);
+  assert.equal(standalone.split('data-open="workshop"').length, 3);
+  assert.ok(pages(standalone).workshopDeflate);
+  assert.deepEqual(pages(film), { tape: pages(standalone).tape });
+  assert.doesNotMatch(film, /data-open="workshop"/);
+  assert.equal(film.split('class="workshop-help"').length, 3);
+  for (const tag of ['script', 'style']) {
+    const content = film.split('<' + tag + '>')[1].split('</' + tag + '>')[0];
+    assert.ok(policy(film).includes("'sha256-" + createHash('sha256').update(content).digest('base64') + "'"));
+  }
+});
+
 const receipts = load('../queue/provenance.json');
 test('4.0.17 metadata matches the publisher attempt but the tag points elsewhere', () => {
   const result = compareSources(receipts);

@@ -198,19 +198,67 @@ async function recovery({ page, act, text, touch }) {
   assert.match(await text('#stop-deploy'), /Unknown/);
 }
 
+async function checkWorkshopHelp(first, section, touch) {
+  const notice = first.locator(section + ' .workshop-help');
+  const summary = notice.locator('summary');
+  assert.match(await summary.innerText(), /Neighbor · Standalone only/);
+  if (touch) await summary.tap();
+  else {
+    const previous = first.locator(section === '#paths' ? '#play' : '#cross h2');
+    await previous.press('Tab');
+    assert.equal(await notice.locator('summary:focus').count(), 1);
+    await summary.press('Enter');
+  }
+  await notice.locator('p').last().waitFor({ state: 'visible' });
+  assert.match(await notice.innerText(), /Workshop forms are unavailable here.*First-Shift\.html.*Neighbor/s);
+  assert.match(await notice.innerText(), /Upgrade Trials/);
+  await notice.evaluate(el => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(await notice.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.top >= -1 && box.bottom <= innerHeight + 1 && el.scrollWidth <= el.clientWidth;
+  }), 'Workshop guidance fits in view');
+  assert.equal(await first.locator('iframe, form, [data-open="workshop"]').count(), 0);
+  if (touch) await summary.tap();
+  else await summary.press('Space');
+  assert.equal(await notice.getAttribute('open'), null);
+}
+
+async function nestedPaths(first, touch) {
+  const choose = selector => touch ? first.locator(selector).tap() : first.locator(selector).press('Enter');
+  await checkWorkshopHelp(first, '#paths', touch);
+  await choose('#trial-entry');
+  await first.locator('#trials').waitFor();
+  assert.match(await first.locator('#trial-step').innerText(), /Twin line/i);
+  await choose('#trial-close');
+  await choose('#play');
+  await choose('[data-choice=hold]');
+  await choose('[data-choice=hold]');
+  await choose('[data-choice=clear]');
+  await first.locator('#cross').waitFor();
+  await checkWorkshopHelp(first, '#cross', touch);
+  await choose('#cross [data-open=tape]');
+  const tape = first.frameLocator('iframe[title="Shift Tape"]');
+  await tape.locator('#play').waitFor();
+  await choose('#return');
+  await first.locator('#cross').waitFor();
+}
+
 async function film({ page, act, loads, errors, touch }) {
   await act('#film');
   const first = page.frameLocator('iframe[title="First Shift"]');
+  assert.equal(await page.locator('#screen iframe').getAttribute('sandbox'), 'allow-scripts');
+  await nestedPaths(first, touch);
+  await act('#film');
+  assert.equal(await page.locator('iframe').count(), 0);
+  await act('#film');
   const moment = first.locator('#moment');
   if (touch) await moment.tap();
   else await moment.press('Enter');
   await first.locator('#hold-proof').waitFor({ state: 'visible' });
   assert.equal(await first.locator('#seek').inputValue(), '42');
-  if (await first.locator('#trial-entry').count()) {
-    await first.locator('#meet > summary').click();
-    await first.locator('#try-trials').click();
-    assert.equal(await first.locator('#trials').isVisible(), true);
-  }
+  await first.locator('#meet > summary').click();
+  await first.locator('#try-trials').click();
+  assert.equal(await first.locator('#trials').isVisible(), true);
   await act('#film');
   assert.equal(await page.locator('iframe').count(), 0);
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
@@ -231,7 +279,7 @@ async function film({ page, act, loads, errors, touch }) {
       await trial(visit);
       await recovery(visit);
       await film(visit);
-      console.log('PASS', width, 'queue, one activation to evidence, 4.0.17 split, isolated target, both views, retry, release, loss, recovery, film');
+      console.log('PASS', width, 'queue, one activation to evidence, 4.0.17 split, isolated target, both views, retry, release, loss, recovery, both nested Workshop notices, Trials, Shift Tape');
     }
   } finally {
     await browser.close();

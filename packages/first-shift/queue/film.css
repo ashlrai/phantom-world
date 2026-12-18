@@ -1,0 +1,15 @@
+/* Only the queue's embedded First Shift uses this disclosure. */
+.workshop-help {
+  width: 100%; flex: 1; min-width: 0; background: #13243d;
+  border: 1px solid #506079; border-radius: 16px;
+}
+.workshop-help summary {
+  cursor: pointer; color: var(--mint); font-weight: 700; min-height: 48px;
+  padding: 14px 16px; border-radius: inherit;
+}
+.workshop-help summary:hover { background: #213855; }
+.workshop-help p { font-size: .95rem; margin: 0; padding: 0 16px 14px; overflow-wrap: anywhere; }
+#cross .workshop-help { margin: 14px 0; }
+@media (max-width: 380px) {
+  .workshop-help summary { font-size: .9rem; }
+}

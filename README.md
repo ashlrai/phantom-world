@@ -16,7 +16,7 @@ Open **[http://127.0.0.1:4173](http://127.0.0.1:4173)**. Set the `PORT` environm
 
 1. Select **Host a duo**, pick a callsign, outfit and color, then name your chief and choose its shell.
 2. Press **Show seat key**. In an independent browser profile on the same server choose **Join a crew** and enter the single-use key with a different callsign. For one person choose **Play solo** instead.
-3. Walk with WASD or the arrow keys, tap the platform or a station, or press **E** to travel to the current switch. **Shift** opens the evidence. Each builder operates alternate switches. The other player can scout the **next** station, mark a station and signal the crew. Stand at the next station before your partner makes a safe choice to earn a teamwork mark. Pair Crossing with Intake for the fifth mark.
+3. Walk with WASD or the arrow keys, tap the platform or a station, or press **E** to travel to your assigned switch. **Shift** opens the evidence. Each builder operates alternate switches. The other player can scout the **next** station, mark a station and signal the crew. Stand at the next station before your partner makes a safe choice to earn a teamwork mark. Pair Crossing with Intake for the fifth mark.
 4. A good decision earns 100 points. An unsafe one costs 20 and keeps the switch in place. Finish at Crossing for up to 500 points. The host can replay or close the room from **Crew**.
 
 Reload the same tab to recover your seat. The browser stores a session capability in session storage. If the second player loses their session, the host can choose **Crew → Replace offline seat**. That revokes the old token and clears earlier signals before the new key becomes usable. Rooms stay in memory and expire after 30 minutes without a connected player. Restarting the server clears them.
@@ -36,7 +36,7 @@ Two computers can reach the same loopback server through an existing private, au
 | Command | Purpose |
 | --- | --- |
 | `npm run replay` | Print each recorded state and why it changed |
-| `npm run replay -- --json` | Export the deterministic projection to stdout |
+| `npm run --silent replay -- --json` | Export the deterministic projection to stdout |
 | `npm run observe:demo` | Host an optional synthetic feed that cycles through claimed, running and stale states. Open the host-only URL printed by the server |
 | `npm start -- --observe FILE` | Attach a scoped local export to one observer room. No file paths are accepted from browsers |
 | `npm test` | Run built-in Node tests |

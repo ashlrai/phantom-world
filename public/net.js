@@ -1,7 +1,9 @@
 export async function request(path, body, token) {
   const res = await fetch('/api/' + path, {
-    method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(6000),
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }
+    method: 'POST',
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(6000),
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
   });
   const data = await res.json();
   if (!res.ok) throw Object.assign(new Error(data.error || 'Room unavailable.'), { status: res.status });
@@ -11,7 +13,8 @@ export async function request(path, body, token) {
 // Full snapshots make reconnection independent of deltas, browser clocks and
 // local storage. No command is queued or retried after an ambiguous failure.
 export function subscribe(token, { snapshot, offline, expired }) {
-  let ended = false, controller;
+  let ended = false,
+    controller;
   async function stream() {
     let timer;
     controller = new AbortController();
@@ -22,9 +25,14 @@ export function subscribe(token, { snapshot, offline, expired }) {
     try {
       arm();
       const res = await fetch('/api/stream', {
-        headers: { Authorization: 'Bearer ' + token }, signal: controller.signal
+        headers: { Authorization: 'Bearer ' + token },
+        signal: controller.signal,
       });
-      if (res.status === 401) { ended = true; expired(); return; }
+      if (res.status === 401) {
+        ended = true;
+        expired();
+        return;
+      }
       if (!res.ok) throw Error('Network unavailable.');
       let pending = '';
       for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
@@ -42,10 +50,15 @@ export function subscribe(token, { snapshot, offline, expired }) {
       clearTimeout(timer);
       if (!ended) {
         offline();
-        setTimeout(() => { if (!ended) stream(); }, 750);
+        setTimeout(() => {
+          if (!ended) stream();
+        }, 750);
       }
     }
   }
   stream();
-  return () => { ended = true; controller.abort(); };
+  return () => {
+    ended = true;
+    controller.abort();
+  };
 }

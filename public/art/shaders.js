@@ -24,9 +24,12 @@ const vec3 north=cross(east,sun);
 vec3 lightMap(vec3 p){return vec3(dot(p,east)/18.,dot(p,north)/18.,-dot(p,sun)/55.);}
 `;
 
-export const shadowVertex = `#version 300 es
+export const shadowVertex =
+  `#version 300 es
 layout(location=0) in vec3 pos;
-`+sunlight+`
+` +
+  sunlight +
+  `
 void main(){gl_Position=vec4(lightMap(pos),1.);}
 `;
 export const shadowFragment = `#version 300 es
@@ -34,12 +37,15 @@ precision highp float;
 void main(){}
 `;
 
-export const skyFragment = `#version 300 es
+export const skyFragment =
+  `#version 300 es
 precision highp float;
 in vec2 uv;
 uniform float shift, dawn;
 out vec4 outColor;
-`+camera+`
+` +
+  camera +
+  `
 float hash(vec2 p) {
   vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
   p3+=dot(p3,p3.yzx+33.33);
@@ -79,19 +85,23 @@ void main(){
   outColor=vec4(col,1.);
 }`;
 
-export const worldVertex = `#version 300 es
+export const worldVertex =
+  `#version 300 es
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 color;
 layout(location=3) in float glow;
 out vec3 vPos,vNorm,vColor;
 out float vGlow;
-`+camera+`
+` +
+  camera +
+  `
 void main() {
   vPos=pos; vNorm=normal; vColor=color; vGlow=glow;
   gl_Position=project(pos);
 }`;
-export const worldFragment = `#version 300 es
+export const worldFragment =
+  `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 in vec3 vPos,vNorm,vColor;
@@ -101,7 +111,9 @@ uniform vec3 eye;
 uniform vec2 focus;
 uniform float shift, dawn;
 out vec4 outColor;
-`+sunlight+`
+` +
+  sunlight +
+  `
 float shadow(vec3 p,vec3 n){
   vec3 s=lightMap(p+.018*n)*.5+.5;
   if(min(s.x,s.y)<.003||max(s.x,s.y)>.997) return 1.;
@@ -141,12 +153,15 @@ void main(){
   outColor=vec4(col+dawn*vec3(.064,.035,.013),1.);
 }`;
 
-export const glowVertex = `#version 300 es
+export const glowVertex =
+  `#version 300 es
 layout(location=0) in vec4 center;
 layout(location=1) in vec4 tint;
 uniform float pixels;
 out vec4 vColor;
-`+camera+`
+` +
+  camera +
+  `
 void main(){
   vec4 c=project(center.xyz);
   c.z-=.0011;

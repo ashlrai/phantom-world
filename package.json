@@ -1,7 +1,7 @@
 {
   "name": "phantom-world",
   "version": "0.1.0",
-  "description": "A read-only multiplayer companion to Phantom. Chapter I \u00b7 The Switchyard",
+  "description": "A read-only multiplayer companion to Phantom. Chapter I · The Switchyard",
   "license": "MIT",
   "private": true,
   "type": "module",

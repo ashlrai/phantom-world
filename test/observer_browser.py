@@ -43,8 +43,7 @@ def main():
             plain_url=host_url.split("#")[0]
             assert re.match(r"http://127\.0\.0\.1:\d+/#observe=",host_url)
             with sync_playwright() as driver:
-                browser=driver.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),
-                                               args=["--enable-unsafe-swiftshader"])
+                browser=driver.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
                 errors=[]
 
                 def page(url,kind):

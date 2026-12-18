@@ -92,9 +92,32 @@ def check(browser, url, captures, atlas, economy):
         expect(tab.locator("#mission")).to_contain_text("Perfect relay")
         expect(tab.locator("#mission h2")).to_have_text("The line is alight")
     shot(a, "chapter")
+    a.get_by_role("button",name="See receipts").click()
+    a.locator("#content summary").click()
+    expect(a.locator("#content")).to_contain_text("90d71f5cd4aba3c1d2cd7fef645094e900983418")
+    a.click("#dismiss")
     a.get_by_role("button", name="Replay", exact=True).click()
     expect(b.locator("#mission h2")).to_have_text("Claim the signal")
+    b.click("#crew")
+    b.get_by_role("button", name="Disconnect…", exact=True).click()
+    b.get_by_role("button", name="Leave room", exact=True).click()
+    expect(b.locator("#entry")).to_be_visible()
+    expect(a.locator("#count")).to_have_text("1/2")
     a.click("#crew")
+    a.get_by_role("button", name="Replace offline seat…").click()
+    a.get_by_role("button", name="Reopen seat", exact=True).click()
+    a.click("#showKey")
+    fresh=a.locator("#content .key").inner_text()
+    assert fresh!=key
+    a.click("#dismiss")
+    b.click('[data-mode="join"]')
+    b.fill("#key", fresh)
+    b.fill("#name","Orion")
+    b.click("#enter")
+    expect(a.locator("#count")).to_have_text("2/2")
+    a.click("#crew")
+    expect(a.locator("#content")).to_contain_text("Orion")
+    expect(a.locator("#content")).not_to_contain_text("Mae")
     a.get_by_role("button", name="Close room…", exact=True).click()
     a.get_by_role("button", name="Close room", exact=True).click()
     for tab in (a, b):
@@ -119,8 +142,7 @@ def main():
     try:
         url = "http://127.0.0.1:" + str(int(server.stdout.readline())) + "/"
         with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),
-                                        args=["--enable-unsafe-swiftshader"])
+            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
             try:
                 check(browser, url, args.captures, args.atlas, args.economy)
             finally:

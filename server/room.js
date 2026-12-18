@@ -11,15 +11,24 @@ export function check(ok, message = 'Invalid request', status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
 }
 export function exact(obj, ...keys) {
-  check(obj !== null && typeof obj === 'object' && !Array.isArray(obj) &&
-    Object.keys(obj).length === keys.length && keys.every(k => Object.hasOwn(obj, k)));
+  check(
+    obj !== null &&
+      typeof obj === 'object' &&
+      !Array.isArray(obj) &&
+      Object.keys(obj).length === keys.length &&
+      keys.every((k) => Object.hasOwn(obj, k)),
+  );
 }
 
 function profile(p) {
   exact(p, 'name', 'chief', 'shell', 'tint', 'suit');
   for (const name of [p.name, p.chief]) {
-    check(typeof name === 'string' && /^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,15}$/u.test(name) &&
-      name.trim() === name, 'Use 1–16 letters or numbers for each name.');
+    check(
+      typeof name === 'string' &&
+        /^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,15}$/u.test(name) &&
+        name.trim() === name,
+      'Use 1–16 letters or numbers for each name.',
+    );
   }
   check(shells.includes(p.shell) && suits.includes(p.suit) && tints.includes(p.tint), 'Invalid outfit.');
   return { name: p.name, chief: p.chief, shell: p.shell, tint: p.tint, suit: p.suit };
@@ -40,18 +49,32 @@ export class Rooms {
   }
 
   create(body) {
-    const observe=Object.hasOwn(body ?? {},'observe');
+    const observe = Object.hasOwn(body ?? {}, 'observe');
     if (observe) {
-      exact(body,'mode','profile','observe');
-      check(this.mirror && this.mirror.pin===body.observe, 'Invalid observer capability.',403);
-      check(![...this.rooms].some(r=>r.observe),'An observer room is already open.',409);
-    } else exact(body,'mode','profile');
+      exact(body, 'mode', 'profile', 'observe');
+      check(this.mirror && this.mirror.pin === body.observe, 'Invalid observer capability.', 403);
+      check(![...this.rooms].some((r) => r.observe), 'An observer room is already open.', 409);
+    } else exact(body, 'mode', 'profile');
     check(['solo', 'duo'].includes(body.mode));
     check(this.rooms.size < MAX_ROOMS, 'The yard is full. Try again later.', 503);
     const owner = profile(body.profile);
     const room = {
-      observe, players: [], members: [], lastActive: this.now(), mode: body.mode, key: null,
-      step: 0, paired: [], switchedAt: this.now(), run: 1, misses: 0, events: [], seq: 0, revision: 0, eventId: 0, sent: 0
+      observe,
+      players: [],
+      members: [],
+      lastActive: this.now(),
+      mode: body.mode,
+      key: null,
+      step: 0,
+      paired: [],
+      switchedAt: this.now(),
+      run: 1,
+      misses: 0,
+      events: [],
+      seq: 0,
+      revision: 0,
+      eventId: 0,
+      sent: 0,
     };
     if (body.mode === 'duo') {
       room.key = newKey();
@@ -67,8 +90,11 @@ export class Rooms {
     const room = this.keys.get(body.key.toUpperCase().trim());
     check(room, 'This seat key is invalid or has already been used.', 403);
     const guest = profile(body.profile);
-    check(guest.name.normalize('NFKC').toLowerCase() !== room.players[0].name.normalize('NFKC').toLowerCase(),
-      'Choose a different callsign from the other player.', 409);
+    check(
+      guest.name.normalize('NFKC').toLowerCase() !== room.players[0].name.normalize('NFKC').toLowerCase(),
+      'Choose a different callsign from the other player.',
+      409,
+    );
     this.keys.delete(room.key);
     room.key = null;
     return this.add(room, guest);
@@ -99,12 +125,13 @@ export class Rooms {
   support(room) {
     if (room.mode !== 'duo' || room.step === stations.length) return null;
     const captain = this.activeSeat(room);
-    const scout = room.players[1-captain];
+    const scout = room.players[1 - captain];
     const next = (room.step + 1) % stations.length;
     return {
       next,
-      ready: Boolean(room.players[captain]?.online && scout?.online &&
-        distance(scout,stations[next]) <= reach)
+      ready: Boolean(
+        room.players[captain]?.online && scout?.online && distance(scout, stations[next]) <= reach,
+      ),
     };
   }
 
@@ -113,17 +140,29 @@ export class Rooms {
     const complete = room.step === stations.length;
     const current = Math.min(room.step, stations.length - 1);
     return {
-      protocol: 1, serverTime: this.now(), seq: room.seq, revision: room.revision, seat: member.seat, mode: room.mode,
-      key: member.seat === 0 ? room.key : null, players: room.players,
+      protocol: 1,
+      serverTime: this.now(),
+      seq: room.seq,
+      revision: room.revision,
+      seat: member.seat,
+      mode: room.mode,
+      key: member.seat === 0 ? room.key : null,
+      players: room.players,
       game: {
-        step: room.step, switchedAt: room.switchedAt, run: room.run, misses: room.misses, complete,
-        turn: complete ? null : this.activeSeat(room), prompt: promptFor(room.step),
-        support: this.support(room), paired: [...room.paired],
-        score: Math.max(0, 100 * room.step - 20 * room.misses)
+        step: room.step,
+        switchedAt: room.switchedAt,
+        run: room.run,
+        misses: room.misses,
+        complete,
+        turn: complete ? null : this.activeSeat(room),
+        prompt: promptFor(room.step),
+        support: this.support(room),
+        paired: [...room.paired],
+        score: Math.max(0, 100 * room.step - 20 * room.misses),
       },
       events: room.events,
       evidence: { ...recording, frames: recording.frames.slice(0, current + 1) },
-      mirror: room.observe ? this.mirror.snapshot() : null
+      mirror: room.observe ? this.mirror.snapshot() : null,
     };
   }
 
@@ -177,7 +216,7 @@ export class Rooms {
     const dt = Math.min(0.2, Math.max(0, (now - this.lastTick) / 1000));
     this.lastTick = now;
     for (const room of this.rooms) {
-      if (!room.players.some(p => p.online) && now - room.lastActive >= IDLE_TTL) {
+      if (!room.players.some((p) => p.online) && now - room.lastActive >= IDLE_TTL) {
         this.close(room);
         continue;
       }
@@ -208,7 +247,7 @@ export class Rooms {
         break;
       case 'ping': {
         exact(body, 'type', 'station');
-        const station = stations.find(s => s.id === body.station);
+        const station = stations.find((s) => s.id === body.station);
         check(station);
         this.event(room, seat, 'ping', actor.name + ' marked ' + station.name + '.', station.id);
         break;
@@ -229,16 +268,27 @@ export class Rooms {
         room.revision++;
         const paired = result.passed && this.support(room)?.ready;
         if (paired) room.paired.push(room.step);
-        this.event(room, seat, result.passed ? 'pass' : 'miss',
-          paired ? 'Linked! ' + result.message : result.message, station.id);
-        if (result.passed) { room.step++; room.switchedAt = now; }
-        else room.misses++;
+        this.event(
+          room,
+          seat,
+          result.passed ? 'pass' : 'miss',
+          paired ? 'Linked! ' + result.message : result.message,
+          station.id,
+        );
+        if (result.passed) {
+          room.step++;
+          room.switchedAt = now;
+        } else room.misses++;
         break;
       }
       case 'replay':
         exact(body, 'type', 'revision');
         check(seat === 0, 'Only the host can restart.', 403);
-        check(body.revision === room.revision && room.step === stations.length, 'Finish this run first.', 409);
+        check(
+          body.revision === room.revision && room.step === stations.length,
+          'Finish this run first.',
+          409,
+        );
         room.revision++;
         room.run++;
         room.switchedAt = now;
@@ -261,7 +311,7 @@ export class Rooms {
         exact(body, 'type');
         check(seat === 0 && room.mode === 'duo', 'Only the host can reopen a seat.', 403);
         const guest = room.members[1];
-        check(guest && !guest.actor.online && guest.streams.size===0, 'That seat is not offline.', 409);
+        check(guest && !guest.actor.online && guest.streams.size === 0, 'That seat is not offline.', 409);
         this.sessions.delete(guest.token);
         room.players.pop();
         room.members.pop();
@@ -269,8 +319,8 @@ export class Rooms {
         room.events = [];
         room.revision++;
         room.key = newKey();
-        this.keys.set(room.key,room);
-        this.event(room,seat,'reopen','The second seat has reopened.');
+        this.keys.set(room.key, room);
+        this.event(room, seat, 'reopen', 'The second seat has reopened.');
         break;
       }
       case 'close':
@@ -278,7 +328,8 @@ export class Rooms {
         check(seat === 0, 'Only the host can close this room.', 403);
         this.close(room);
         return;
-      default: check(false, 'Unknown room action.');
+      default:
+        check(false, 'Unknown room action.');
     }
     this.emit(room);
   }

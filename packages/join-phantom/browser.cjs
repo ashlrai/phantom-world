@@ -89,6 +89,18 @@ async function exercise(browser, width, height, touch) {
   await title('Node blocked');
   assert.match(await $('origin').innerText(), /local file/i);
   assert.match(await $('numbers').innerText(), /1 of 2/);
+  await page.evaluate(() => {
+    const original = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = function () {
+      File.prototype.arrayBuffer = original;
+      return Promise.reject(new Error('Synthetic file-read failure'));
+    };
+  });
+  await choose(report);
+  await title('Cannot verify this report');
+  assert.equal(await $('numbers').textContent(), '');
+  await choose(report);
+  await title('Node blocked');
   await choose({ ...report, readOnly: false });
   await title('Cannot verify this report');
   assert.equal(await $('numbers').textContent(), '');

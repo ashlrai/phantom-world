@@ -129,7 +129,13 @@
     picker.onchange = () => {
       const file = picker.files[0];
       picker.value = '';
-      load(file, id);
+      load(file, id).catch(() => {
+        // A late failure from an older selection must not change the current view.
+        if (id !== selection) return;
+        current = Snapshot.invalid;
+        sample = false;
+        render();
+      });
     };
     picker.click();
   };

@@ -1,0 +1,14 @@
+{
+  "name": "@phantom-world/city-layout",
+  "version": "1.0.0",
+  "description": "Deterministic, read-only, local district plans for Phantom World",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" }
+}

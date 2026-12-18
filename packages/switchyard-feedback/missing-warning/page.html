@@ -14,6 +14,7 @@ header,footer,small{color:#c6d8de;font-size:14px}
 b,#count{color:#95eaca;font:700 13px monospace;letter-spacing:.07em}
 section{border:1px solid #4a6879;border-radius:16px;margin:14px 0;padding:16px;background:#102d3d}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#phase{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #result{--ink:#ffcf84;margin:16px 0}
 #result[data-state=failed]{--ink:#ffa994}
 #result[data-state=accepted]{--ink:#91efc8}
@@ -37,11 +38,12 @@ footer{max-width:60ch}
 <h1>The Missing Warning</h1>
 <p>Synthetic rehearsal · No live work or changes</p></header>
 <section aria-label="Sorting signals">
-<div class="row"><span id="count"></span>
+<div class="row"><span id="count" aria-hidden="true"></span>
 <select id="level" aria-label="Sound level"><option value="soft">Soft</option><option value="clear">Clear</option></select>
 <button id="sound" type="button" aria-pressed="false">Sound off</button></div>
 <div id="tickets" aria-hidden="true"><span>a.js · 7</span><span>b.js · 7</span></div>
 <div id="result" role="status" aria-atomic="true">
+<span id="phase"></span>
 <h2><span id="icon" aria-hidden="true"></span><span id="title"></span></h2><p id="caption"></p>
 </div>
 <div class="row"><button id="back" type="button">Back</button><button id="next" type="button">Next signal</button></div>
@@ -58,6 +60,7 @@ let index = 0, reached = 0;
 const show = storyboard((frame, prefix) => {
   audio.stop();
   byId('count').textContent = (index + 1) + ' / ' + score.length;
+  byId('phase').textContent = 'Signal ' + (index + 1) + ' of ' + score.length + '.';
   byId('result').dataset.state = frame.state;
   byId('icon').textContent = frame.icon;
   byId('title').textContent = prefix + frame.title;

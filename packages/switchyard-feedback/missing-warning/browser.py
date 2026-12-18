@@ -52,14 +52,24 @@ def check(browser, width, audio):
     title = page.locator('#title')
     next_button = page.locator('#next')
 
-    def verify(text):
-        expect(title).to_contain_text(text)
+    frames = ['Two files, one line', 'Sample passed', 'Hold the decision', 'Warning lost',
+              'Repair the match', 'Repair verified', 'Sorter fitted']
+    region = page.get_by_role('status')
+    expect(region).to_have_attribute('aria-atomic', 'true')
+
+    def verify(number, prefix=''):
+        text = prefix + frames[number - 1]
+        expect(title).to_have_text(text)
         assert page.inner_text('#caption') and page.inner_text('#icon')
+        assert page.inner_text('#count') == f'{number} / 7'
+        status = region.aria_snapshot()
+        assert status.count(f'Signal {number} of 7.') == 1
+        assert text in status and page.inner_text('#caption') in status
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert page.evaluate('document.getAnimations().length===0')
         assert not errors, errors
 
-    verify('Two files')
+    verify(1)
     expect(sound).to_have_attribute('aria-pressed', 'false')
     if audio:
         assert page.evaluate('starts === 0 && notes.length === 0')
@@ -73,40 +83,55 @@ def check(browser, width, audio):
         sound.tap()
         expect(sound).to_have_text('Retry sound')
 
-    for text in ['Sample passed', 'Hold', 'Warning lost', 'Repair the match', 'Repair verified', 'Sorter fitted']:
+    for number in range(2, 8):
         if audio:
             page.keyboard.press('Enter')
         else:
             next_button.tap()
-        verify(text)
+        verify(number)
+        if audio and number == 4:
+            # Revisit the hold and lost warning without leaving the keyboard or repeating a cue.
+            before = page.evaluate('notes')
+            page.keyboard.press('Shift+Tab')
+            expect(page.locator('#back')).to_be_focused()
+            page.keyboard.press('Enter')
+            verify(3, 'Replay · ')
+            page.keyboard.press('Tab')
+            expect(next_button).to_be_focused()
+            page.keyboard.press('Enter')
+            verify(4, 'Replay · ')
+            assert page.evaluate('notes') == before
 
     if audio:
         expected = [740, 392, 392, 370, 247, 165, 523, 659, 784, 523, 659, 784, 1046]
         assert page.evaluate('notes') == expected
         page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
-        verify('Restored')
-        for _ in range(7):
+        verify(7, 'Restored · ')
+        for number in range(1, 8):
             page.keyboard.press('Enter')
-            verify('Replay')
+            verify(number, 'Replay · ')
         assert page.evaluate('notes') == expected
         page.locator('#back').click()
-        verify('Replay')
+        verify(6, 'Replay · ')
         assert page.evaluate('notes') == expected
         page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))")
         expect(sound).to_have_attribute('aria-pressed', 'false')
         page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
-        verify('Restored')
+        verify(6, 'Restored · ')
         assert page.evaluate('starts === 1')
         assert page.evaluate('notes') == expected
         page.reload()
-        verify('Two files')
+        verify(1)
         sound.click()
         expect(sound).to_have_attribute('aria-pressed', 'true')
         sound.click()
-        next_button.click()
-        verify('Sample passed')
+        page.keyboard.press('Tab')
+        expect(next_button).to_be_focused()
+        for number in range(2, 8):
+            page.keyboard.press('Enter')
+            verify(number)
         assert page.evaluate('starts === 1 && notes.length === 0')
-    print('PASS', width, 'keyboard, restore, replay, mute' if audio else 'touch without audio', entry)
+    print('PASS', width, 'keyboard, live status, restore, replay, mute' if audio else 'touch without audio', entry)
     page.close()
 
 

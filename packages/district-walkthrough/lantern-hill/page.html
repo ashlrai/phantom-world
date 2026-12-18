@@ -25,24 +25,13 @@
 <noscript>Open this offline file with JavaScript enabled to play.</noscript>
 <div class="walk" data-stage="0" id="walk">
   <figure>
-    {{art}}
+    <div class="panorama">{{art}}
     <nav id="stops" aria-label="Visit landmarks">
       <button data-act="visit0">Studio</button>
       <button data-act="visit1">Forge</button>
       <button data-act="visit2">Observatory</button>
-    </nav>
+    </nav></div>
     <div id="journey"><small id="milestone"></small><span id="objective"></span></div>
-    <details id="book"><summary>Field guide · How to play</summary>
-      <p>A night on Lantern Hill takes about 10–15 minutes to explore. No timer runs. Use the map stops for clues or follow the highlighted task.</p>
-      <ol>
-        <li>Trace the delay at the glass Studio. Keep the original three checks.</li>
-        <li>Tune the press at the Forge, then back a competitor.</li>
-        <li>At the Observatory, find the collision on unseen orders.</li>
-        <li>Route three practice loads, then choose a rule for the final audit.</li>
-        <li>Return with a report and light the second ferry.</li>
-      </ol>
-      <p>Only the three code examples come from a public Phantom snapshot. All orders outside those examples, timing costs, plates, deadlines and travel are synthetic. No deployment or repository operation occurs.</p>
-    </details>
   </figure>
   <article>
     <section id="landmark" hidden>
@@ -61,7 +50,7 @@
       </div>
       <p class="ask">What should the crew do?</p>
       <div class="decision">
-        <button data-act="source" class="gold">Trace the delay →</button>
+        <button data-act="source" class="gold">Find the delay</button>
         <button data-act="rewrite">Keep printing</button>
       </div>
       <p id="studioNote" class="note" role="status"></p>
@@ -147,8 +136,21 @@
       <h2 tabindex="-1" id="auditTitle"></h2>
       <p id="auditSummary"></p>
       <div id="auditBoard"></div>
-      <button class="gold" data-act="inspect">Review what remains unknown →</button>
+      <button class="gold" data-act="inspect">Build a proof at the Studio →</button>
       <button data-act="revise">Return to the Forge</button>
+    </section>
+    <section hidden id="craft">
+      <small>Studio · Synthetic sign workshop</small>
+      <h2 tabindex="-1">Name the new ferry</h2>
+      <p>Show why measuring before printing can waste time. Turn the three type wheels to make a title longer than 12 characters that prints in 12 or fewer.</p>
+      <div id="typecase" role="group" aria-label="Cycle the three parts of the ferry name">
+        <button data-act="piece0">First word</button>
+        <button data-act="piece1">Separator</button>
+        <button data-act="piece2">Last word</button>
+      </div>
+      <div id="sampleCard" class="ticket"></div>
+      <button data-act="stamp" class="gold">Stamp my example →</button>
+      <p class="note" id="craftNote" role="status"></p>
     </section>
     <section hidden id="tower">
       <small>Observatory · Last check</small>
@@ -180,6 +182,7 @@
         <small>Local report · Same three checks</small>
         <h3 id="score"></h3><p>“Café” became “caf”. Ask how accented letters should work before extending the fix.</p>
       </div>
+      <p id="naming"></p>
       <div id="reviewCopy"></div><div id="results"></div>
       <h3>Try this with your agent</h3>
       <p>In a disposable local copy of Phantom’s <a href="{{root}}examples/first-verified-change/README.md" target="_blank" rel="noopener noreferrer">practice folder</a>, give your agent this brief. Review the diff yourself.</p>
@@ -191,6 +194,17 @@
     </section>
   </article>
 </div>
+    <details id="book"><summary>Field guide · How to play</summary>
+      <p>Designed for a 10–15 minute visit to Lantern Hill. No timer runs. Use the map stops for clues or follow the highlighted task.</p>
+      <ol>
+        <li>Trace the delay at the glass Studio. Keep the original three checks.</li>
+        <li>Tune the press at the Forge, then back a competitor.</li>
+        <li>At the Observatory, find the collision on unseen orders.</li>
+        <li>Route three practice loads, then choose a rule for the final audit.</li>
+        <li>Make a sign of your own, test the limit of your conclusion and light the second ferry.</li>
+      </ol>
+      <p>Only the three code examples come from a public Phantom snapshot. All orders outside those examples, timing costs, plates, deadlines and travel are synthetic. No deployment or repository operation occurs.</p>
+    </details>
 <details id="sources">
   <summary>Sources &amp; contribution guide</summary>
   <p>Phantom brings coding agents and their work into a single place for review. This fictional walk uses three real examples from its training project. All ferry orders, timings, scoreboards and the café probe are synthetic. No agent, repository or approval system is connected.</p>

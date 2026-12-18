@@ -71,12 +71,20 @@ async function play(browser,width,touch,reduced) {
       const rect=await button(a).boundingBox();
       assert.ok(rect.y+rect.height<=page.viewportSize().height,a+' outside opening viewport at '+(rect.y+rect.height));
     }
-    await act('visit2');
+    if(touch) {
+      const rect=await find('#town').boundingBox();
+      await page.touchscreen.tap(rect.x+.82*rect.width,rect.y+.23*rect.height);
+    } else await act('visit2');
+    assert.equal(await find('#town').getAttribute('viewBox'),'648 22 328 210');
+    await proof('Field');
     assert.equal(await read('#landmarkTitle'),'Star Observatory');
     await act('resume');
     await act('rewrite');
     assert.match(await read('#studioNote'),/crew/);
     await act('source');
+    await act('visit0');
+    assert.equal(await read('#landmarkTitle'),'Glass Studio');
+    await act('resume');
     await act('speed');
     assert.match(await read('#ledgerNote'),/16 ticks/);
     await act('reprints');
@@ -121,6 +129,7 @@ async function play(browser,width,touch,reduced) {
     await act('loadQuick');
     await act('route2');
     await act('visit1');
+    assert.equal(await read('#landmarkTitle'),'Copper Forge');
     await act('resume');
     assert.match(await read('#capacity'),/7 \/ 8/);
     await act('route5');
@@ -138,6 +147,10 @@ async function play(browser,width,touch,reduced) {
     await act('cross');
     await layout(page);
     await proof('Rule');
+    if(!touch) {
+      assert.equal(await find('#auditBoard table').count(),0);
+      assert.equal(await read('#newSign'),'');
+    }
     if(touch) {
       await act('ruleraw');
       assert.match(await read('#auditSummary'),/10 ticks/);
@@ -148,6 +161,17 @@ async function play(browser,width,touch,reduced) {
     await layout(page);
     await proof('Audit');
     await act('inspect');
+    await focus('#craft h2');
+    await act('stamp');
+    assert.match(await read('#craftNote'),/punctuation/);
+    await act('piece0');
+    await act('piece1');
+    await act('piece1');
+    await act('piece2');
+    assert.match(await read('#craftNote'),/saves a tick/);
+    await layout(page);
+    await proof('Workshop');
+    await act('stamp');
     await focus('#tower h2');
     assert.equal(await read('#probe'),'caf');
     await act('receipt');
@@ -165,6 +189,8 @@ async function play(browser,width,touch,reduced) {
     assert.equal(await read('#sign'),'ship-it');
     assert.equal(await read('#stops [aria-current]'),'Studio');
     assert.match(await read('#results'),/46 ticks recovered/);
+    assert.equal(await read('#newSign'),'moon-pier');
+    assert.equal(await find('#book summary').isVisible(),true);
     if(reduced) assert.equal(await find('#launch').evaluate(e=>getComputedStyle(e).opacity),'1');
     await layout(page);
     await proof('Delivered');
@@ -182,6 +208,8 @@ async function play(browser,width,touch,reduced) {
     await act('restart');
     await focus('#studio h2');
     assert.equal(await find('#changes tr').count(),0);
+    assert.equal(await find('#orders button,#pairs button,#results table').count(),0);
+    assert.equal(await read('#newSign'),'');
     assert.equal(await read('#sign'),'--ship-it--');
     await layout(page);
     await act('source');
@@ -196,7 +224,7 @@ async function play(browser,width,touch,reduced) {
     assert.deepEqual(requests,[url]);
     assert.deepEqual(errors,[]);
     console.log(width,touch?'touch':'keyboard',reduced?'reduced':'ordinary',
-      '11 legs, collision, 3 loads, audit, receipt, restart, forced colors, 2× text, no unexpected requests');
+      '12 legs, zoom, collision, 3 loads, audit, custom sign, receipt, restart, forced colors, 2× text, no unexpected requests');
   } finally {await context.close();}
 }
 (async()=>{

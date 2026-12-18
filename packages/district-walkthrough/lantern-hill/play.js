@@ -9,7 +9,7 @@
     studio:'Trace a missed sailing',ledger:'Find the bottleneck',forge:'Match three public examples',
     predict:'Choose a plate',day:'Compare matched runs',night:'Find a collision',
     sort:'Plan the mixed loads',rule:'Choose a routing rule',audit:'Check every route',
-    tower:'Record a limitation',home:'Review the improvement'
+    craft:'Name the ferry',tower:'Record a limitation',home:'Review the improvement'
   };
   const stations=['Studio','Forge','Observatory'];
   const receipt=el('receipt');
@@ -20,7 +20,7 @@
     el('changes').replaceChildren();
     el('score').textContent='';
     el('receiptTitle').textContent='Local test receipt';
-    if(!report) return;
+    if(!report || !['tower','home'].includes(game.phase)) return;
     for(const example of report.cases) {
       const row=el('changes').insertRow();
       row.insertCell().textContent='“'+example.input+'”';
@@ -221,7 +221,30 @@
     control('inspect').hidden=!trial.won;
     control('revise').classList.toggle('gold',!trial.won);
   }
+  function craft() {
+    const specimen=Trials.specimen(game.pieces);
+    const labels=['First word','Separator','Last word'];
+    game.pieces.forEach((choice,i)=>{
+      const word=Trials.typecase[i][choice];
+      const b=control('piece'+i);
+      b.replaceChildren();
+      add(b,'span',labels[i]);
+      add(b,'strong',word);
+      b.setAttribute('aria-label',labels[i]+' · '+word+' · Next piece');
+    });
+    const card=el('sampleCard');
+    card.replaceChildren();
+    add(card,'small','Title gauge · '+names[specimen.raw]);
+    add(card,'p','“'+specimen.title+'” · '+specimen.title.length);
+    add(card,'small','Print gauge · '+names[specimen.fit]);
+    add(card,'p',specimen.print+' · '+specimen.print.length);
+    const lengths=specimen.title.length+' before, '+specimen.print.length+' after. ';
+    note('craft',lengths+(specimen.different?'The print gauge saves a tick.':'Both choose '+names[specimen.raw]+'. Try another combination.'));
+  }
   function home() {
+    const example=Trials.specimen(game.pieces);
+    el('newSign').textContent=example.print;
+    el('naming').textContent='Your ferry “'+example.title+'” sails as '+example.print+'. That sign is a separate example outside the score.';
     const parent=el('results');
     parent.replaceChildren();
     const final=proof(game.rule).races.slice(1);
@@ -235,11 +258,13 @@
     for(const item of game.logs) add(notes,'p',charts[item.key].name+' · '+item.rows.map(r=>names[r.plate]).join(', ')+' · '+item.cost+' ticks');
     for(const r of final) compare(notes,r.before.key,['old',game.rule]);
   }
-const renderers={ledger,day,night,sort:sorting,rule,audit,home};
+  const renderers={ledger,day,night,sort:sorting,rule,audit,craft,home};
   function display(id,place,focus=true) {
     const {phase}=game;
     const map=el('walk');
     map.dataset.stage=String(place);
+    const views=['20 196 267 172','343 110 304 196','648 22 328 210'];
+    el('town').setAttribute('viewBox',visiting?views[place]:'0 0 1000 610');
     map.dataset.phase=phase;
     map.dataset.loads=String(game.logs.length);
     map.dataset.visit=String(visiting);
@@ -250,7 +275,7 @@ const renderers={ledger,day,night,sort:sorting,rule,audit,home};
       else b.removeAttribute('aria-current');
     }
     el('milestone').textContent=visiting?'Explore · '+stations[place]:
-      'Leg '+(Object.keys(goals).indexOf(phase)+1)+' / 11';
+      'Leg '+(Object.keys(goals).indexOf(phase)+1)+' / '+Object.keys(goals).length;
     el('objective').textContent=visiting?'Return to '+stations[places[phase]]+' to continue':goals[phase];
     el('townDesc').textContent='The tram is at the '+stations[place]+'. '+(homeward?
       'Both ferries and the rail lights are on.':game.logs.length+' of 3 practice deliveries complete.');
@@ -264,7 +289,7 @@ const renderers={ledger,day,night,sort:sorting,rule,audit,home};
     const tips=[
       ['Glass Studio','Read the crew’s specification. Four out of six signs need a second pass, at four ticks each.','Protect the original print order. Adjusting the answer key hides the jam.'],
       ['Copper Forge','Trim edge dashes and merge repeated ones. The plate receives this finished address.','Swift holds 12 characters including dashes. Atlas needs two ticks and holds the whole line.'],
-      ['Star Observatory','Two different destinations must never share an address. Compare entire signs and flag missing letters.','A first attempt sees a fresh route. Retrying the same chart is practice. Neither is evidence of live performance.']
+      ['Star Observatory','Two different destinations must never share an address. Compare entire signs and flag missing letters.','A first attempt opens a chart unseen in this run. Retrying it is practice. Neither is evidence of live performance.']
     ];
     visiting=true;
     const [name,clue,detail]=tips[index];
@@ -283,6 +308,10 @@ const renderers={ledger,day,night,sort:sorting,rule,audit,home};
     display(game.phase,places[game.phase]);
   }
   function act(action,arg) {
+    if(action.startsWith('piece')) {
+      game=Trials.change(game,'piece',Number(action.slice(-1)));
+      return craft();
+    }
     if(action.startsWith('visit')) return visit(Number(action.slice(-1)));
     if(action==='resume') {
       visiting=false;
@@ -292,6 +321,12 @@ const renderers={ledger,day,night,sort:sorting,rule,audit,home};
     const previous=game;
     const preload=action==='loadQuick'||action==='loadWide';
     game=preload?Trials.change(game,'load',action==='loadQuick'?'quick':'wide'):Trials.change(game,action,arg);
+    if(action==='restart' && previous.phase==='home') {
+      for(const id of ['pairs','orders','newSign','dayBoard','nightBoard','auditBoard','sampleCard','naming','results']) {
+        el(id).replaceChildren();
+      }
+      for(const disclosure of document.querySelectorAll('details')) disclosure.open=false;
+    }
     if(game.phase!==previous.phase || game.wave!==previous.wave) return arrive();
     if(preload) {
       showPlan();
@@ -302,6 +337,10 @@ const renderers={ledger,day,night,sort:sorting,rule,audit,home};
       const miss=result.rows.find(r=>!r.pass);
       note('sort',miss?'Clipped to “'+miss.actual+'”. Try Atlas for '+miss.input+'.':
         'All six match, but you used '+result.cost+' ticks. Move a short sign to Swift.');
+    }
+    if(action==='stamp') {
+      const sample=Trials.specimen(game.pieces);
+      note('craft',sample.print.length>12?'The printed address is still long. Shorten a word.':'Try adding punctuation or using a longer word. The extra separators will collapse.');
     }
     if(action==='rewrite') note('studio','The crew still needs ship-it. Trace the delay before making more signs.');
     if(action==='speed') note('ledger','Four reprints cost 16 ticks. First prints cost 12. Which takes longer?');

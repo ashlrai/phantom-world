@@ -1,6 +1,6 @@
-# Lantern Hill
+# Upgrade Trials · Lantern Hill
 
-An offline, single-project walk through the Phantom district. This pilot occupies only `packages/district-walkthrough/lantern-hill/`. It leaves District Window, Harbor Lights, the watch flow and all shared systems unchanged.
+A 12-leg offline expedition in the Phantom district. The design target is a 10–15 minute first visit with time to read the receipts and try different plates. The pace is self-directed and has no timer. It leaves District Window, Harbor Lights, the watch flow and all shared systems unchanged.
 
 ## Make the playable file
 
@@ -13,14 +13,26 @@ node --test check.test.mjs
 
 Open the resulting HTML in a browser that permits local JavaScript. `page.html` is a build template. The supplied standalone file is ready to open.
 
-## Walk the route
+## Explore the district
 
-1. **Studio.** The ferry crew ordered `ship-it` and received `--ship-it--`. Choose **Fix it at the Forge** or **Accept the misprint**. Accepting a misprint explains the mismatch and lets you try again.
-2. **Forge.** Fit the tools in either order. The sign changes as you work. Compare the printed and expected values. Try trimming alone, then run the checks. The sign looks right but one other example still fails. Merge the repeated dashes and check again. A later edit invalidates the result.
-3. **Observatory.** Open **Local receipt** to compare each title before and after the repair. The receipt becomes invalid when you change the tools. Probe the fix with `Café`. The output `caf` loses a letter. Decide what the three passing checks actually support. Return to the forge to revisit the repair or ride home with an accurate report.
-4. **Studio return.** The ferry lights and the sign is repaired. Open the same local receipt to review all three results. The optional agent brief is selectable text. Only the visitor can copy it, run a separate exercise or follow an external link.
+Use the Studio, Forge and Observatory buttons or tap their illustrations. Each landmark has a close-up and a clue. Resume returns to the same assignment without changing the load or advancing the trial. Tab moves between controls. Enter and Space activate buttons. Reduced motion skips the tram animation.
 
-Tab and Shift+Tab move focus. Enter activates buttons and Space toggles the tools. Touch works throughout. Reduced motion skips the tram ride. Reloading clears the local exercise.
+1. **Diagnose.** Trace a bad ferry sign. Read the Studio’s time study and identify the bottleneck.
+2. **Repair.** Combine the Forge tools in either order. Match the three public examples with their original answers. Changing a tool invalidates the check.
+3. **Compare.** Nominate Swift or Atlas. Both run against the incumbent on the same public examples and Sunset orders. Inspect individual results. Your choice sets up the first practice load.
+4. **Catch the regression.** Open the fog chart at the Observatory and mark the two signs Swift made identical.
+5. **Route by hand.** Use Load all Swift or Load all Atlas, then switch individual signs. Each of three practice loads has its own deadline. Each completed load lights a dock lamp.
+6. **Audit.** Commit a single routing rule before opening First light. It must also protect the earlier examples and routes. Retrying uses the same orders, with a replay label.
+7. **Explain.** Create a name that distinguishes the two measuring rules. Check the effect of an accent and decide what the original tests actually support.
+8. **Return.** A second named ferry appears, the railway lights and the sky changes. Inspect the report, the per-order comparisons and the optional brief for your agent. Starting again or reloading clears progress.
+
+## What the receipts mean
+
+The three original Phantom assertions measure exact string equality. They are a public source snapshot. There is no live activity or historical performance claim.
+
+All timing data comes from a synthetic single-press model. One tick is an invented unit. The incumbent runs the original transformation and takes two ticks. Swift truncates the repaired address at 12 characters and takes one tick. Atlas keeps the full address and takes two ticks. Every mismatch costs four additional correction ticks regardless of press. A correction never earns a first-print pass. All competitors receive identical inputs, order, answer keys, cost rules and deadlines.
+
+The synthetic Sunset and Fog bank routes allow 12 ticks each. The independent First light route allows eight. All six signs on each route must match, and the final rule must beat the incumbent’s cost on every route. The score excludes the three practice loads, the custom name, the café probe and the public sample. The known synthetic orders and answer keys are fixed in `trials.cjs`. Held-out means hidden by the interface until a choice is made in this expedition. Anyone can read the offline source. These fixtures cannot certify real improvements. Repeat attempts are practice.
 
 ## Source and limits
 
@@ -32,4 +44,4 @@ The [first verified change exercise](https://github.com/ashlrai/phantom/tree/5c9
 
 ## Browser proof
 
-With existing Playwright and Chromium, run `node browser.cjs`. Set `CHROMIUM_PATH` to a system executable if needed. Add `--proof` from an output directory to save eight screenshots. The harness intercepts the generated document in memory, rejects additional requests and opens no listener. It checks each station, wrong turns, cancellation of stale results, keyboard focus, touch, reduced motion, ordinary motion, forced colors, enlarged text, the agent brief and restarting. Emulation cannot verify real touch hardware, screen readers, other browser engines, direct file policies or external services.
+With existing Playwright and Chromium, run `node browser.cjs`. Set `CHROMIUM_PATH` to a system executable if needed. Add `--proof` from an output directory to save screenshots. The harness intercepts the generated document in memory, rejects additional requests and opens no listener. It checks each station, wrong turns, cancellation of stale results, keyboard focus, touch, reduced motion, ordinary motion, forced colors, enlarged text, the agent brief and restarting. Emulation cannot verify real touch hardware, screen readers, other browser engines, direct file policies or external services.

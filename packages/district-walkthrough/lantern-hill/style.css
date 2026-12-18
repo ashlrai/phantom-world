@@ -213,7 +213,7 @@ article details{margin:.72rem 0}
   #hot,#survey,#launch,#dawn,#railGlow{transition:opacity .6s}
 }
 @container(min-width:57rem){
-  .walk>figure:has(#book:not([open])){position:sticky;top:.6rem}
+  .walk>figure{position:sticky;top:.6rem}
 }
 @container(max-width:56rem){
   #book{border-bottom:1px solid var(--edge)}
@@ -227,7 +227,7 @@ article details{margin:.72rem 0}
 @container(max-width:28rem){
   .grid{font-size:.84rem}
   .grid th{font-size:.78rem}
-  #book,#journey{display:none}
+  [data-phase="studio"] #journey{display:none}
   #stops button{font-size:.79rem}
   .tag{font-size:.62rem}
   #orders button{font-size:.9rem;padding:.4rem}
@@ -241,4 +241,33 @@ article details{margin:.72rem 0}
 }
 @media(forced-colors:active){
   #stops [aria-current],#pairs [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}
+}
+.panorama{position:relative}
+#stops button{position:static}
+[data-visit="false"] #stops button::before{content:"";position:absolute;top:0;bottom:60px;left:0;width:33.333%;cursor:pointer}
+[data-visit="false"] #stops button:nth-child(2)::before{left:33.333%}
+[data-visit="false"] #stops button:nth-child(3)::before{left:66.667%}
+[data-visit="false"] #stops button:hover::before{background:linear-gradient(#ffecb300,#ffecb317)}
+#book{border-bottom:1px solid var(--edge);margin-top:.9rem;padding-inline:0}
+#sources{margin-top:.24rem;border-top:0}
+#typecase{display:flex;flex-wrap:wrap;gap:.35rem}
+#typecase button{flex:1 1 4.8rem;padding:.48rem .2rem;border-block:3px double #dbb981}
+#typecase span{font-size:.75rem;color:#e8e4d7}
+#typecase strong{color:#ffe3aa;font-family:monospace;font-size:1rem;padding:.56rem 0;white-space:pre}
+#typecase strong::after{content:"▾";margin-left:.32rem;color:var(--mint)}
+#sampleCard p,#naming{font-family:ui-monospace,monospace;font-weight:600;margin:.22rem 0 .55rem}
+#naming{padding:.6rem 0;color:var(--mint);font-size:.94rem}
+#journey small{white-space:nowrap}
+@container(max-width:25rem){
+  h1{font-size:1.65rem}
+  #book{margin-top:.48rem}
+  #stops button{font-size:.75rem}
+  #journey{gap:.38rem;line-height:1.2}
+  #milestone{font-size:.68rem}
+}
+@container(max-width:17rem){
+  [data-visit="false"] #stops button::before{display:none}
+  #stops button{flex:1 1 100%}
+  #typecase button{flex:1 1 100%}
+  #pairs{grid-template-columns:1fr}
 }

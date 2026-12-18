@@ -186,6 +186,8 @@ ${[[118,412],[436,358],[879,258]].map(([x,y],i)=>`<g transform="translate(${x} $
   <path d="M-98 -47H68" stroke="#14293e" stroke-width="9"/>
   ${draw(6,i=>`<rect x="${-83+i*24}" y="-36" width="14" height="18" rx="4" fill="#6acfc5" stroke-width="3"/>`)}
   <path d="M84 -10v-95M87 -99l47 10 -47 15Z" fill="#ffd577"/>
+  <rect x="-94" y="-12" width="170" height="33" fill="#123147" rx="7" stroke="#9bf4e6" stroke-width="2"/>
+  <text id="newSign" x="-9" y="11" fill="#ffe398" font-size="19" font-family="monospace" text-anchor="middle" stroke="none"></text>
   <path d="M-184 31h228m-150 10h124" stroke="#9adfd8" stroke-width="3"/>
 </g>
 <g id="finish">${[[302,154],[592,101],[924,71]].map(([x,y])=>`<g transform="translate(${x} ${y})">${draw(12,i=>`<path transform="rotate(${i*30})" d="M0 13v${i%2?18:29}" stroke="${i%2?'#ffe6b0':'#7df6cf'}" stroke-width="3"/>`)}<use href="#star"/></g>`).join('')}</g>

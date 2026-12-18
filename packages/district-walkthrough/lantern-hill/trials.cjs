@@ -80,9 +80,23 @@ const Trials=(()=>{
     return pair.length===2 && a!==b && Boolean(rows[a] && rows[b] &&
       rows[a].actual===rows[b].actual && rows[a].want!==rows[b].want);
   }
-  const places=freeze({studio:0,ledger:0,forge:1,predict:1,day:1,night:2,sort:1,rule:1,audit:2,tower:2,home:0});
+  // Bounded movable type. Only locally defined pieces can reach the ferry sign.
+  const typecase=freeze([
+    ['Red','Moon','Lantern'],
+    ['-',' / ',' ... '],
+    ['Bay','Pier','Harbor']
+  ]);
+  function specimen(pieces) {
+    if(!Array.isArray(pieces) || pieces.length!==3 ||
+       typecase.some((drawer,i)=>!Number.isInteger(pieces[i]) || !drawer[pieces[i]])) return null;
+    const title=typecase.map((drawer,i)=>drawer[pieces[i]]).join('');
+    const print=press.slug(title,true,true);
+    return freeze({title,print,raw:die('raw',title,print),fit:die('fit',title,print),
+      different:die('raw',title,print)!==die('fit',title,print)});
+  }
+  const places=freeze({studio:0,ledger:0,forge:1,predict:1,day:1,night:2,sort:1,rule:1,audit:2,craft:0,tower:2,home:0});
   const initial=()=>freeze({phase:'studio',hill:press.initial(),pick:null,pair:[],wave:0,
-    plan:[],logs:[],rule:null,attempts:0});
+    plan:[],logs:[],rule:null,attempts:0,pieces:[0,0,0]});
   function change(state,action,arg) {
     const {phase,hill,plan,wave,logs}=state;
     const set=updates=>freeze({...state,...updates});
@@ -125,14 +139,21 @@ const Trials=(()=>{
     }
     if(phase==='audit') {
       if(action==='revise') return set({phase:'rule',rule:null});
-      if(action==='inspect' && proof(state.rule).won) return set({phase:'tower'});
+      if(action==='inspect' && proof(state.rule).won) return set({phase:'craft'});
     }
-    if(phase==='tower' && action==='return' && proof(state.rule)?.won && logs.length===drills.length) {
+    if(phase==='craft') {
+      if(action==='piece' && Number.isInteger(arg) && arg>=0 && arg<3) {
+        const pieces=state.pieces.map((item,i)=>i===arg?(item+1)%typecase[i].length:item);
+        return set({pieces});
+      }
+      if(action==='stamp' && specimen(state.pieces).different) return set({phase:'tower'});
+    }
+    if(phase==='tower' && action==='return' && specimen(state.pieces).different && proof(state.rule)?.won && logs.length===drills.length) {
       return set({phase:'home',hill:press.step(hill,'return')});
     }
     if(phase==='home' && action==='restart') return initial();
     return state;
   }
-  return freeze({charts,names,drills,rules,run,proof,collides,places,initial,change});
+  return freeze({charts,names,drills,rules,typecase,specimen,run,proof,collides,places,initial,change});
 })();
 if(typeof module!=='undefined') module.exports=Trials;

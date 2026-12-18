@@ -2,9 +2,9 @@
 
 A standalone visitor walkthrough with two local snapshots. Every listing, decision and receipt is fictional. There is no server, import form, persistent storage, invitation delivery, repository lookup or sign-in.
 
-## Optional walk through Lantern Hill
+## Optional expedition through Lantern Hill
 
-[Lantern Hill](lantern-hill/README.md) is an independent offline game. The Studio, Forge and Observatory turn a pinned Phantom code exercise into a ferry sign repair. Compare the original and repaired outputs, check an accented name, then return with a brief you can give your agent. The walkthrough uses public examples and local calculations. No repository operation or invitation is connected.
+[Lantern Hill](lantern-hill/README.md) is an independent offline game. In **Upgrade Trials**, trace a ferry delay at the Studio, compare presses at the Forge and spot a collision at the Observatory. Balance three loads, audit your rule on unseen signs and name the new ferry. Only the three pinned Phantom examples come from the public exercise. All routes and costs are synthetic. No repository operation or invitation is connected.
 
 From this package with Node 22 or newer, run
 

@@ -196,3 +196,32 @@ test('Both nominations can recover. Invalid guesses, partial loads and an over-b
     assert.equal(change(replay,'return'),replay);
   }
 });
+test('Counterexample names must actually change the plate decision. No hidden live operation',()=>{
+  const start=walk([...kit,'quick',...collision,...plans,['choose','fit'],'inspect']);
+  assert.equal(start.phase,'craft');
+  let valid=0;
+  for(let i=0;i<27;i++) {
+    const pieces=[i%3,Math.floor(i/3)%3,Math.floor(i/9)];
+    const actions=pieces.flatMap((n,index)=>Array.from({length:n},()=>['piece',index]));
+    const built=walk(actions,start);
+    const sample=Trials.specimen(built.pieces);
+    assert.equal(sample.different,sample.title.length>12 && sample.print.length<=12);
+    const next=change(built,'stamp');
+    if(!sample.different) {
+      assert.equal(next,built);
+      continue;
+    }
+    valid++;
+    assert.equal(next.phase,'tower');
+    const home=walk(['claim','return'],next);
+    assert.equal(home.phase,'home');
+    assert.equal(Trials.specimen(home.pieces).print,sample.print);
+    assert.deepEqual(change(home,'restart'),Trials.initial());
+  }
+  assert.ok(valid>1 && valid<27);
+  for(const value of [null,[],[4,0,0],['1',2,0],[0,1,0,0]]) assert.equal(Trials.specimen(value),null);
+  assert.equal(proof('grant'),null);
+  assert.equal(change(start,'return'),start);
+  const totals=proof('fit').races.slice(1).reduce(([b,a],r)=>[b+r.before.cost,a+r.after.cost],[0,0]);
+  assert.deepEqual(totals,[68,22]);
+});

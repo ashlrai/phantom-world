@@ -7,7 +7,10 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/projection.test.mjs",
-    "test:browser": "node test/browser.cjs"
+    "test:browser": "node test/browser.cjs",
+    "build:lantern": "node lantern-hill/build.mjs",
+    "test:lantern": "node --test lantern-hill/check.test.mjs",
+    "test:lantern:browser": "node lantern-hill/browser.cjs"
   },
   "engines": { "node": ">=22" }
 }

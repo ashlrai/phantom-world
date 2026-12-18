@@ -9,7 +9,9 @@ const tones = new Map([
   ['Failed', 'bad'], ['Blocked', 'bad'], ['Unknown', 'dim'], ['Skipped', 'skip'],
   ['Created', 'wait'], ['Queued', 'wait'], ['Running', 'wait'], ['Proposed', 'wait'], ['Eligible', 'ready'],
 ]);
-let mode;
+/** @typedef {'public'|'exercise'} QueueMode */
+/** @type {QueueMode} */
+let queueMode;
 let frame;
 let timer;
 let focusKey;
@@ -108,7 +110,7 @@ function renderClock() {
 }
 
 function move(index) {
-  frame = project(ticket, mode, index);
+  frame = project(ticket, queueMode, index);
   const [key, title, text] = summary();
   focusKey = key;
   el('headline').textContent = title;
@@ -134,15 +136,16 @@ function seek(index) {
   move(index);
 }
 
-function select(modeName) {
-  mode = modeName;
-  const historical = mode === 'public';
+/** @param {QueueMode} modeName */
+function selectQueue(modeName) {
+  const historical = modeName === 'public';
+  queueMode = modeName;
   pair('record', 'demo', historical);
   el('compare').hidden = !historical;
   const cuts = historical ? publicCuts(ticket) : rehearsal;
   el('jump').replaceChildren(...cuts.map((cut, i) => new Option(stamp(cut.second) + ' · ' + cut.label, i)));
   el('seek').max = cuts.length - 1;
-  document.body.dataset.mode = mode;
+  document.body.dataset.mode = modeName;
   el('status').textContent = historical ? 'Offline archive · Stale for current use' : 'Synthetic · Fictional clock and roles';
   clearInterval(timer);
   timer = undefined;
@@ -279,8 +282,8 @@ el('play').onclick = () => {
 el('prev').onclick = () => seek(frame.index - 1);
 el('next').onclick = () => seek(frame.index + 1);
 el('seek').oninput = el('jump').onchange = event => seek(Number(event.target.value));
-el('demo').onclick = () => select('exercise');
-el('record').onclick = () => select('public');
+el('demo').onclick = () => selectQueue('exercise');
+el('record').onclick = () => selectQueue('public');
 motion.addEventListener('change', pause);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
@@ -298,4 +301,4 @@ el('film').onclick = () => {
   screen.hidden = !main.hidden;
   el('film').textContent = screen.hidden ? 'Watch First Shift →' : '← Job queue';
 };
-select('public');
+selectQueue('public');

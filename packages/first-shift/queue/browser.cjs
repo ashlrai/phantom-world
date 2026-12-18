@@ -48,7 +48,16 @@ async function checkBounds(page) {
   assert.ok(fits, 'Station controls fit the viewport and retain touch targets');
 }
 
+async function checkSelection(page, mode, status) {
+  assert.equal(await page.locator('body').getAttribute('data-mode'), mode);
+  assert.equal(await page.locator('#status').innerText(), status);
+  assert.equal(await page.locator('#record').getAttribute('aria-pressed'), String(mode === 'public'));
+  assert.equal(await page.locator('#demo').getAttribute('aria-pressed'), String(mode === 'exercise'));
+  assert.equal(await page.locator('#compare').isVisible(), mode === 'public');
+}
+
 async function publicReceipt({ page, act, text, loads, touch }) {
+  await checkSelection(page, 'public', 'Offline archive · Stale for current use');
   assert.equal(await page.locator('#' + (touch ? 'list' : 'world')).getAttribute('aria-pressed'), 'true');
   await checkBounds(page);
   if (!touch) {
@@ -137,7 +146,7 @@ async function playback({ page, act, text }) {
 
 async function trial({ page, act, text }) {
   await act('#demo');
-  assert.ok(await page.locator('#compare').isHidden());
+  await checkSelection(page, 'exercise', 'Synthetic · Fictional clock and roles');
   assert.match(await text('#edition'), /SYNTHETIC/i);
   assert.match(await text('#stop-gate'), /Failed/);
   assert.match(await text('#stop-review'), /Blocked/);
@@ -194,6 +203,8 @@ async function recovery({ page, act, text, touch }) {
   assert.equal(await text('#stops'), final);
   if (touch) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   await act('#record');
+  await checkSelection(page, 'public', 'Offline archive · Stale for current use');
+  assert.match(await text('#edition'), /#14518 · Attempt 1/i);
   assert.equal(await page.locator('#beacon').isVisible(), false);
   assert.match(await text('#stop-deploy'), /Unknown/);
 }

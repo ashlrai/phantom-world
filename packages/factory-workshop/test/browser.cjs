@@ -59,7 +59,11 @@ async function exercise(browser, standalone) {
     }
   }
   await page.goto(origin + files[0]);
-  assert.deepEqual(reads.slice().sort(), files.slice().sort());
+  const compareNames = (left, right) => {
+    if (left === right) return 0;
+    return left < right ? -1 : 1;
+  };
+  assert.deepEqual(reads.slice().sort(compareNames), files.slice().sort(compareNames));
   assert.equal(await role('radio', /Fix a bug/).isChecked(), true);
   assert.equal(await $('#repos :checked').count(), 0);
   await fits();

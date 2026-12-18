@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="sky" cx=".28" cy=".46" r=".6">
+      <stop stop-color="#bdfcff"/><stop offset=".32" stop-color="#358a9d"/>
+      <stop offset=".67" stop-color="#162c52"/><stop offset="1" stop-color="#030914"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H640V360H0z"/>
+  <circle fill="#ffedba" cx="179" cy="122" r="42"/>
+  <path fill="#73b0c6" d="M0 184l64-44 76 57 41-23 45 20 75-70 75 62 92-48 70 37 102-78v154H0z"/>
+  <path fill="#112646" d="M0 137l55 52 33-29 70 71 84-22 77-48 63 26 86-42 49 30 123-60v185H0z"/>
+  <path fill="#030914" d="M0 120l81 108 117 40 142-35 108-8 46-25 63-11 83-55v226H0z"/>
+  <path fill="#030914" d="M320 236v-46h70v-22a37 37 0 0 1 74 0v22h37v37z"/>
+  <path stroke="#96deed" fill="none" stroke-width="3" d="M391 168a36 36 0 0 1 36-36M487 190l8-104 8 104"/>
+  <circle fill="#ff9867" cx="495" cy="85" r="4"/>
+  <path stroke="#ffb65e" stroke-width="6" stroke-dasharray="5 4" d="M332 204h135m-64-23h47"/>
+</svg>

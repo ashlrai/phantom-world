@@ -1,7 +1,11 @@
 
 #journey { min-height: 100vh; color: #fffaef; background: #030914; }
 #journey p { color: #b4d7e8; }
-#journey iframe { display: block; border: 0; width: 100%; height: calc(100dvh - 98px); min-height: 440px; }
+/* The opaque broadcast covers this silent backdrop as soon as it paints. */
+#journey iframe {
+  display: block; border: 0; width: 100%; height: calc(100dvh - 98px); min-height: 440px;
+  background: url("overlook.svg") center 16px / min(96%, 1460px, max(860px, (100dvh - 292px) * 16 / 9)) auto no-repeat;
+}
 .lookout, .manifest { width: min(1120px,94%); margin: auto; padding: 16px 0; }
 .lookout { display: flex; gap: 14px; justify-content: space-between; align-items: center; }
 .lookout strong { font-size: 1.25rem; }
@@ -11,6 +15,9 @@
 .manifest p { margin: 8px 0; }
 .manifest summary { color: #8ef2d3; }
 .manifest pre { color: #102538; }
+@media(max-width:760px) {
+  #journey iframe { background-size: 98% auto; }
+}
 @media(max-width:540px) {
   .lookout { font-size: .8rem; gap: 6px; }
   .lookout strong { font-size: .95rem; }

@@ -10,7 +10,6 @@ import { register } from 'node:module';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, isAbsolute } from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const at = process.argv.indexOf('--phantom');
@@ -21,7 +20,23 @@ if (!root || !isAbsolute(root)) {
 }
 register(new URL('./strip-hooks.mjs', import.meta.url));
 const load = (rel) => import(pathToFileURL(join(root, rel)).href);
-const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const commit = await headCommit(root);
+
+// Read the checkout's HEAD from .git without running git, so no PATH lookup is involved.
+async function headCommit(dir) {
+  const git = join(dir, '.git');
+  const head = (await readFile(join(git, 'HEAD'), 'utf8')).trim();
+  if (/^[0-9a-f]{40}$/.test(head)) return head;
+  const ref = /^ref: (refs\/[\w./-]+)$/.exec(head)?.[1];
+  if (!ref || ref.includes('..')) throw new Error('Unreadable .git/HEAD in ' + dir);
+  const loose = await readFile(join(git, ref), 'utf8').catch(() => null);
+  if (loose && /^[0-9a-f]{40}$/.test(loose.trim())) return loose.trim();
+  const packed = await readFile(join(git, 'packed-refs'), 'utf8').catch(() => '');
+  const line = packed.split('\n').find((l) => l.endsWith(' ' + ref));
+  const sha = line?.slice(0, 40);
+  if (!sha || !/^[0-9a-f]{40}$/.test(sha)) throw new Error('Cannot resolve ' + ref + ' in ' + dir);
+  return sha;
+}
 
 const { cmdFleetClaimExecution } = await load('src/cli/fleet-claim-execution.ts');
 const { cmdNodeReadiness } = await load('src/cli/node-readiness.ts');

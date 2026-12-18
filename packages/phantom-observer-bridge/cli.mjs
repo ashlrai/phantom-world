@@ -64,7 +64,7 @@ export function parseArgs(argv) {
   for (const f of ['--out', '--claims', '--node1', '--node2', '--replay']) {
     if (f in opts && !isAbsolute(opts[f])) throw new BridgeError(f + ' needs an absolute path.');
   }
-  const attempt = /^[1-9]\d{0,8}$/.test(opts['--attempt']) ? Number(opts['--attempt']) : NaN;
+  const attempt = /^[1-9]\d{0,8}$/.test(opts['--attempt']) ? Number(opts['--attempt']) : Number.NaN;
   return {
     out: opts['--out'],
     subject: { claimId: opts['--claim-id'], jobId: opts['--job'], repo: opts['--repo'], attempt, head: opts['--head'] },

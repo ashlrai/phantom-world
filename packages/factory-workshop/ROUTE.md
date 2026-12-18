@@ -4,7 +4,7 @@ The optional build links the existing North Relay broadcast, Kit’s Workshop ca
 
 ## Rebuild from the repository root
 
-Start with this Workshop revision in a clean checkout. Node 22+ builds the file without any npm dependencies. Stage these two public Git objects once if the reviewed sibling sources are absent. No patch, branch switch, merge or private repository is needed.
+Start with this Workshop revision in a clean checkout. Node 22+ builds the file without any npm dependencies. Stage these two public Git objects once if the reviewed sibling sources are absent. The local object reader uses only `/usr/bin/git` on macOS and Linux or `C:\Program Files\Git\cmd\git.exe` on Windows. A checkout containing the exact sibling inputs builds without Git. No patch, branch switch, merge or private repository is needed.
 
 ```sh
 git fetch --no-tags https://github.com/ashlrai/phantom-world.git 345fab660ee8c27518cc38157eff87676adbb396 bb454fb6aac91803b9b3159957e1267bda5961c4
@@ -16,7 +16,7 @@ Then build offline with one command.
 node packages/factory-workshop/build-route.cjs
 ```
 
-The result is `packages/factory-workshop/Founder-Route.html`. The builder checks the expected 3,826,383 bytes and SHA-256 `b6792b291f531a089aefe057ebc3b52037f6d2a85bf63995dcb5ae1909a7b1b9` before writing. A second build compares the existing file and refuses to overwrite different bytes. See `route-lock.json` for the exact source and output pins. Generated files stay out of Git.
+The result is `packages/factory-workshop/Founder-Route.html`. The builder checks the expected 3,826,426 bytes and SHA-256 `6943f542914304a8cf0f24d16a25f54eaf397f4e9fa2a48cc6b2f1809de0752b` before writing. A second build compares the existing file and refuses to overwrite different bytes. See `route-lock.json` for the exact source and output pins. Generated files stay out of Git.
 
 ## Review order
 

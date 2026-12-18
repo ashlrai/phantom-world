@@ -1,4 +1,4 @@
-(film, district, brief, fromWorkshop) => {
+function createWorkshopRoute(film, district, brief, fromWorkshop) {
   'use strict';
   const root = document.getElementById('trials');
   const shell = document.createElement('section');

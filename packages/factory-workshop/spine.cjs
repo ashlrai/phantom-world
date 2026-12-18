@@ -11,7 +11,7 @@ module.exports = async function spine(read, pin) {
   const filmCode = film.match(/<script>([\s\S]*?)<\/script>/)[1];
   const filmStyle = film.match(/<style>([\s\S]*?)<\/style>/)[1];
   const embed = data => JSON.stringify(data).replaceAll('<', '\\u003c');
-  const code = [read('handoff.js'), script, 'const WorkshopRoute = (' + read('route.js') + ')(' +
+  const code = [read('handoff.js'), script, read('route.js'), 'const WorkshopRoute = createWorkshopRoute(' +
     embed(film) + ',' + embed('<style>' + css + '</style>' + markup) + ',' + embed(brief) + ',' + adapter + ');'].join('\n');
   return { code, scripts: ' ' + pin(filmCode), styles: ' ' + pin(filmStyle) + ' ' + pin(css) };
 };

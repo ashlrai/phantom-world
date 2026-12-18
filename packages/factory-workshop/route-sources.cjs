@@ -17,8 +17,11 @@ function source(head, folder, marker) {
       bytes = readFileSync(join(root, folder, file));
     } else {
       try {
-        bytes = execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', head + ':' + folder + '/' + file],
-          { cwd: root, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+        const args = ['--no-replace-objects', 'cat-file', 'blob', head + ':' + folder + '/' + file];
+        const options = { cwd: root, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, stdio: ['ignore', 'pipe', 'pipe'] };
+        bytes = process.platform === 'win32'
+          ? execFileSync('C:\\Program Files\\Git\\cmd\\git.exe', args, options)
+          : execFileSync('/usr/bin/git', args, options);
       } catch {
         throw Error('Missing local source ' + head + ' (' + folder + '). See ROUTE.md.');
       }

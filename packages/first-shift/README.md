@@ -2,6 +2,12 @@
 
 Open **First-Shift.html** in a modern browser that permits local HTML. The portable edition is one file. No account, server, terminal, audio or setup is needed.
 
+## First visit
+
+Choose **Why wait? 0:42** to pause on the successful Fast gate check. The rail stays down. Choose **View #14518 on GitHub** to open the [public change](https://github.com/ashlrai/phantom/pull/14518) in a separate tab. The change taught a test to recognize a cached build. Only this explicit link leaves the offline document. Embedded editions show a selectable citation instead.
+
+Or select **Replay from 0:42** and watch for 14 seconds. The same candidate is recorded as merged at 0:56. Press Shift to compare the full head with the distinct merge commit. Closing the inspector without replay keeps the current position paused.
+
 ## Just watch
 
 A silent public replay starts immediately. The train carries one change through an illustrated factory. The bridge stays down after a single test passes. It rises only when the recording shows the matching merge. Playback stops at 75 seconds.
@@ -23,17 +29,23 @@ Built against [Phantom World 9dca4a1](https://github.com/ashlrai/phantom-world/t
 
 The builder checks the normalized recording digest and equality with the copy in [Shift Tape](../shift-tape). It embeds that package’s unmodified projector for both replay and decision cuts. The train, signal and sky are illustrations, independent of any live system. The [original film](../shift-tape) and [Factory Workshop](../factory-workshop) are built from their existing sources and loaded only when selected. Sandboxed frames lack same-origin access. The outer content security policy pins inline scripts and styles and disallows connections and form submission. Workshop retains local form events and downloads.
 
+## Optional public check
+
+The normal build is offline and deterministic. It shows no current check. When a separate public read is useful, run `node build.mjs --stdout --public-check` and capture stdout in a temporary HTML file outside the checkout. This is an explicit one-time request by the builder to the [fixed public job](https://github.com/ashlrai/phantom/actions/runs/50177037388/job/154739757937). It uses the existing [public reader](../public-phantom-feed) without caller-selected URLs, credentials, logs, retries or a server. Only the state and observation, completion and expiry times can enter the document. A failed read supplies a fixed unavailability message. No browser refresh is possible.
+
+The separate read describes that historical job. It never supplies replay receipts, changes the rail or authorizes work. The inspector clears the state when the reader’s 60-second deadline is reached, the clock rolls back or the document is left. **Clear check** revokes the display for the rest of this view, including after seeking. It cannot recall a saved file. Reopening the file checks expiry again. All of these states leave the recorded story available.
+
 ## Reproduce offline
 
 From this directory on Node 22 or later, with no installation, build the ignored local index and run the native tests.
 
 ```sh
 node build.mjs
-node --test test/first-shift.test.mjs
+node --test test/*.test.mjs
 ```
 
-The build also supports `--stdout` for exact UTF-8 bytes. Use `node browser.cjs` with existing Playwright and Chromium, optionally setting `CHROMIUM_PATH`. This test uses a fresh offline context per viewport and fulfills only the initial document request from the builder’s bytes. Any additional request fails the check. The spectator check advances a virtual clock through the full film.
+The build also supports `--stdout` for exact UTF-8 bytes. Use `node browser.cjs` with existing Playwright and Chromium, optionally setting `CHROMIUM_PATH`. This test uses a fresh offline context per viewport and fulfills the initial document from the builder’s bytes. The first-visit test intercepts the explicitly selected source in an isolated tab, verifies the exact destination, empty referrer and absent opener, and serves local text. No external request is sent. The spectator check advances a virtual clock through the full film.
 
 The browser test reports first contentful paint and time from a real browser click event to the second animation frame with both choices visible. It counts activations, checks control bounds and tests focus, both answers, receipts, touch, keyboard, reduced motion, browser history and both embedded tools. These synthetic measurements exclude reading and decision time. They do not establish human comprehension or performance on physical phones.
 
-The repository’s root runner has a fixed package list. Run these checks separately. The scene artwork is original. The masthead mark and evidence projector come from Shift Tape. Code and artwork are covered by the included [MIT license](LICENSE).
+The root runner includes the native First Shift tests. Run the optional browser checks separately. The scene artwork is original. The masthead mark and evidence projector come from Shift Tape. Code and artwork are covered by the included [MIT license](LICENSE).

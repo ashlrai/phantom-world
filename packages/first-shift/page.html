@@ -24,7 +24,7 @@
     <section id="home">
       <div class="kicker"><i></i>Public replay <span>/</span> Phantom #14518</div>
       <h1 tabindex="-1">First Shift</h1>
-      <p>This train carries a software change. It crosses when the change joins Phantom’s main codebase.</p>
+      <p>A test passes. The train still waits. What opens the crossing?</p>
       <div class="player">
         <div class="current"><span id="cue"></span><span id="clock"></span></div>
         <div class="transport">
@@ -33,10 +33,18 @@
           <small id="timer">0:00 / 1:15</small>
         </div>
       </div>
-      <button class="watch" data-open="tape">
-        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2"/><path d="m8 7 5 3-5 3z"/></svg>
-        Watch the original Shift Tape
-      </button>
+      <div class="watch-tools">
+        <button id="moment" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 18 22" width="16" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="1" width="10" height="15" rx="5"/><circle cx="9" cy="6" r="1.6" fill="currentColor"/><path d="M9 16v5m-5 0h10"/>
+          </svg>
+          Why wait? <small>0:42</small>
+        </button>
+        <button class="watch" data-open="tape" aria-label="Watch the original Shift Tape">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2"/><path d="m8 7 5 3-5 3z"/></svg>
+          Shift Tape
+        </button>
+      </div>
     </section>
     <section id="decision" hidden>
       <div class="kicker">Signal rehearsal <span id="signal-step"></span></div>
@@ -82,12 +90,28 @@
 </main>
 <dialog aria-labelledby="why">
   <button id="close" aria-label="Close inspector" autofocus>×</button>
-  <div class="kicker">Shift inspector</div>
+  <div class="kicker" id="cut-time">Shift inspector</div>
   <h2 id="why">What moves the train?</h2>
+  <div id="hold-proof" hidden>
+    <strong>Test passed</strong><span aria-hidden="true"></span>Merge unknown
+  </div>
   <p id="reason"></p>
-  <div class="source">ashlrai/phantom · PR #14518 · 17 Dec 2026 UTC</div>
+  <div class="receipt-card">
+    <div class="source">ashlrai/phantom · 17 Dec 2026 UTC</div>
+    <p>Phantom updated a test to recognize a cached build.</p>
+    <a id="source-link" href="https://github.com/ashlrai/phantom/pull/14518"
+       target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">View #14518 on GitHub <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 15 15 3M4 3h11v11"/>
+      </svg></a>
+    <span id="source-text" hidden>github.com/ashlrai/phantom/pull/14518</span>
+  </div>
+  <div class="readout">
+    <output id="check-status">Offline replay · No current check</output>
+    <button id="revoke" hidden>Clear check</button>
+  </div>
+  <button id="follow" class="primary" hidden>Replay from 0:42 <span aria-hidden="true">→</span></button>
   <dl id="facts"></dl>
-  <p class="note">Deployment, installation and live workers are unknown. Your choice only moves the fictional train.</p>
+  <p class="note">Deployment, installation and live workers are unknown. Only the recording moves the fictional train.</p>
   <button id="resume" class="primary">Return to rail</button>
 </dialog>
 <section id="extra" hidden>

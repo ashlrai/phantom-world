@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { refresh } from '../public-phantom-feed/refresh.mjs';
+import { spectator } from '../public-phantom-feed/spectator.mjs';
 import workshop from '../factory-workshop/standalone.cjs';
 
 const here = (name) => new URL(name, import.meta.url);
@@ -16,6 +18,24 @@ if (hash(source, 'hex') !== '7eef3bc57f67a5569815bfc42ee0fedbda7c339e6ecfb7d1ae5
 const tape = execFileSync(process.execPath, [fileURLToPath(here('../shift-tape/build.mjs')), '--stdout'],
   { encoding: 'utf8' });
 const record = JSON.parse(source);
+// The optional request is fixed by the existing public reader. Nothing in
+// the document can choose a target, start a read or pass data back to it.
+const args = process.argv.slice(2);
+const output = args[0] === '--stdout';
+const withCheck = output && args.length === 2 && args[1] === '--public-check';
+if (args.length && !(output && args.length === 1) && !withCheck) {
+  throw new Error('Expected no arguments, --stdout or --stdout --public-check');
+}
+async function publicSnapshot() {
+  const { subject, state, reason, observedAt, completedAt, expiresAt } = spectator(await refresh(), Date.now());
+  if (reason) return { missing: reason === 'stale' ? 'Stale' : 'Offline or unavailable' };
+  if (subject.repo !== record.repo || subject.head !== record.head || subject.run !== record.run ||
+      subject.job !== record.check.id || subject.attempt !== record.check.run_attempt) {
+    return { missing: 'Different job' };
+  }
+  return { state, observedAt, completedAt, expiresAt };
+}
+const check = withCheck ? await publicSnapshot() : null;
 const css = read('style.css');
 // Share the tape's pinned projection and editorial clock. Only the scene changes.
 const js = [
@@ -23,6 +43,8 @@ const js = [
   read('../shift-tape/tape.js'),
   'const recording = ' + JSON.stringify(record) + ';',
   read('signal.js'),
+  'const publicCheck = ' + JSON.stringify(check) + ';',
+  read('check.js'),
   read('play.js'),
   '})();',
 ].join('\n');
@@ -45,5 +67,5 @@ const html = read('page.html').replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!Object.hasOwn(substitutions, key)) throw new Error('Unknown build field ' + key);
   return substitutions[key];
 });
-if (process.argv[2] === '--stdout') process.stdout.write(Buffer.from(html));
+if (output) process.stdout.write(Buffer.from(html));
 else writeFileSync(here('index.html'), html);

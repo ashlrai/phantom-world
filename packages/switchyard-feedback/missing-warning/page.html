@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src @style@; script-src @script@">
+<title>The Missing Warning · Feedback rehearsal</title>
+<style>
+*{box-sizing:border-box}
+body{background:#091825;color:#f5f4e9;font:16px/1.45 system-ui,sans-serif;margin:0;padding:clamp(12px,4vw,40px)}
+main{max-width:570px;margin:auto}
+p,h1,h2{margin:0}
+h1{font-size:clamp(23px,5vw,36px);letter-spacing:-.04em}
+header,footer,small{color:#c6d8de;font-size:14px}
+b,#count{color:#95eaca;font:700 13px monospace;letter-spacing:.07em}
+section{border:1px solid #4a6879;border-radius:16px;margin:14px 0;padding:16px;background:#102d3d}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#result{--ink:#ffcf84;margin:16px 0}
+#result[data-state=failed]{--ink:#ffa994}
+#result[data-state=accepted]{--ink:#91efc8}
+h2{font-size:20px;color:var(--ink);margin-bottom:6px}
+#icon{display:inline-grid;place-items:center;width:34px;height:34px;border:2px solid;border-radius:9px;margin-right:9px}
+#tickets{display:flex;gap:8px;margin-top:12px;padding:12px 0;border-block:2px dashed #6c8794}
+#tickets span{flex:1;text-align:center;background:#ffe3ae;color:#152337;padding:9px 0;border-radius:5px;font:700 14px monospace}
+#tickets .lost{background:#692e30;color:#ffe3df;text-decoration:line-through}
+#tickets .kept{background:#91efc8}
+button,select{font:600 15px system-ui;color:inherit;background:#203f53;border:1px solid #7797aa;border-radius:9px;padding:9px;min-height:44px;cursor:pointer}
+button:disabled{opacity:.56;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}
+#next{background:#ffcf84;color:#162531;border-color:#ffcf84;flex:2}
+#back{flex:1}
+small{display:block;margin-top:10px}
+footer{max-width:60ch}
+</style>
+<body>
+<main>
+<header><b>PHANTOM WORLD / SOUND CHECK</b>
+<h1>The Missing Warning</h1>
+<p>Synthetic rehearsal · No live work or changes</p></header>
+<section aria-label="Sorting signals">
+<div class="row"><span id="count"></span>
+<select id="level" aria-label="Sound level"><option value="soft">Soft</option><option value="clear">Clear</option></select>
+<button id="sound" type="button" aria-pressed="false">Sound off</button></div>
+<div id="tickets" aria-hidden="true"><span>a.js · 7</span><span>b.js · 7</span></div>
+<div id="result" role="status" aria-atomic="true">
+<h2><span id="icon" aria-hidden="true"></span><span id="title"></span></h2><p id="caption"></p>
+</div>
+<div class="row"><button id="back" type="button">Back</button><button id="next" type="button">Next signal</button></div>
+<small>Back and replay are silent. Sound is optional and turns off when you leave the tab.</small>
+</section>
+<footer>High tick · sample passed. Two taps · hold. Falling notes · blocked. Three rising notes · verified. Four rising notes · fitted in simulation.</footer>
+</main>
+<script type="module">
+@score@
+const byId = id => document.getElementById(id);
+const audio = tones(byId('sound'), byId('level'));
+const back = byId('back'), next = byId('next');
+let index = 0, reached = 0;
+const show = storyboard((frame, prefix) => {
+  audio.stop();
+  byId('count').textContent = (index + 1) + ' / ' + score.length;
+  byId('result').dataset.state = frame.state;
+  byId('icon').textContent = frame.icon;
+  byId('title').textContent = prefix + frame.title;
+  byId('caption').textContent = frame.caption;
+  byId('tickets').lastElementChild.className = frame.state === 'failed' ? 'lost' : '';
+  for (const ticket of byId('tickets').children) ticket.classList.toggle('kept', frame.state === 'accepted');
+  back.disabled = index === 0;
+  next.textContent = index === score.length - 1 ? 'Replay from start' : index < reached ? 'Review next' : 'Next signal';
+}, audio.play);
+show(index);
+back.onclick = () => {
+  show(--index, 'review');
+  if (back.disabled) next.focus();
+};
+next.onclick = event => {
+  index = (index + 1) % score.length;
+  show(index, index <= reached ? 'review' : 'advance', event);
+  reached = Math.max(reached, index);
+};
+globalThis.addEventListener('pageshow', event => { if (event.persisted) show(index, 'restore'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>The Living Atlas · Phantom World</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Original MIT vector miniatures. All coordinates below are local to this 2D map. -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="floor" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#44616a"/><stop offset="1" stop-color="#203946"/>
+      </linearGradient>
+      <linearGradient id="tank"><stop stop-color="#396072"/><stop offset=".45" stop-color="#9bb2b9"/><stop offset="1" stop-color="#345263"/></linearGradient>
+      <linearGradient id="brass"><stop stop-color="#9b462e"/><stop offset=".47" stop-color="#ffbb6a"/><stop offset="1" stop-color="#b5542f"/></linearGradient>
+      <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+        <path d="M0 0H30V30" fill="none" stroke="#80a8b8" stroke-width="1" opacity=".16"/>
+        <circle cx="0" cy="0" r="2" fill="#abcbd3" opacity=".25"/>
+      </pattern>
+      <symbol id="emblem" viewBox="0 0 36 36">
+        <path fill="currentColor" d="M2 4h20a11 11 0 0 1 0 22h-6l-6 7H2l11-14h9a4 4 0 0 0 0-8H2zM2 14h10l-6 7H2z"/>
+      </symbol>
+      <symbol id="revision" viewBox="0 0 24 24">
+        <path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5M3 7l9 5v10" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="presence" viewBox="0 0 24 24">
+        <path d="M1 12h5l3-8 5 16 3-8h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M4 4a2 2 0 0 1 2-2h14v19H6a2 2 0 0 1-2-2zm0 15a2 2 0 0 1 2-2h14M9 7h7m-7 4h5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </symbol>
+      <symbol id="deck" viewBox="0 0 160 150">
+        <path fill="#050f19" opacity=".7" d="m4 107 76-39 76 39-76 41z"/>
+        <path fill="#132630" stroke="#071a28" stroke-width="2" d="m5 94 75-37 75 37v12l-75 38-75-38z"/>
+        <path fill="#274355" d="M6 95v10l74 37v-10z"/>
+        <path fill="url(#floor)" stroke="#6e929b" stroke-width="1.7" d="m5 94 75-37 75 37-75 38z"/>
+        <path d="m17 94 63-31 63 31-63 32zm33-17 64 32M30 87l60 31m-44-9 62-32m-39 43 59-32" fill="none" stroke="#74909b" opacity=".45"/>
+        <path d="m9 102 15 8m112 0 15-8M60 127l15 8m10 0 15-8" stroke="currentColor" stroke-width="3" fill="none"/>
+        <path d="m28 102 19 10m66 0 18-10" stroke="#c4d6d5" stroke-width="2.5" stroke-dasharray="3 3"/>
+      </symbol>
+      <g id="shop">
+        <path fill="#224355" stroke="#112634" d="M0 0v-32l31-16 32 16V0L31 16z"/>
+        <path fill="#486c7a" d="M0-32 31-16v32L0 0z"/>
+        <path fill="#71909b" d="m0-32 31-16 32 16-32 16z"/>
+        <path fill="none" stroke="#adc3c3" stroke-width="2.5" d="m0-32 31 16 32-16M31-16v32"/>
+        <path fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="4 3" d="m4-22 24 12m8 0 24-12"/>
+        <path fill="#152733" d="m39 12 15-8v-16L39-4z"/>
+        <path stroke="#77959c" stroke-width="1.4" d="m41-1 11-6M41 3l11-6M41 7l11-6"/>
+      </g>
+      <g id="chimney">
+        <path d="M-9 0-6-62H6L9 0Q0 8-9 0" fill="url(#brass)" stroke="#492e29"/>
+        <path d="M-7-52q7 4 14 0v9q-7 4-14 0zm-1 18q8 4 16 0v7q-8 5-16 0z" fill="#f3d6a5"/>
+        <ellipse cy="-62" rx="7.5" ry="3.4" fill="#482a25" stroke="#f9be79" stroke-width="2"/>
+        <path d="M-2-69q-11-8 0-15 9-4 1-13 17 7 7 17-6 4-3 10" fill="#b5c8c5" opacity=".58"/>
+      </g>
+      <g id="silo">
+        <path d="M-14 0v-37h28V0q-14 12-28 0" fill="url(#tank)" stroke="#162d3b" stroke-width="1.4"/>
+        <ellipse cy="-37" rx="14" ry="6.5" fill="#abc5c6" stroke="#244553" stroke-width="1.4"/>
+        <ellipse cy="-38" rx="8" ry="3.8" fill="#3b5b67"/>
+        <path d="M-14-24q14 12 28 0m-28 9q14 12 28 0" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M5-30V2m5-35v32" stroke="#264759" stroke-width="1.5"/>
+      </g>
+      <g id="tower" fill="none" stroke-linejoin="round">
+        <path d="m-24 3 20-70h8L24 3M-16-22l26-20m6 20-26-20M-21-5l36-15M21-5l-36-15" stroke="#799fac" stroke-width="4"/>
+        <path d="M-5-65-21 1M0-64V4" stroke="#c1d9d7" stroke-width="2"/>
+        <path d="m-16-22 16 7 16-7m-26-21 10 5 10-5" stroke="#213b4a" stroke-width="4"/>
+        <path d="M0-80v19m-8 0H8" stroke="#d6e6e4" stroke-width="3"/>
+        <circle cy="-80" r="5" fill="currentColor"/>
+        <circle cy="-80" r="12" fill="currentColor" opacity=".16"/>
+        <path d="M-11-89q-9 9 0 18m22 0q9-9 0-18M-18-94q-13 14 0 28m36 0q13-14 0-28" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+      </g>
+
+      <symbol id="site-kiln" viewBox="0 0 160 150">
+        <use href="#deck" width="160" height="150"/>
+        <use href="#chimney" transform="translate(63 79) scale(.78)"/>
+        <use href="#chimney" transform="translate(88 83) scale(.82)"/>
+        <use href="#shop" transform="translate(42 98)"/>
+        <path d="M42 67v-9l15 2v-9l15 2v-9l16 6 16 16-30 15z" fill="#b36440" stroke="#e3995b" stroke-width="2"/>
+        <path d="m42 58 16 8v-7l16 8v-7l15 8" fill="none" stroke="#ffc88b" stroke-width="2"/>
+        <use href="#silo" transform="translate(115 96) scale(.72)"/>
+        <path d="M29 93h11v9m-4-15h7" stroke="#efa65a" stroke-width="5" fill="none"/>
+      </symbol>
+      <symbol id="site-beacon" viewBox="0 0 160 150">
+        <use href="#deck" width="160" height="150"/>
+        <use href="#shop" transform="translate(37 95) scale(.67)"/>
+        <use href="#tower" transform="translate(87 99) scale(.94)"/>
+        <use href="#silo" transform="translate(118 94) scale(.52)"/>
+        <path d="m51 104 22 11 30-15" stroke="#9bc5c7" stroke-width="3" fill="none"/>
+      </symbol>
+      <symbol id="site-slipway" viewBox="0 0 160 150">
+        <use href="#deck" width="160" height="150"/>
+        <path d="m35 100 55-29 42 21-55 30z" fill="#136278"/>
+        <path d="m58 100 33-17m-18 26 45-23" fill="none" stroke="#87d1d5" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <path d="M56 88 62 35h9l7 49M61 62l13 11m1-13-15 15" fill="none" stroke="#b2693b" stroke-width="5"/>
+        <path d="m27 49 80-33 20 6-88 37z" fill="#db8646" stroke="#fbbf70" stroke-width="2"/>
+        <path d="M40 53v7l86-35v-8L40 50z" fill="#e7a256" stroke="#ffd490"/>
+        <path d="M110 32v26q-5 6-9-1M62 33l8-19 37 6" stroke="#c9dcd2" stroke-width="2" fill="none"/>
+        <path d="m95 78 16-8 14 7v16l-15 7-15-7z" fill="#994b2a" stroke="#f5ae64" stroke-width="1.5"/>
+        <path d="m95 78 15 7 15-8m-15 8v15" fill="none" stroke="#ffbc77" stroke-width="2"/>
+        <use href="#shop" transform="translate(28 92) scale(.47)"/>
+      </symbol>
+      <symbol id="site-viaduct" viewBox="0 0 160 150">
+        <use href="#deck" width="160" height="150"/>
+        <path d="m30 93 49-24 50 24-49 26z" fill="#185565"/>
+        <path d="m37 91 44-21 32 17m-69 9 34 17 45-24" stroke="#68b6bd" fill="none" stroke-dasharray="4 3" stroke-width="2"/>
+        <path d="M50 102V47m11 61V53m36 28V24m11 65V30" stroke="#7295a3" stroke-width="6"/>
+        <path d="m22 89 101-50 15 7L37 96z" fill="#365a6d" stroke="#a9c4cb" stroke-width="2"/>
+        <path d="M23 85q23-9 27-39 20 19 47-22 3 22 26 13M37 91q22-9 24-39 20 19 47-22 3 22 29 14" fill="none" stroke="currentColor" stroke-width="2.7"/>
+        <path d="m50 45 12 6m35-28 12 6M51 49v22m46-42v20" stroke="#ebf8ee" stroke-width="2"/>
+        <circle cx="98" cy="20" r="4" fill="currentColor"/>
+        <path d="M89 14q9-8 18 0M84 8q14-12 28 0" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="site-mill" viewBox="0 0 160 150">
+        <use href="#deck" width="160" height="150"/>
+        <use href="#chimney" transform="translate(92 76) scale(.67)"/>
+        <use href="#shop" transform="translate(64 87) scale(.9)"/>
+        <use href="#silo" transform="translate(47 94) scale(.97)"/>
+        <path d="M95 86c13-6 22 17 12 23l-23 12-14-23z" fill="url(#brass)" stroke="#efb06a" stroke-width="2"/>
+        <g transform="rotate(-25 78 109)">
+          <ellipse cx="78" cy="109" rx="10" ry="14" fill="#9b452d" stroke="#ffc086" stroke-width="3"/>
+          <ellipse cx="78" cy="109" rx="4" ry="7" fill="#183139" stroke="#ea8f4b" stroke-width="2"/>
+        </g>
+        <path d="M65 74h16l12-10" stroke="#f4a356" stroke-width="4" fill="none"/>
+      </symbol>
+      <symbol id="site-mast" viewBox="0 0 160 150">
+        <use href="#deck" width="160" height="150"/>
+        <use href="#tower" transform="translate(108 92) scale(.55)"/>
+        <use href="#tower" transform="translate(65 96) scale(.93)"/>
+        <path d="m43 94 24-8 24 9 8 12-22 13-30-12z" fill="#283c4e" stroke="#9fb7bb"/>
+        <use href="#shop" transform="translate(72 103) scale(.57)"/>
+        <path d="M94 65 89 49m-8 10 14-9" stroke="#dcebf1" stroke-width="3"/>
+        <path d="M80 54q16 10 26-13z" fill="currentColor" stroke="#bee3e7" stroke-width="2"/>
+      </symbol>
+    </defs>
+  </svg>
+  <header class="mast"><div class="wrap">
+    <div class="brand"><svg aria-hidden="true"><use href="#emblem"/></svg> Phantom World</div>
+    <span class="badge">Synthetic rehearsal</span>
+    <button id="workshop" class="line" disabled>Phantom workshop</button>
+    <button id="journal" class="line" disabled><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Journey log</button>
+  </div></header>
+  <main id="main" class="wrap">
+    <noscript>Enable JavaScript to play this offline rehearsal.</noscript>
+    <p id="loading">Checking the synthetic fixture…</p>
+  </main>
+  <p class="sr" id="status" role="status" aria-live="polite"></p>
+  <footer class="wrap">
+    <span id="stamp">Local only · No dispatch or publication</span>
+    <button class="subtle" id="replay">Optional public replay record</button>
+  </footer>
+  <dialog id="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-body">
+      <button class="line close" id="close" aria-label="Close panel" autofocus>×</button>
+      <div id="contents"></div>
+    </div>
+  </dialog>
+  <script type="module" src="./ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+TAP version 13
+# Subtest: native offline mix, Shift envelopes, stereo direction, result tones and mute
+ok 1 - native offline mix, Shift envelopes, stereo direction, result tones and mute
+  ---
+  duration_ms: 2395.832876
+  type: 'test'
+  ...
+# {"browser":"156.0.8078.79","rate":48000,"duration":8.5,"program":[{"peak":0.20272,"rms":0.02739,"derivative":0.04302},{"peak":0.22019,"rms":0.0276,"derivative":0.04435}],"room":[{"peak":0.08216,"rms":0.0298,"derivative":0.00673},{"peak":0.08053,"rms":0.03068,"derivative":0.00632}],"shiftDb":[-26.0206,-26.0206],"recoveredDb":[0,0],"quickTapDb":[-26.0206,-26.0206],"quickRecoveryDb":[0,0],"rapidMaxStep":[0.00641,0.00654],"moveLeftDb":13.60835,"gateLeftDb":-13.60835,"passLeftDb":0,"directionChecks":[{"kind":"movement","pan":-0.82,"leftOverRightDb":16.93462},{"kind":"movement","pan":0.82,"leftOverRightDb":-16.93462},{"kind":"blocked","pan":-0.82,"leftOverRightDb":16.93462},{"kind":"blocked","pan":0.82,"leftOverRightDb":-16.93462},{"kind":"verified","pan":-0.82,"leftOverRightDb":16.93462},{"kind":"verified","pan":0.82,"leftOverRightDb":-16.93462}],"firstNote440over660Db":37.12817,"secondNote660over440Db":8.52163,"zeroGainPeak":[0,0],"mutedPeak":[0,0],"resumedResidual":[0,0],"requests":0}
+# Subtest: no autoplay, synthetic unlock, backfill, or output at zero volume
+ok 2 - no autoplay, synthetic unlock, backfill, or output at zero volume
+  ---
+  duration_ms: 2314.963497
+  type: 'test'
+  ...
+# Subtest: one Shift cue on repeat, two physical keys, touch latch and blur release
+ok 3 - one Shift cue on repeat, two physical keys, touch latch and blur release
+  ---
+  duration_ms: 413.643132
+  type: 'test'
+  ...
+# Subtest: an opt-in sequence follows the score once, then stops
+ok 4 - an opt-in sequence follows the score once, then stops
+  ---
+  duration_ms: 8999.694991
+  type: 'test'
+  ...
+# Subtest: all four negative probes stay quiet, including captions and touch
+ok 5 - all four negative probes stay quiet, including captions and touch
+  ---
+  duration_ms: 729.88253
+  type: 'test'
+  ...
+# Subtest: system or manual reduced motion removes vibration and moving cursor
+ok 6 - system or manual reduced motion removes vibration and moving cursor
+  ---
+  duration_ms: 623.340304
+  type: 'test'
+  ...
+# Subtest: missing or denied output keeps the rehearsal accessible
+ok 7 - missing or denied output keeps the rehearsal accessible
+  ---
+  duration_ms: 1418.770314
+  type: 'test'
+  ...
+# Subtest: mute wins over a pending audio activation
+ok 8 - mute wins over a pending audio activation
+  ---
+  duration_ms: 287.41486
+  type: 'test'
+  ...
+# Subtest: hiding cancels touch and closes the graph, with no automatic restart or delayed cues
+ok 9 - hiding cancels touch and closes the graph, with no automatic restart or delayed cues
+  ---
+  duration_ms: 471.527697
+  type: 'test'
+  ...
+# Subtest: offline responsive layout, visible controls and legible score labels
+ok 10 - offline responsive layout, visible controls and legible score labels
+  ---
+  duration_ms: 676.775788
+  type: 'test'
+  ...
+# Subtest: missing, stale, future, invented, mismatched and ambiguous evidence stays quiet
+ok 11 - missing, stale, future, invented, mismatched and ambiguous evidence stays quiet
+  ---
+  duration_ms: 2.756845
+  type: 'test'
+  ...
+# Subtest: only scoped transitions sound and captions name rehearsal and location
+ok 12 - only scoped transitions sound and captions name rehearsal and location
+  ---
+  duration_ms: 2.091034
+  type: 'test'
+  ...
+# Subtest: a burst, replay, repeated id and late frame cannot crowd out a verified result
+ok 13 - a burst, replay, repeated id and late frame cannot crowd out a verified result
+  ---
+  duration_ms: 2.197832
+  type: 'test'
+  ...
+# Subtest: public and rehearsal inputs cannot cross scope, and no arbitrary source text reaches captions
+ok 14 - public and rehearsal inputs cannot cross scope, and no arbitrary source text reaches captions
+  ---
+  duration_ms: 0.982259
+  type: 'test'
+  ...
+# Subtest: freshness boundaries, unknown position and independent priority windows
+ok 15 - freshness boundaries, unknown position and independent priority windows
+  ---
+  duration_ms: 0.375134
+  type: 'test'
+  ...
+# Subtest: malformed JSON-shaped values fail closed without throwing
+ok 16 - malformed JSON-shaped values fail closed without throwing
+  ---
+  duration_ms: 0.29174
+  type: 'test'
+  ...
+# Subtest: caption-only hosts receive accepted events with no device and cannot synthesize a gesture
+ok 17 - caption-only hosts receive accepted events with no device and cannot synthesize a gesture
+  ---
+  duration_ms: 3.983204
+  type: 'test'
+  ...
+# Subtest: idempotent Shift, rapid re-entry, bounded controls and disposal
+ok 18 - idempotent Shift, rapid re-entry, bounded controls and disposal
+  ---
+  duration_ms: 0.483623
+  type: 'test'
+  ...
+# Subtest: offline artifact pins script and style and has no external assets or capture APIs
+ok 19 - offline artifact pins script and style and has no external assets or capture APIs
+  ---
+  duration_ms: 1.766265
+  type: 'test'
+  ...
+# Subtest: room has a shared transformer, separate air, and no exceptional wrap step
+ok 20 - room has a shared transformer, separate air, and no exceptional wrap step
+  ---
+  duration_ms: 193.968439
+  type: 'test'
+  ...
+# Subtest: short, deterministic one-shots begin and end at zero with mix headroom
+ok 21 - short, deterministic one-shots begin and end at zero with mix headroom
+  ---
+  duration_ms: 49.467541
+  type: 'test'
+  ...
+# Subtest: one rail tap, two gate impacts, a falling Shift and an ascending check
+ok 22 - one rail tap, two gate impacts, a falling Shift and an ascending check
+  ---
+  duration_ms: 16.351524
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16575.552105

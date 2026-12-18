@@ -1,0 +1,12 @@
+{
+  "name": "@phantom-world/agent-crew-shift",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/shift.test.mjs",
+    "demo": "node cli.mjs --enroll lantern-line"
+  }
+}

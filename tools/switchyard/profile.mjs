@@ -119,6 +119,9 @@ async function measure(root, version, preference) {
       };
       const checks = [];
       for (const frame of records) {
+        // Compare cold draw order across revisions. A warm camera may now
+        // legitimately skip the sky and land, so invalidate it before counting.
+        window.validate({ ...frame, lobby: true });
         counts.length = 0;
         window.validate(frame);
         const { width, height } = canvas;

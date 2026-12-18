@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -53,7 +53,7 @@ test('Standalone Atlas permits exactly one hashed style and one hashed module', 
   assert.ok(script.includes('await openAtlas()'));
 });
 
-test('A complete CRLF export input set rebuilds the same LF bytes and CSP as LF', t => {
+function copyBuildInputs(t, eol = '\n') {
   const dir = mkdtempSync(join(tmpdir(), 'living atlas '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const files = ['LICENSE', 'atlas/index.html', 'atlas/style.css', 'atlas/ui.js', 'atlas/tools/build.mjs'];
@@ -62,16 +62,50 @@ test('A complete CRLF export input set rebuilds the same LF bytes and CSP as LF'
       if (/^[a-z-]+\.js$/.test(file)) files.push(join(folder, file));
     }
   }
+  for (const file of files) {
+    const path = join(dir, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, read(file).replaceAll('\n', eol));
+  }
+  return dir;
+}
+
+test('A complete CRLF export input set rebuilds the same LF bytes and CSP as LF', t => {
   const expected = build(root);
   assert.ok(!expected.includes('\r'));
   for (const eol of ['\n', '\r\n']) {
-    for (const file of files) {
-      const path = join(dir, file);
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, read(file).replaceAll('\n', eol));
-    }
-    const output = build(dir);
+    const output = build(copyBuildInputs(t, eol));
     assert.equal(sha(output), sha(expected));
     assert.ok(output === expected);
   }
+});
+
+test('Unsupported Atlas source fails before any standalone bytes are emitted', t => {
+  const dir = copyBuildInputs(t);
+  const file = 'atlas/ui.js';
+  const original = read(file);
+  for (const [name, source] of [
+    ['side-effect import', "  \timport './extra.js';"],
+    ['unhandled export', 'void 0;\u2028 \texport default 1;'],
+    ['dynamic import', "const load = () => import('./extra.js');"],
+    ['multiline dynamic import', "const load = () => import \n\t ('./extra.js');"],
+    ['mixed-case end tag', "const marker = '</ScRiPt >';"]
+  ]) {
+    writeFileSync(join(dir, file), original + '\n' + source + '\n');
+    const result = spawnSync(process.execPath, [join(dir, 'atlas/tools/build.mjs')], {
+      encoding: 'utf8', timeout: 10000, windowsHide: true
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, name);
+    assert.match(result.stderr, /Unsupported source in atlas\/ui\.js/, name);
+    assert.equal(result.stdout.length, 0, name);
+  }
+});
+
+test('Blank lines and longer identifiers do not count as module keywords', t => {
+  const dir = copyBuildInputs(t);
+  const file = 'atlas/ui.js';
+  const valid = 'imported();\nexported();\nfunction imported() {}\nfunction exported() {}';
+  writeFileSync(join(dir, file), read(file) + '\n'.repeat(16384) + valid + '\n');
+  assert.ok(build(dir).includes(valid));
 });

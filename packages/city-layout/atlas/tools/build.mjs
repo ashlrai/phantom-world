@@ -9,6 +9,17 @@ const hash = text => "'sha256-" + createHash('sha256').update(text).digest('base
 const modules = new Map();
 const blocks = [];
 
+// Keep whitespace scans local to a line or to a literal import keyword.
+// In particular, a long run of blank lines must not be rescanned at each start.
+function unsupportedSource(code) {
+  if (/<\/script/i.test(code)) return true;
+  if (/\bimport\s*\(/i.test(code)) return true;
+  return code.split(/[\r\n\u2028\u2029]/).some(line => {
+    const start = line.trimStart();
+    return /^import\b/i.test(start) || /^export\b/i.test(start);
+  });
+}
+
 // The two local module trees use only static named imports and immutable
 // function/const exports. Keep their private scopes, including duplicate names.
 // Reject unsupported syntax or cycles instead of resolving external modules.
@@ -34,7 +45,7 @@ function include(file) {
       names.push(name);
       return kind + ' ' + name;
     });
-  if (/^\s*(?:export|import)\b|\bimport\s*\(|<\/script/im.test(code)) {
+  if (unsupportedSource(code)) {
     throw new Error('Unsupported source in ' + file);
   }
   blocks.push('const ' + id + ' = await (async () => {\n' + code +

@@ -15,3 +15,6 @@ test-results
 
 # Generated standalone avatar preview (rebuild from source).
 /packages/phantom-avatar-kit/preview.html
+
+# Local paired rooms and SQLite journal files.
+switchyard.sqlite*

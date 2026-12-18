@@ -35,7 +35,8 @@ function link(label, url) {
   return a;
 }
 
-const observerPin = /^#observe=([A-Za-z0-9_-]{32})$/.exec(location.hash)?.[1];
+const durable = document.body.dataset.members === 'paired';
+const observerPin = !durable && /^#observe=([A-Za-z0-9_-]{32})$/.exec(location.hash)?.[1];
 if (observerPin) {
   history.replaceState(null, '', location.pathname);
   $('observerMode').hidden = false;
@@ -61,7 +62,7 @@ const names = [],
   labels = [],
   route = [],
   sprites = [];
-const memory = 'phantom-world:seat:v1';
+const memory = durable ? 'phantom-world:member:v1' : 'phantom-world:seat:v1';
 let receivedAt = 0,
   observerView = null,
   priorFeed = '';
@@ -155,7 +156,9 @@ function fillSheet() {
   if (dialog === 'help') {
     heading('Chapter I · Field guide', 'How to play');
     note(
-      'In a duo, host a room and give its one-use seat key to your partner on this local server. Choose solo to take both roles yourself.',
+      durable
+        ? 'Use your own member key. The host enters first. Accept each incoming handoff to operate your next switch. You can sign out and return to the same room after a restart.'
+        : 'In a duo, host a room and give its one-use seat key to your partner on this local server. Choose solo to take both roles yourself.',
     );
     page.append(el('h3', 'View'));
     note(
@@ -291,7 +294,7 @@ function fillSheet() {
         ),
       );
     if (state.key) page.append(actions(button('Show seat key', () => openSheet('key'))));
-    if (state.seat === 0 && state.players[1] && !state.players[1].online && online) {
+    if (!durable && state.seat === 0 && state.players[1] && !state.players[1].online && online) {
       page.append(actions(button('Replace offline seat…', () => openSheet('reopen'))));
     }
     if (state.mode === 'duo') page.append(row('Teamwork marks', state.game.paired.length + ' / 5'));
@@ -300,9 +303,13 @@ function fillSheet() {
       page.append(row(state.players[e.seat].name, e.message));
     }
     page.append(el('h3', 'Shift ' + state.game.run + ' · ' + state.game.score + ' pts'));
-    note('Reload this tab to reconnect. Closing it loses the seat when the browser clears its session.');
+    if (durable) {
+      note('This shift is saved. Sign out on this tab and use the same personal key to return.');
+      page.append(actions(button('Sign out', () => reset('Signed out on this tab.'))));
+    } else
+      note('Reload this tab to reconnect. Closing it loses the seat when the browser clears its session.');
     if (state.seat === 0) page.append(actions(button('Close room…', () => openSheet('exit'))));
-    else page.append(actions(button('Disconnect…', () => openSheet('exit'))));
+    else if (!durable) page.append(actions(button('Disconnect…', () => openSheet('exit'))));
   } else if (dialog === 'reopen') {
     heading('Crew change', 'Replace offline seat?');
     note(
@@ -321,7 +328,9 @@ function fillSheet() {
     heading('Leaving the yard', host ? 'Close this room?' : 'Leave your seat?');
     note(
       host
-        ? 'Both seats and this run will be removed.'
+        ? durable
+          ? 'Permanently remove this saved room, both member keys and all handoffs.'
+          : 'Both seats and this run will be removed.'
         : 'This ends your session. The host can reopen this seat.',
     );
     page.append(
@@ -444,10 +453,24 @@ function profile() {
     tint,
   };
 }
+if (durable) {
+  $('modes').hidden = true;
+  $('memberRow').hidden = false;
+  $('memberKey').required = true;
+  $('enter').querySelector('span').textContent = 'Enter saved room';
+  $('entryNote').textContent = 'Host enters first. Returning members keep their saved appearance.';
+}
 $('setup').onsubmit = async (e) => {
   e.preventDefault();
   $('enter').disabled = true;
   try {
+    if (durable) {
+      const key = $('memberKey').value.trim();
+      $('memberKey').value = '';
+      await request('enter', { profile: profile() }, key);
+      connect(key);
+      return;
+    }
     const join = mode === 'join';
     const details = join ? { key: $('key').value.trim() } : { mode };
     if (!join && observerPin) details.observe = observerPin;
@@ -484,6 +507,7 @@ function reset(message = '') {
   prevHud = '';
   document.body.classList.remove('playing');
   $('entry').hidden = false;
+  $('linkstate').hidden = true;
   $('play').hidden = true;
   $('crew').hidden = $('lens').hidden = true;
   if (message) toast(message);
@@ -508,7 +532,13 @@ function connect(bearer) {
 }
 
 function snapshot(next) {
-  if (state && state.seq > next.seq) return;
+  if (state && state.epoch === next.epoch && state.seq > next.seq) return;
+  if (state && state.epoch !== next.epoch) {
+    // A new service process starts a fresh transport sequence and offline poses.
+    latest = 0;
+    sprites.length = 0;
+    inspected = null;
+  }
   const first = !state;
   const last = next.events.at(-1);
   const changed =
@@ -581,7 +611,9 @@ function updateHud(force = false) {
     me = myActor();
   const near = station && distance(me, station) <= reach;
   const walking = station && me.target && distance(me.target, station) <= reach;
-  const key = [game.step, game.misses, near, !!walking, online, game.support?.ready].join(':');
+  const key = [state.revision, game.step, game.misses, near, !!walking, online, game.support?.ready].join(
+    ':',
+  );
   if (key === prevHud && !force) return;
   prevHud = key;
   $('count').textContent =
@@ -636,6 +668,38 @@ function updateHud(force = false) {
   }
   const mine = seat === game.turn;
   const operator = players[game.turn];
+  if (durable && players.length < 2) {
+    card.append(
+      el('small', 'Saved room  ·  Intake'),
+      el('h2', 'Waiting for your partner'),
+      el('p', 'Your seat is saved. Both members must sign in with their own key before the first switch.'),
+    );
+    return;
+  }
+  if (mine && game.handoff && game.handoff.acceptedAt === null) {
+    const { id, from } = game.handoff;
+    card.append(
+      el('small', station.name + '  ·  Incoming handoff'),
+      el('h2', players[from].name + ' passed you the line'),
+      el('p', 'Accept to take the next switch. This only changes the game.'),
+      actions(
+        button(
+          'Accept handoff',
+          async () => {
+            if (busy) return;
+            busy = true;
+            try {
+              await send({ type: 'accept', id });
+            } finally {
+              busy = false;
+            }
+          },
+          true,
+        ),
+      ),
+    );
+    return;
+  }
   card.append(
     el(
       'small',
@@ -704,7 +768,8 @@ function updateHud(force = false) {
       : game.support.ready
         ? 'Link armed · Stay here until ' + operator.name + ' makes a safe choice.'
         : 'Get to ' + scout.name + ' before ' + operator.name + ' switches for a teamwork mark.';
-    card.append(el('p', text, 'teamwork'));
+    const waiting = game.handoff && game.handoff.acceptedAt === null;
+    card.append(el('p', waiting ? 'Handoff saved for ' + operator.name + '. ' + text : text, 'teamwork'));
     const go = button(
       game.support.ready ? 'In position' : 'Scout ' + scout.name + ' →',
       () => travel(scout),

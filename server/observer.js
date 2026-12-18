@@ -47,13 +47,36 @@ export function decodeObservation(bytes, publicKey) {
   return JSON.parse(payload.toString('utf8'));
 }
 
-export function observer({ read, publicKey, now = Date.now }) {
+const sha = (data) => createHash('sha256').update(data).digest('hex');
+
+// Retain only rollback guards. A saved mark can reject an older observation,
+// but cannot reconstruct any execution, check, capacity or publication.
+function makeMark(candidate, observedAt, bytes) {
+  const { jobId, repo, attempt, head, claimId } = candidate.subject;
+  return {
+    revision: candidate.revision,
+    observedAt,
+    digest: sha(bytes),
+    job: sha(JSON.stringify([repo, jobId])),
+    attempt,
+    scope: sha(JSON.stringify([head, claimId])),
+  };
+}
+
+function rollsBack(prior, next) {
+  if (!prior) return false;
+  if (next.revision < prior.revision || next.observedAt < prior.observedAt) return true;
+  if (next.revision === prior.revision && next.digest !== prior.digest) return true;
+  return (
+    next.job === prior.job &&
+    (next.attempt < prior.attempt || (next.attempt === prior.attempt && next.scope !== prior.scope))
+  );
+}
+
+export function observer({ read, publicKey, now = Date.now, watermark }) {
   let value = null,
-    high = 0,
-    stamp = 0,
-    hash = null,
     busy = false,
-    prior = null;
+    prior = watermark?.read();
   const pin = randomBytes(24).toString('base64url');
   return {
     pin,
@@ -64,32 +87,18 @@ export function observer({ read, publicKey, now = Date.now }) {
         const bytes = await read();
         const candidate = decodeObservation(bytes, publicKey);
         const projection = projectObservation(candidate, now(), Boolean(publicKey));
-        const digest = createHash('sha256').update(bytes).digest('hex');
-        if (
-          projection.source === 'unavailable' ||
-          candidate.revision < high ||
-          (candidate.revision === high && digest !== hash) ||
-          projection.observedAt < stamp
-        ) {
+        if (projection.source === 'unavailable') {
           value = null;
           return;
         }
-        if (
-          prior &&
-          candidate.subject.jobId === prior.jobId &&
-          candidate.subject.repo === prior.repo &&
-          (candidate.subject.attempt < prior.attempt ||
-            (candidate.subject.attempt === prior.attempt &&
-              (candidate.subject.head !== prior.head || candidate.subject.claimId !== prior.claimId)))
-        ) {
+        const next = makeMark(candidate, projection.observedAt, bytes);
+        if (rollsBack(prior, next)) {
           value = null;
           return;
         }
+        if (prior?.digest !== next.digest) watermark?.write(next);
         value = candidate;
-        high = candidate.revision;
-        stamp = projection.observedAt;
-        hash = digest;
-        prior = candidate.subject;
+        prior = next;
       } catch {
         value = null;
       } finally {
@@ -103,7 +112,7 @@ export function observer({ read, publicKey, now = Date.now }) {
   };
 }
 
-export async function fileObserver(path, keyPath) {
+export async function fileObserver(path, keyPath, watermark) {
   let publicKey;
   if (keyPath) {
     const pem = (await readBounded(keyPath, 8192)).toString('ascii');
@@ -111,5 +120,5 @@ export async function fileObserver(path, keyPath) {
     publicKey = createPublicKey(pem);
     if (publicKey.asymmetricKeyType !== 'ed25519') throw Error('Expected an Ed25519 public key.');
   }
-  return observer({ read: () => readBounded(path), publicKey });
+  return observer({ read: () => readBounded(path), publicKey, watermark });
 }

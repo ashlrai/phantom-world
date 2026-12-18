@@ -78,16 +78,23 @@ async function measure(page, mobile) {
 async function rehearsal(page, mobile) {
   const act = (selector) => mobile ? page.tap(selector) : page.click(selector);
   const rail = () => page.locator('#yard.open').count();
-  await act('[data-choice=check]');
-  await page.locator('#hold').waitFor();
-  assert.equal(await rail(), 0);
+  for (const [count, notice] of [[3, /no new receipt/i], [4, /not a merge/i]]) {
+    await act('[data-choice=clear]');
+    assert.match(await page.locator('#signal-result').innerText(), notice);
+    assert.equal(await rail(), 0);
+    await act('#inspect');
+    assert.equal(await page.locator('#facts dt').count(), count);
+    assert.doesNotMatch(await page.locator('#facts').innerText(), /90d71f5c/);
+    await act('#close');
+    await act('[data-choice=hold]');
+    assert.equal(await rail(), 0);
+  }
   await act('#inspect');
-  assert.equal(await page.locator('#facts dt').count(), 4);
-  assert.match(await page.locator('#reason').innerText(), /test result/);
+  assert.equal(await page.locator('#facts dt').count(), 5);
   await act('#close');
-  await act('#retry');
-  await page.locator('#decision').waitFor();
-  await act('[data-choice=merge]');
+  await act('[data-choice=hold]');
+  assert.equal(await rail(), 0);
+  await act('[data-choice=clear]');
   await page.locator('#cross').waitFor();
   assert.equal(await rail(), 1);
   await page.keyboard.press('Shift');
@@ -178,8 +185,15 @@ async function test(browser) {
   assert.equal(await page.locator('#play:focus').count(), 1);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
+  for (const expected of ['2 / 3', '3 / 3']) {
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#signal-step').innerText(), expected);
+    assert.equal(await page.locator('#yard.open').count(), 0);
+    assert.equal(await page.locator('[data-choice=hold]:focus').count(), 1);
+  }
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await page.locator('#hold').waitFor();
+  await page.locator('#cross').waitFor();
   await page.goBack();
   await page.locator('#decision').waitFor();
   await page.keyboard.press('Escape');

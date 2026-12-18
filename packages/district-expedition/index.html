@@ -36,7 +36,9 @@
   <div class="layout">
     <section class="chart" aria-label="Travel around Phantom district">
       <div class="map">
-        <canvas width="2400" height="1600" id="ocean" role="img" aria-label="Ten project islands linked by thirteen bridges in Phantom district"></canvas>
+        <div role="img" aria-label="Ten project islands linked by thirteen bridges in Phantom district">
+          <canvas width="2400" height="1600" id="ocean"></canvas>
+        </div>
         <div id="sites" role="group" aria-label="Fast travel to a project"></div>
       </div>
       <nav aria-label="Walk one bridge or fast travel">
@@ -45,7 +47,9 @@
       </nav>
     </section>
     <section class="card" id="station" tabindex="-1" aria-labelledby="name">
-      <canvas width="680" height="332" id="portrait" role="img" aria-labelledby="place"></canvas>
+      <div role="img" aria-labelledby="place">
+        <canvas width="680" height="332" id="portrait"></canvas>
+      </div>
       <div class="detail">
         <div class="eyebrow" id="place">05 / Engine House · Home</div>
         <h2 id="name">Phantom</h2>
@@ -87,7 +91,9 @@
 </dialog>
 <dialog id="record" aria-labelledby="recordTitle">
   <div class="dialog-head"><h2 id="recordTitle">Project receipt</h2><button>Close</button></div>
-  <canvas width="680" height="332" id="closeup" role="img" aria-labelledby="subject"></canvas>
+  <div role="img" aria-labelledby="subject">
+    <canvas width="680" height="332" id="closeup"></canvas>
+  </div>
   <h3 id="subject">Project snapshot</h3>
   <p id="description"></p>
   <p id="revision"></p>

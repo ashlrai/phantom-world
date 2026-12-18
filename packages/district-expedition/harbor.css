@@ -125,7 +125,7 @@ dialog a { margin-bottom:.6rem; color:var(--mint) }
   .progress { font-size:.79rem }
   .layout { display:block }
   .card { margin-top:10px }
-  #portrait { display:none }
+  #station > [role="img"] { display:none }
   #job { min-height:0; margin:.4rem 0 .7rem }
   #match,#lit { padding-top:.6rem }
   .detail button { margin-top:.45rem }
@@ -148,4 +148,4 @@ dialog a { margin-bottom:.6rem; color:var(--mint) }
 #guide label { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; color:var(--mint) }
 #keys { width:22px; height:22px; accent-color:var(--mint) }
 #closeup { max-width:340px; margin:.7rem auto; border-radius:12px }
-@media (max-height:745px) { #closeup { display:none } }
+@media (max-height:745px) { #record > [role="img"] { display:none } }

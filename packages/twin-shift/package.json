@@ -1,0 +1,16 @@
+{
+  "name": "@phantom-world/twin-shift",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node play.mjs",
+    "solo": "node play.mjs --solo",
+    "build": "node build.mjs > Twin-Shift.html",
+    "test": "node --test test/shift.test.mjs",
+    "test:browser": "node test/browser.mjs"
+  }
+}

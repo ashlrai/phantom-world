@@ -36,7 +36,7 @@
   <div class="layout">
     <section class="chart" aria-label="Travel around Phantom district">
       <div class="map">
-        <canvas width="2400" height="1600" aria-hidden="true" id="ocean"></canvas>
+        <canvas width="2400" height="1600" id="ocean" role="img" aria-label="Ten project islands linked by thirteen bridges in Phantom district"></canvas>
         <div id="sites" role="group" aria-label="Fast travel to a project"></div>
       </div>
       <nav aria-label="Walk one bridge or fast travel">
@@ -45,10 +45,10 @@
       </nav>
     </section>
     <section class="card" id="station" tabindex="-1" aria-labelledby="name">
-      <canvas width="680" height="332" id="portrait" aria-hidden="true"></canvas>
+      <canvas width="680" height="332" id="portrait" role="img" aria-labelledby="place"></canvas>
       <div class="detail">
-        <div class="eyebrow" id="place"></div>
-        <h2 id="name"></h2>
+        <div class="eyebrow" id="place">05 / Engine House · Home</div>
+        <h2 id="name">Phantom</h2>
         <p id="job"></p>
         <div id="match">
           <h3>Which job belongs here?</h3>
@@ -57,7 +57,7 @@
           <p id="retry" hidden>Try again. The project description gives a clue.</p>
         </div>
         <div id="lit" hidden>
-          <h3 id="thanks"></h3>
+          <h3 id="thanks">Lantern lit</h3>
           <button id="next"></button>
         </div>
         <button id="receipt">Project receipt <kbd>R</kbd></button>
@@ -87,8 +87,8 @@
 </dialog>
 <dialog id="record" aria-labelledby="recordTitle">
   <div class="dialog-head"><h2 id="recordTitle">Project receipt</h2><button>Close</button></div>
-  <canvas width="680" height="332" id="closeup" aria-hidden="true"></canvas>
-  <h3 id="subject"></h3>
+  <canvas width="680" height="332" id="closeup" role="img" aria-labelledby="subject"></canvas>
+  <h3 id="subject">Project snapshot</h3>
   <p id="description"></p>
   <p id="revision"></p>
   <a id="readme" target="_blank" rel="noopener noreferrer">Read pinned README <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="M2 14 14 2M4 2h10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>

@@ -58,6 +58,8 @@ async function layout(page) {
 
 async function receipt(page,id) {
   const source=game.source(id);
+  const site=game.sites[id];
+  assert.equal(await page.getByRole('img',{name:site.name+' · '+site.place, exact:true}).count(),1);
   assert.equal(await page.locator('#source').getAttribute('href'),source.repository);
   assert.equal(await page.locator('#readme').getAttribute('href'),source.pinned);
   assert.equal(await page.locator('#history').isVisible(),id===0);
@@ -77,6 +79,8 @@ async function keyboard(browser) {
   const press=key=>page.keyboard.press(key);
   const text=id=>page.locator('#'+id).innerText();
   await layout(page);
+  assert.equal(await page.getByRole('img',{name:/Ten project islands/}).count(),1);
+  assert.equal(await page.getByRole('img',{name:/Engine House/}).count(),1);
   await shot(page,'Harbor-Lights');
   await press('r');
   await shot(page,'Project-Receipt');

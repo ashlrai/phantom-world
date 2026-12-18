@@ -13,7 +13,7 @@ function official(name,blob) {
   return 'data:image/svg+xml;base64,'+data.toString('base64');
 }
 const style=read('style.css');
-const script=read('route.cjs')+'\n;\n'+read('play.js');
+const script=['route.cjs','trials.cjs','play.js'].map(read).join('\n;\n');
 const art=scene();
 const license=read('LICENSE')+'\n'+read('sample/LICENSE');
 if(script.toLowerCase().includes('</script') || style.toLowerCase().includes('</style') ||

@@ -23,7 +23,7 @@ async function layout(page) {
 }
 async function play(browser,width,touch,reduced) {
   const errors=[],requests=[];
-  const context=await browser.newContext({offline:true,hasTouch:touch,viewport:{width,height:width===320?568:880},
+  const context=await browser.newContext({offline:true,hasTouch:touch,viewport:{width,height:width===320?568:900},
     reducedMotion:reduced?'reduce':'no-preference'});
   const page=await context.newPage();
   page.setDefaultTimeout(3500);
@@ -36,13 +36,13 @@ async function play(browser,width,touch,reduced) {
   });
   const find=s=>page.locator(s);
   const read=s=>find(s).textContent();
-  const button=a=>find('[data-act="'+a+'"]');
+  const button=a=>find('[data-act="'+a+'"]:visible');
   const focus=async s=>assert.equal(await find(s).evaluate(e=>e===document.activeElement),true,s);
   async function act(action) {
     const element=action==='details'?find('#sources summary'):
       action==='receipt'?find('#receiptTitle'):button(action);
-    if(touch) return element.tap();
-    for(let i=0;i<20;i++) {
+    if(touch) return element.tap({timeout:2000});
+    for(let i=0;i<36;i++) {
       if(await element.evaluate(e=>e===document.activeElement)){
         assert.ok(await element.evaluate(e=>e.matches(':focus-visible')));
         return page.keyboard.press(action==='join'?'Space':'Enter');
@@ -53,7 +53,7 @@ async function play(browser,width,touch,reduced) {
   }
   async function proof(name) {
     if(process.argv.includes('--proof') && reduced)
-      await page.screenshot({path:'Lantern-Hill-'+width+'-'+name+'.png',fullPage:true});
+      await page.screenshot({path:'Upgrade-Trials-'+width+'-'+name+'.png',fullPage:true});
   }
   try {
     await page.goto(url);
@@ -71,9 +71,15 @@ async function play(browser,width,touch,reduced) {
       const rect=await button(a).boundingBox();
       assert.ok(rect.y+rect.height<=page.viewportSize().height,a+' outside opening viewport at '+(rect.y+rect.height));
     }
+    await act('visit2');
+    assert.equal(await read('#landmarkTitle'),'Star Observatory');
+    await act('resume');
     await act('rewrite');
-    assert.match(await read('#studioNote'),/order/);
+    assert.match(await read('#studioNote'),/crew/);
     await act('source');
+    await act('speed');
+    assert.match(await read('#ledgerNote'),/16 ticks/);
+    await act('reprints');
     await focus('#forge h2');
     assert.equal(await find('#car').evaluate(e=>getComputedStyle(e).transitionDuration),reduced?'0s':'0.8s');
     if(reduced) assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
@@ -92,8 +98,56 @@ async function play(browser,width,touch,reduced) {
     assert.ok(await button('carry').isHidden());
     await act('trim');
     await act('test');
-    await proof('Forge');
     await act('carry');
+    await proof('Plates');
+    await act(touch?'quick':'wide');
+    await layout(page);
+    await proof('Trial');
+    assert.equal(await find('#pairs button').count(),0);
+    await act('seal');
+    await act('pin0');
+    await act('pin2');
+    await act('trace');
+    assert.match(await read('#nightNote'),/identical/);
+    await act('pin1');
+    await act('pin4');
+    await layout(page);
+    await proof('Fog');
+    await act('trace');
+    assert.match(await read('#sortTitle'),/Lifeboats/);
+    assert.equal(await find('#orders em').first().textContent(),touch?'Swift':'Atlas');
+    await act('cross');
+    assert.match(await read('#sortNote'),touch?/Clipped/:/ticks/);
+    await act('loadQuick');
+    await act('route2');
+    await act('visit1');
+    await act('resume');
+    assert.match(await read('#capacity'),/7 \/ 8/);
+    await act('route5');
+    await layout(page);
+    await proof('Drill');
+    await act('cross');
+    assert.match(await read('#sortTitle'),/Bell tower/);
+    await act('loadQuick');
+    await act('route0');
+    await act('route2');
+    await act('cross');
+    assert.match(await read('#sortTitle'),/Mail train/);
+    await act('loadQuick');
+    await act('route5');
+    await act('cross');
+    await layout(page);
+    await proof('Rule');
+    if(touch) {
+      await act('ruleraw');
+      assert.match(await read('#auditSummary'),/10 ticks/);
+      await act('revise');
+    }
+    await act('rulefit');
+    assert.match(await read('#auditLabel'),touch?/replay/:/first attempt/);
+    await layout(page);
+    await proof('Audit');
+    await act('inspect');
     await focus('#tower h2');
     assert.equal(await read('#probe'),'caf');
     await act('receipt');
@@ -105,21 +159,17 @@ async function play(browser,width,touch,reduced) {
     ]);
     await act('claim');
     assert.match(await read('#towerNote'),/dropped/);
-    await layout(page);
-    await act('forge');
-    assert.equal(await find('#changes tr').count(),0);
-    await act('carry');
-    await act('receipt');
-    await proof('Observatory');
     await act('return');
     await focus('#home h2');
     assert.equal(await read('#score'),'1/3 → 3/3 passed');
     assert.equal(await read('#sign'),'ship-it');
-    assert.equal(await read('#stops [aria-current]'),'✓ Studio');
+    assert.equal(await read('#stops [aria-current]'),'Studio');
+    assert.match(await read('#results'),/46 ticks recovered/);
+    if(reduced) assert.equal(await find('#launch').evaluate(e=>getComputedStyle(e).opacity),'1');
     await layout(page);
+    await proof('Delivered');
     await act('receipt');
     assert.equal(await find('#home #changes tr').count(),3);
-    await proof('Delivered');
     await act('select');
     const selection=await find('#brief').evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd));
     assert.match(selection,/npm run verify/);
@@ -135,6 +185,7 @@ async function play(browser,width,touch,reduced) {
     assert.equal(await read('#sign'),'--ship-it--');
     await layout(page);
     await act('source');
+    await act('reprints');
     await layout(page);
     await act('studio');
     for(const size of [320,390,540,768,960,1024,1366]) {
@@ -145,7 +196,7 @@ async function play(browser,width,touch,reduced) {
     assert.deepEqual(requests,[url]);
     assert.deepEqual(errors,[]);
     console.log(width,touch?'touch':'keyboard',reduced?'reduced':'ordinary',
-      'full route, checks, invalidation, report selection, sources, restart, forced colors, 2× text, no unexpected requests');
+      '11 legs, collision, 3 loads, audit, receipt, restart, forced colors, 2× text, no unexpected requests');
   } finally {await context.close();}
 }
 (async()=>{

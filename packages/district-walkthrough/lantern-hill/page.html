@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-{{JS}}'; style-src 'sha256-{{CSS}}'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
-<title>Lantern Hill · Phantom World</title>
+<title>Upgrade Trials · Lantern Hill · Phantom World</title>
 <link rel="icon" href="data:,">
 <style>{{style}}</style>
 </head>
@@ -14,10 +14,10 @@
 <main>
 <header>
   <div class="brand"><img src="{{world}}" alt="" width="36" height="36">Phantom World</div>
-  <span class="tag">Offline walk</span>
+  <span class="tag">Offline trials</span>
 </header>
 <div class="title">
-  <div><small>Phantom district &nbsp; / &nbsp; Walk 01</small><h1>Lantern Hill</h1></div>
+  <div><small>Lantern Hill · Phantom district</small><h1>Upgrade Trials</h1></div>
   <a class="project" aria-label="Phantom Workbench project on GitHub" href="https://github.com/ashlrai/phantom" target="_blank" rel="noopener noreferrer">
     <img src="{{phantom}}" alt="" width="40" height="40"><span>Phantom Workbench<em><span>Project on </span>GitHub</em></span>
   </a>
@@ -26,32 +26,60 @@
 <div class="walk" data-stage="0" id="walk">
   <figure>
     {{art}}
-    <ol id="stops" aria-label="Railway stops">
-      <li aria-current="step"><b>1</b> Studio</li>
-      <li><b>2</b> Forge</li>
-      <li><b>3</b> Observatory</li>
-    </ol>
+    <nav id="stops" aria-label="Visit landmarks">
+      <button data-act="visit0">Studio</button>
+      <button data-act="visit1">Forge</button>
+      <button data-act="visit2">Observatory</button>
+    </nav>
+    <div id="journey"><small id="milestone"></small><span id="objective"></span></div>
+    <details id="book"><summary>Field guide · How to play</summary>
+      <p>A night on Lantern Hill takes about 10–15 minutes to explore. No timer runs. Use the map stops for clues or follow the highlighted task.</p>
+      <ol>
+        <li>Trace the delay at the glass Studio. Keep the original three checks.</li>
+        <li>Tune the press at the Forge, then back a competitor.</li>
+        <li>At the Observatory, find the collision on unseen orders.</li>
+        <li>Route three practice loads, then choose a rule for the final audit.</li>
+        <li>Return with a report and light the second ferry.</li>
+      </ol>
+      <p>Only the three code examples come from a public Phantom snapshot. All orders outside those examples, timing costs, plates, deadlines and travel are synthetic. No deployment or repository operation occurs.</p>
+    </details>
   </figure>
   <article>
+    <section id="landmark" hidden>
+      <small>Field visit · Your work is saved in this tab</small>
+      <h2 tabindex="-1" id="landmarkTitle"></h2>
+      <p id="clue"></p><div class="ticket" id="fieldData"></div>
+      <button data-act="resume" class="gold">Resume the trial →</button>
+    </section>
     <section id="studio">
-      <small>01 &nbsp; Studio · Local exercise</small>
-      <h2 tabindex="-1">Fix the ferry sign</h2>
-      <p>The press added extra dashes.</p>
+      <small>Studio · Local exercise</small>
+      <h2 tabindex="-1">Save the night ferry</h2>
+      <p>Wrong signs are holding up the boat.</p>
       <div class="ticket">
         <small>Print order &nbsp; / &nbsp; 07</small>
         <dl><dt>Title</dt><dd>“  Ship it  ”</dd><dt>Printed</dt><dd class="bad">--ship-it--</dd><dt>Needed</dt><dd>ship-it</dd></dl>
       </div>
       <p class="ask">What should the crew do?</p>
       <div class="decision">
-        <button data-act="source" class="gold">Fix it at the Forge →</button>
-        <button data-act="rewrite">Accept the misprint</button>
+        <button data-act="source" class="gold">Trace the delay →</button>
+        <button data-act="rewrite">Keep printing</button>
       </div>
       <p id="studioNote" class="note" role="status"></p>
     </section>
+    <section hidden id="ledger">
+      <small>Studio · Synthetic time study</small>
+      <h2 tabindex="-1">Where did the tide go?</h2>
+      <p>Six signs, one press. Four failed inspection on the Sunset route. Which task cost the most time?</p>
+      <div class="ticket"><small>Incumbent · Sunset</small><div id="clock"></div></div>
+      <p>Each original print costs 2 ticks. A mismatch adds 4 ticks for manual correction. Only first prints count toward accuracy.</p>
+      <button data-act="speed">Speed up the first prints</button>
+      <button data-act="reprints">Cut rework at the Forge →</button>
+      <p class="note" id="ledgerNote" role="status"></p>
+    </section>
     <section hidden id="forge">
-      <small>02 &nbsp; Forge · The repair</small>
+      <small>Forge · Public examples</small>
       <h2 tabindex="-1">Tune the press</h2>
-      <p>Choose tools to turn each title into a short web address. Run the checks before riding to the Observatory.</p>
+      <p>Repair the lettering before fitting a new plate. Match all three examples from Phantom’s public sample.</p>
       <div class="tools">
         <button data-act="trim" aria-pressed="false">Trim edge dashes</button>
         <button data-act="join" aria-pressed="false">Merge repeated dashes</button>
@@ -62,12 +90,68 @@
         <tbody id="rows"></tbody>
       </table>
       <button class="gold" data-act="test">Run three checks</button>
-      <button hidden class="gold" data-act="carry">Ride to the observatory →</button>
+      <button hidden class="gold" data-act="carry">Compare two upgrades →</button>
       <p id="forgeNote" class="note" role="status"></p>
       <button class="plain" data-act="studio">← Back to studio</button>
     </section>
+    <section hidden id="predict">
+      <small>Forge · Synthetic engineering trial</small>
+      <h2 tabindex="-1">Back a plate</h2>
+      <p>Your repair passes all three public examples. Which plate should carry it through the fog? Both will run side by side.</p>
+      <div class="ticket"><small>The trial rules</small><p>All six signs must match on the first print within 12 ticks. The incumbent takes 2 ticks per sign. Every miss costs another 4 on any press.</p></div>
+      <button data-act="quick"><strong>Swift · 1 tick</strong>Print only the first 12 characters.</button>
+      <button data-act="wide"><strong>Atlas · 2 ticks</strong>Print the full address, however long.</button>
+      <button data-act="forge" class="plain">← Retune the tools</button>
+    </section>
+    <section hidden id="day">
+      <small>Forge · Equal conditions</small>
+      <h2 tabindex="-1">The Sunset trial</h2>
+      <p id="nominee"></p>
+      <div id="dayBoard"></div>
+      <p>Identical orders, sequence and mismatch costs. Ticks are fictional units. The fastest plate wins only if every sign matches.</p>
+      <button class="gold" data-act="seal">Open the held-out fog route →</button>
+    </section>
+    <section hidden id="night">
+      <small>Observatory · Held-out synthetic route</small>
+      <h2 tabindex="-1">Two piers, one sign</h2>
+      <p id="verdict"></p>
+      <div id="nightBoard"></div>
+      <p class="ask">Select the two orders that Swift made identical. A third choice replaces the oldest.</p>
+      <div id="pairs"></div>
+      <button data-act="trace" class="gold">Trace the fault →</button>
+      <p id="nightNote" role="status" class="note"></p>
+    </section>
+    <section hidden id="sort">
+      <small id="wave"></small>
+      <h2 id="sortTitle" tabindex="-1"></h2>
+      <p id="sortHint"></p>
+      <div class="tools">
+        <button data-act="loadQuick">Load all Swift</button>
+        <button data-act="loadWide">Load all Atlas</button>
+      </div>
+      <p id="capacity"></p><div id="loadMeter" class="meter"><i></i></div>
+      <div id="orders"></div>
+      <button class="gold" data-act="cross">Test this load</button>
+      <p id="sortNote" role="status" class="note"></p>
+    </section>
+    <section hidden id="rule">
+      <small>Forge · Build a routing rule</small>
+      <h2 tabindex="-1">One rule for every tide</h2>
+      <p id="challenge"></p>
+      <div class="ticket" id="lessons"></div>
+      <p class="ask">Which rule will steer the press? Swift fits 12 characters. Atlas fits every address.</p>
+      <div id="rules"></div>
+    </section>
+    <section hidden id="audit">
+      <small id="auditLabel"></small>
+      <h2 tabindex="-1" id="auditTitle"></h2>
+      <p id="auditSummary"></p>
+      <div id="auditBoard"></div>
+      <button class="gold" data-act="inspect">Review what remains unknown →</button>
+      <button data-act="revise">Return to the Forge</button>
+    </section>
     <section hidden id="tower">
-      <small>03 &nbsp; Observatory · The review</small>
+      <small>Observatory · Last check</small>
       <h2 tabindex="-1">Look beyond the tests</h2>
       <p>Review the results, then try a name outside the three checks.</p>
       <details id="receipt">
@@ -90,26 +174,26 @@
     </section>
     <section hidden id="home">
       <small>Home &nbsp; / &nbsp; Studio · Delivered</small>
-      <h2 tabindex="-1">The ferry is lit</h2>
-      <p>You delivered <code>ship-it</code>. Trimming the ends fixed the sign. Merging repeated dashes fixed the punctuation in “Hello, World!”</p>
+      <h2 tabindex="-1">Two ferries at dawn</h2>
+      <p>Your local repair lit the railway and opened a second ferry berth.</p>
       <div class="ticket">
         <small>Local report · Same three checks</small>
         <h3 id="score"></h3><p>“Café” became “caf”. Ask how accented letters should work before extending the fix.</p>
       </div>
-      <div id="reviewCopy"></div>
+      <div id="reviewCopy"></div><div id="results"></div>
       <h3>Try this with your agent</h3>
       <p>In a disposable local copy of Phantom’s <a href="{{root}}examples/first-verified-change/README.md" target="_blank" rel="noopener noreferrer">practice folder</a>, give your agent this brief. Review the diff yourself.</p>
       <label for="brief">Agent brief</label>
       <textarea readonly id="brief" rows="6">Work only in examples/first-verified-change. Run npm test first. Fix only src/slugify.js. Leave tests unchanged. Run npm run verify, show the diff and explain the result for Café. Stop for my review. Do not commit, push or publish.</textarea>
       <button class="gold" data-act="select">Select brief to copy</button>
       <p class="note" id="homeNote" role="status"></p>
-      <button class="plain" data-act="restart">Walk again</button>
+      <button class="plain" data-act="restart">Start a new expedition</button>
     </section>
   </article>
 </div>
 <details id="sources">
   <summary>Sources &amp; contribution guide</summary>
-  <p>Phantom brings coding agents and their work into a single place for review. This fictional walk uses three real examples from its training project. The café is an extra local probe. No agent, repository or approval system is connected.</p>
+  <p>Phantom brings coding agents and their work into a single place for review. This fictional walk uses three real examples from its training project. All ferry orders, timings, scoreboards and the café probe are synthetic. No agent, repository or approval system is connected.</p>
   <p><code>ashlrai/phantom · {{pin}}</code></p>
   <div class="links">
     <a href="{{root}}README.md">Workbench overview</a>

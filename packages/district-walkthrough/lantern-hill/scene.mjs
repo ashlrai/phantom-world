@@ -47,7 +47,9 @@ export function scene() {
   <path id="track" d="M-20 416L174 408 495 346 816 264 1020 248" fill="none"/>
   <g id="lamp"><path d="M0 0V-51" stroke="#13273d" stroke-width="6"/><circle cy="-50" r="25" fill="url(#glow)"/><rect x="-5" y="-56" width="10" height="15" rx="3" fill="#ffeb9b" stroke="#56384a" stroke-width="2"/><path d="M-9 -56H9L0 -65Z" fill="#182940"/></g>
 </defs>
-<path fill="url(#sky)" d="M0 0H1000V490H0Z"/>
+<radialGradient id="sunrise"><stop stop-color="#ffc572"/><stop offset="1" stop-color="#ef8c76" stop-opacity="0"/></radialGradient>
+<path fill="url(#sky)"  d="M0 0H1000V490H0Z"/>
+<ellipse id="dawn" cx="430" cy="268" rx="680" ry="350" fill="url(#sunrise)"/>
 ${sky}
 <circle cx="164" cy="98" r="123" fill="url(#glow)" opacity=".53"/>
 <circle cx="164" cy="98" r="48" fill="#ffecbf"/>
@@ -70,8 +72,18 @@ ${[[14,448],[189,444],[413,428],[773,389],[881,389]].map(([x,y])=>`<g transform=
 <path d="M-12 -3h24" stroke="#ffc978" stroke-width="4" stroke-dasharray="5 4"/>
 <path d="M-12 4h24" stroke="#d17d52" stroke-width="4" stroke-dasharray="5 4"/>
 </g>`).join('')}
+<g id="survey">
+  <path d="M683 42L390 0H590L683 51Z" fill="#90f6f2" opacity=".13"/>
+  <path d="M393 28L456 51 503 21 557 43" fill="none" stroke="#89eada" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <g fill="#baeffa"><circle cx="393" cy="28" r="4"/><circle cx="456" cy="51" r="4"/><circle cx="503" cy="21" r="4"/><circle cx="557" cy="43" r="4"/></g>
+</g>
+<g id="hot">
+  <circle cx="453" cy="175" r="110" fill="url(#glow)" opacity=".53"/>
+  ${draw(34,i=>`<path stroke="${i%2?'#ffe384':'#f9865b'}" stroke-width="2.5" d="M${382+i*37%148} ${44+i*51%122}l5 -7"/>`)}
+</g>
+<path id="glassGlow" d="M65 355l9-70 63-5 96 69Z" fill="#85ffe4" opacity=".39"/>
 <!-- Studio with a sawtooth roof, a press and a glazed drafting room -->
-<g transform="translate(157 364)" stroke="#142439" stroke-width="4" stroke-linejoin="round">
+<g id="glassHouse" transform="translate(157 364)" stroke="#142439" stroke-width="4" stroke-linejoin="round">
   <path fill="#24516a" d="M-95 0V-91l44 -33v33l44 -33v33l44 -33v124Z"/>
   <path fill="#a8e6db" d="M-94 -89l40 -31v31Zm44 0 40 -31v31Z"/>
   <path fill="url(#glass)" d="M-83 -76h77v65h-77Z"/>
@@ -88,7 +100,7 @@ ${[[14,448],[189,444],[413,428],[773,389],[881,389]].map(([x,y])=>`<g transform=
   <path d="M-94 0h181" stroke="#e89862" stroke-width="6"/>
 </g>
 <!-- The Forge -->
-<g transform="translate(494 301)" stroke="#281f37" stroke-width="4" stroke-linejoin="round">
+<g id="kiln" transform="translate(494 301)" stroke="#281f37" stroke-width="4" stroke-linejoin="round">
   ${draw(2,i=>`<g transform="translate(${-61+i*55} ${i*-30})">
   <path d="M-20 -50l7 -107h26l7 107Z" fill="url(#brick)"/>
   <path d="M-15 -133h30m-30 17h30" stroke="#fac082" stroke-width="7"/>
@@ -110,7 +122,7 @@ ${[[14,448],[189,444],[413,428],[773,389],[881,389]].map(([x,y])=>`<g transform=
   ${draw(16,i=>`<circle fill="#ffd186" stroke="none" cx="${i*29%99-65}" cy="-${165+i*11%87}" r="${1+i%2}"/>`)}
 </g>
 <!-- Observatory -->
-<g transform="translate(822 221)" stroke="#15253d" stroke-width="4" stroke-linejoin="round">
+<g id="scope" transform="translate(822 221)" stroke="#15253d" stroke-width="4" stroke-linejoin="round">
   <path fill="#dba579" d="M-78 0v-70h156V0Z"/>
   <path fill="url(#tile)" d="M-83 -71a83 83 0 0 1 166 0Z"/>
   <path fill="none" d="M-47 -72q0 -82 47 -82t47 82M0 -154v82" opacity=".56"/>
@@ -130,6 +142,12 @@ ${trestle(331,378,107)}${trestle(655,304,171)}${trestle(942,254,217)}
 <use href="#track" stroke="#efc189" stroke-width="3" transform="translate(0 -6)"/>
 <path id="trail" d="M174 408L495 346 816 264" stroke="#7af3d6" stroke-width="5" fill="none" pathLength="2"/>
 ${[[118,412],[436,358],[879,258]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><use href="#lamp"/><circle cy="24" r="18" stroke="#ffd594" stroke-width="2" fill="#17263b"/><text fill="#ffe2a4" text-anchor="middle" y="32" font-family="monospace" font-size="23" font-weight="bold">${i+1}</text></g>`).join('')}
+<g id="railGlow">
+  <use href="#track" stroke="#ffe29c" stroke-width="7" stroke-dasharray="5 17" transform="translate(0 11)"/>
+  <g stroke="#e8a85a" stroke-width="2">
+    ${draw(9,i=>`<path d="M${282+i*46} ${380-i*9}l10 23 10 -27Z" fill="${['#ff9272','#81ebd8','#ffdb8d'][i%3]}"/>`)}
+  </g>
+</g>
 <g id="car"><g transform="translate(0 -24)" stroke="#142339" stroke-width="4">
   <rect x="-30" y="-26" width="60" height="38" rx="7" fill="#ffa745"/>
   <path d="M-34 -25h68l-6 -9h-56Z" fill="#b34231"/>
@@ -151,6 +169,25 @@ ${[[118,412],[436,358],[879,258]].map(([x,y],i)=>`<g transform="translate(${x} $
   <g id="lights" stroke="none">${draw(10,i=>`<circle cx="${-119+i*26}" cy="15" r="4" fill="#fff0a0"/>`)}</g>
 </g>
 <g fill="none" stroke="#91d4cf" stroke-width="3"><path d="M375 577h48m-15 10h116m128-8h109m-63 12h44M282 544h61"/></g>
+<g transform="translate(51 531)">
+  <path d="M-41 4H247" stroke="#13233d" stroke-width="9"/>
+  ${draw(3,i=>`<g transform="translate(${i*84} 0)">
+    <path d="M0 24V-25M-15 26h31" stroke="#15283f" stroke-width="8"/>
+    <path d="M-8 -37H8V-18H-8Z" fill="#18374c" stroke="#dca45d" stroke-width="3"/>
+    <g class="lamp${i}"><circle cy="-29" r="42" fill="url(#glow)"/><circle cy="-28" r="7" fill="#ffec94"/></g>
+  </g>`)}
+</g>
+<g id="launch" transform="translate(200 558) scale(.83)" stroke="#10223a" stroke-width="5" stroke-linejoin="round">
+  <path d="M-132 -8H130L102 26H-88Z" fill="#3ba999"/>
+  <path d="M-110 7H119" stroke="#ffe795"/>
+  <rect x="-67" y="-73" width="30" height="47" fill="#d25836"/>
+  <path d="M-68 -60h33" stroke="#ffd690" stroke-width="6"/>
+  <path d="M-92 -10v-35H63v35" fill="#fce5a5"/>
+  <path d="M-98 -47H68" stroke="#14293e" stroke-width="9"/>
+  ${draw(6,i=>`<rect x="${-83+i*24}" y="-36" width="14" height="18" rx="4" fill="#6acfc5" stroke-width="3"/>`)}
+  <path d="M84 -10v-95M87 -99l47 10 -47 15Z" fill="#ffd577"/>
+  <path d="M-184 31h228m-150 10h124" stroke="#9adfd8" stroke-width="3"/>
+</g>
 <g id="finish">${[[302,154],[592,101],[924,71]].map(([x,y])=>`<g transform="translate(${x} ${y})">${draw(12,i=>`<path transform="rotate(${i*30})" d="M0 13v${i%2?18:29}" stroke="${i%2?'#ffe6b0':'#7df6cf'}" stroke-width="3"/>`)}<use href="#star"/></g>`).join('')}</g>
 </svg>`;
 }

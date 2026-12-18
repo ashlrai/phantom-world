@@ -112,3 +112,87 @@ test('Only a checked repair produces a report and every comparison uses the same
   assert.equal(Hill.receipt(route([...walk,'return','restart'])),null);
   assert.equal(Hill.receipt(route([...walk,'forge','trim','carry'])),null);
 });
+import Trials from './trials.cjs';
+const {change,run,proof,charts,rules,drills}=Trials;
+function walk(actions,start=Trials.initial()) {
+  return actions.reduce((state,action)=>Array.isArray(action)?change(state,...action):change(state,action),start);
+}
+const kit=['source','reprints','join','trim','test','carry'];
+const collision=['seal',['pin',1],['pin',4],'trace'];
+const plans=[
+  ['load','quick'],['switch',2],['switch',5],'cross',
+  ['load','quick'],['switch',0],['switch',2],'cross',
+  ['load','quick'],['switch',5],'cross'
+];
+test('Equal workload, order and mismatch costs on every race',()=>{
+  for(const key of Object.keys(charts)) {
+    for(const mode of ['old',...rules]) {
+      const result=run(key,mode);
+      assert.deepEqual(result.rows.map(r=>[r.input,r.want]),charts[key].orders);
+      assert.equal(result.cost,result.printing+4*(result.rows.length-result.passed));
+      assert.equal(result.ok,result.rework===0 && (!charts[key].limit || result.cost<=charts[key].limit));
+      assert.deepEqual(result,run(key,mode));
+      assert.ok(Object.isFrozen(result.rows[0]));
+    }
+  }
+  assert.equal(run('day','old').printing,12);
+  assert.equal(run('day','old').rework,16);
+  assert.deepEqual(charts.public.orders,Hill.examples);
+  assert.throws(()=>run('day','manual',new Array(6)));
+  assert.throws(()=>run('night','grant'));
+  assert.throws(()=>run('other','wide'));
+});
+test('Speed is tempting on known signs, but the unseen piers collide',()=>{
+  assert.equal(run('day','quick').cost,6);
+  assert.equal(run('day','wide').cost,12);
+  assert.ok(run('day','quick').ok);
+  assert.ok(!run('night','quick').ok);
+  assert.equal(run('night','quick').passed,4);
+  assert.ok(run('night','wide').ok);
+  assert.ok(Trials.collides([1,4]));
+  assert.ok(!Trials.collides([1,1]));
+  const all=new Set();
+  for(const group of Object.values(charts)) for(const [title] of group.orders) {
+    if(group===charts.night || group===charts.dawn) assert.ok(!all.has(title));
+    all.add(title);
+  }
+  assert.equal(proof('raw').won,false);
+  assert.equal(run('dawn','raw').cost,10);
+  assert.equal(run('dawn','fit').cost,8);
+  assert.deepEqual(rules.filter(mode=>proof(mode).won),['fit']);
+});
+test('All 192 drill layouts agree with quality and tide limits',()=>{
+  const solutions=drills.map(key=>{
+    let count=0;
+    for(let i=0;i<64;i++){
+      const plan=Array.from({length:6},(_,slot)=>i&(1<<slot)?'wide':'quick');
+      const result=run(key,'manual',plan);
+      assert.equal(result.ok,result.passed===6 && result.printing<=charts[key].limit);
+      if(result.ok) count++;
+    }
+    return count;
+  });
+  assert.deepEqual(solutions,[1,5,1]);
+});
+test('Both nominations can recover. Invalid guesses, partial loads and an over-budget rule cannot finish',()=>{
+  for(const pick of ['quick','wide']) {
+    const day=walk([...kit,pick]);
+    assert.equal(day.phase,'day');
+    const missed=walk(['seal',['pin',4],['pin',3],'trace'],day);
+    assert.equal(missed.phase,'night');
+    const station=walk(collision,day);
+    assert.equal(station.phase,'sort');
+    assert.deepEqual(station.plan,Array(6).fill(pick));
+    for(const action of ['cross','seal','inspect','return','approve','join','deploy','restart'])
+      assert.equal(change(station,action),station);
+    const prepared=walk(plans,station);
+    assert.equal(prepared.phase,'rule');
+    assert.equal(prepared.logs.length,3);
+    const failure=walk([['choose','raw'],'inspect','return'],prepared);
+    assert.equal(failure.phase,'audit');
+    const replay=walk(['revise',['choose','fit']],failure);
+    assert.equal(replay.attempts,2);
+    assert.equal(replay.rule,'fit');
+    assert.equal(change(replay,'return'),replay);
+  }
+});

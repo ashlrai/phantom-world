@@ -53,14 +53,18 @@ test('signal uses the matching recorded cut, keeps the rail closed on unknown an
     const cut = frame(fixture, signalCuts[index]);
     assert.equal(cut.rows.length, receipts);
     assert.equal(cut.rows.some(row => row.label === 'PR merged'), index === 2);
-    assert.equal(chooseSignal(fixture, index, 'clear').cleared, index === 2);
+    const clear = chooseSignal(fixture, index, 'clear');
+    assert.equal(clear.cleared, index === 2);
+    assert.equal(clear.feedback, index === 2 ? 'clear' : 'blocked');
     assert.equal(chooseSignal(fixture, index, 'hold').index, Math.min(2, index + 1));
     assert.equal(chooseSignal(fixture, index, 'hold').cleared, false);
+    assert.equal(chooseSignal(fixture, index, 'hold').feedback, 'held');
   }
   for (const failure of [null, { ...fixture, head: '' },
     { ...fixture, publication: { ...fixture.publication, head: '' } }]) {
     const result = chooseSignal(failure, 2, 'clear');
     assert.equal(result.cleared, false);
+    assert.equal(result.feedback, 'blocked');
     assert.equal(result.index, 2);
     assert.match(result.message, /cannot be verified/);
   }

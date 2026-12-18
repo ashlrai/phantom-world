@@ -46,14 +46,14 @@ export function stopAt(step) {
   return step >= 5 ? samples.at(-1).length - 1 : samples[(step + 2) * 80].length - 1.45;
 }
 
-export function track(m) {
+export function track(m, railMaterial = 0) {
   for (let l = 0; l < length; l += 0.33) {
     const { x, z, angle } = atLength(l);
     m.yaw([x, 0, z], angle, () => {
       m.box(0, 0.01, 0, 1.17, 0.06, 0.38, dark);
       m.box(0, 0.057, 0, 0.99, 0.062, 0.16, wood);
       for (const s of [-1, 1]) {
-        m.box(s * 0.33, 0.115, 0, 0.075, 0.086, 0.395, rail);
+        m.box(s * 0.33, 0.115, 0, 0.075, 0.086, 0.395, rail, railMaterial);
         m.box(s * 0.438, 0.086, 0, 0.072, 0.041, 0.078, steel);
       }
     });

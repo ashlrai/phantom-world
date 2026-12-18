@@ -13,6 +13,7 @@ const suites = [
   ['Public Phantom evidence', '../packages/public-phantom-feed/test/'],
   ['Switchyard offline QA', '../qa/switchyard/'],
   ['City layout', '../packages/city-layout/test/'],
+  ['Nightshift renderer', '../tools/switchyard/'],
   ['Switchyard feedback', '../packages/switchyard-feedback/test/'],
   ['Signal Crew assets', '../packages/phantom-avatar-kit/test/'],
   ['Avatar Workshop', '../packages/phantom-avatar-kit/duo/'],

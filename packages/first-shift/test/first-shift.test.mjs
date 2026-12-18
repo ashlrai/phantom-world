@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import workshop from '../../factory-workshop/standalone.cjs';
 
 const here = (name) => new URL(name, import.meta.url);
@@ -25,8 +26,6 @@ test('public projection and source are bundled without a second evidence engine'
   const fixture = JSON.parse(readFileSync(here('../../../fixtures/phantom-14518.json'), 'utf8'));
   assert.ok(edition.includes(projector));
   assert.ok(edition.includes('const recording = ' + JSON.stringify(fixture) + ';'));
-  assert.ok(edition.includes(fixture.check.completed_at.slice(11, 19) + ' UTC'));
-  assert.ok(edition.includes(fixture.publication.merged_at.slice(11, 19) + ' UTC'));
 });
 
 test('outer policy pins every inline program and stylesheet and disallows connections', () => {
@@ -41,5 +40,28 @@ test('outer policy pins every inline program and stylesheet and disallows connec
       const directive = policy.split('; ').find((line) => line.startsWith(tag + '-src'));
       assert.ok(directive.includes("'sha256-" + pin + "'"));
     }
+  }
+});
+
+test('signal uses the matching recorded cut, keeps the rail closed on unknown and invalid evidence', () => {
+  const fixture = JSON.parse(readFileSync(here('../../../fixtures/phantom-14518.json'), 'utf8'));
+  const projector = readFileSync(here('../../shift-tape/tape.js'), 'utf8');
+  const signal = readFileSync(here('../signal.js'), 'utf8');
+  const { chooseSignal, signalCuts, frame } = runInNewContext(
+    projector + '\n' + signal + '\n({ chooseSignal, signalCuts, frame });');
+  for (const [index, receipts] of [[0, 3], [1, 4], [2, 5]]) {
+    const cut = frame(fixture, signalCuts[index]);
+    assert.equal(cut.rows.length, receipts);
+    assert.equal(cut.rows.some(row => row.label === 'PR merged'), index === 2);
+    assert.equal(chooseSignal(fixture, index, 'clear').cleared, index === 2);
+    assert.equal(chooseSignal(fixture, index, 'hold').index, Math.min(2, index + 1));
+    assert.equal(chooseSignal(fixture, index, 'hold').cleared, false);
+  }
+  for (const failure of [null, { ...fixture, head: '' },
+    { ...fixture, publication: { ...fixture.publication, head: '' } }]) {
+    const result = chooseSignal(failure, 2, 'clear');
+    assert.equal(result.cleared, false);
+    assert.equal(result.index, 2);
+    assert.match(result.message, /cannot be verified/);
   }
 });

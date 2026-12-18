@@ -59,7 +59,14 @@ li p{font-size:12px;color:var(--muted);margin-top:3px}
 li:first-child b{color:var(--lilac)}
 li.gap,li.gap p{color:var(--gold)}
 footer{margin:18px 0;font-size:12px}
-footer button{padding:6px 10px;font-size:12px;background:transparent}
+.bookmark,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bookmark{border-top:1px solid var(--stroke);margin-top:16px;padding-top:14px;justify-content:space-between;font-size:14px}
+.bookmark>div:first-child{flex:1 1 235px}
+.bookmark p{font-size:13px;color:var(--muted)}
+.bookmark button{min-height:44px}
+#remember{color:var(--mint)}
+#feedback{flex-basis:100%;color:var(--gold)}
+#feedback:empty{margin-top:-8px}
 .sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 @media(prefers-reduced-motion:reduce){#parcel{animation:none}}
 @media(max-width:1050px){#cuts{grid-template-columns:repeat(5,1fr)}}

@@ -1,6 +1,6 @@
 import {archiveRows,archiveCuts,historicalFrame} from './historical.mjs'
 import {prepareChannel,cuts} from './rehearsal.mjs'
-import {catalog,duration,checkpoint,restore,epoch} from './evidence.mjs'
+import {catalog,duration,bookmark,readBookmark,epoch} from './evidence.mjs'
 
 const $=id=>document.getElementById(id)
 const utc=ms=>new Date(ms).toISOString().slice(11,19)
@@ -91,15 +91,10 @@ async function start(){
   const rows=archiveRows(archive)
   let historical=true, position=0, following=false, playing=false
   let replayStart=0, origin=performance.now(), replayAt=origin
-  let timer, edgeTimer, lastSaved=null, writable=true
+  let timer, edgeTimer
   let previousCut=-1, previousFrame=''
   let activeCuts=[], buttons=[]
   function edge(){return Math.min(duration,Math.floor((performance.now()-origin)/1000))}
-  function save(){
-    if(historical || !writable || lastSaved===position)return
-    try{localStorage.setItem(storageKey,checkpoint(position));lastSaved=position}
-    catch{writable=false}
-  }
   function draw(){
     const label=historical?'Historical replay':following?'Simulation':'Replay'
     $('mode').dataset.replay=String(!following)
@@ -131,7 +126,6 @@ async function start(){
       evidence(f)
       previousFrame=id
     }
-    if(!writable)$('resume').textContent='Local storage unavailable · session only'
   }
   function tick(){
     clearTimeout(timer)
@@ -140,7 +134,7 @@ async function start(){
     if(second!==position){
       position=second
       if(position===duration)playing=false
-      save();draw()
+      draw()
     }
     if(playing)timer=setTimeout(tick,Math.max(1,Math.ceil(1000-(performance.now()-(following?origin:replayAt))%1000)))
   }
@@ -148,18 +142,18 @@ async function start(){
     clearTimeout(timer)
     following=false;playing=false
     position=Math.min(duration,Math.max(0,value))
-    save();draw()
+    draw()
   }
   function toggle(){
     if(playing)return seek(position)
     if(position===duration)position=0
     following=false;playing=true;replayStart=position;replayAt=performance.now()
-    save();draw();tick()
+    draw();tick()
   }
   function follow(){
     if(historical)return
     position=edge();following=true;playing=position<duration
-    save();draw();tick()
+    draw();tick()
   }
   function choose(){
     clearTimeout(timer)
@@ -169,7 +163,12 @@ async function start(){
     previousFrame=''
     document.body.dataset.archive=String(historical)
     $('follow').hidden=historical
-    $('reset').hidden=historical
+    $('remember').hidden=historical
+    $('load').hidden=historical
+    feedback.textContent=''
+    $('bookmarkHint').textContent=historical?
+      'Clear a saved point here without switching to the simulation.':
+      'Remember one point in this browser. Resume for 24 hours. Clear to delete.'
     $('sources').open=false
     $('sources').hidden=true
     $('pins').replaceChildren()
@@ -194,28 +193,46 @@ async function start(){
       $('shortcut').textContent='Time is compressed'
       seek(0)
     }else{
-      let saved=null
-      try{saved=restore(localStorage.getItem(storageKey))}catch{writable=false}
-      lastSaved=saved
       origin=performance.now()
       edgeTimer=setInterval(()=>{
         const at=edge()
         if(!following&&!document.hidden)$('follow').textContent='Follow simulation · '+stamp(at)
         if(at===duration)clearInterval(edgeTimer)
       },1000)
-      position=saved??0;following=saved===null;playing=following
-      $('resume').textContent=saved===null?'Cold start · 72 s synthetic channel':'Resumed at '+stamp(saved)+' · local bookmark'
+      position=0;following=true;playing=true
+      $('resume').textContent='Session only · No automatic saves'
       $('legend').textContent='Illustration / Synthetic receipts'
       $('shortcut').textContent='F follows the simulated channel'
       draw();tick()
     }
   }
+  // Only these explicit actions access storage. A bookmark is one fixed cut.
+  const feedback=$('feedback')
+  $('remember').onclick=()=>{
+    if(historical)return
+    try{
+      localStorage.setItem(storageKey,bookmark(position,Date.now()))
+      feedback.textContent='Saved '+stamp(position)+' in this browser.'
+    }catch{feedback.textContent='Storage unavailable. Point not saved.'}
+  }
+  $('load').onclick=()=>{
+    if(historical)return
+    let raw
+    try{raw=localStorage.getItem(storageKey)}
+    catch{feedback.textContent='Storage unavailable. Cannot resume.';return}
+    const saved=readBookmark(raw,Date.now())
+    if(saved===null){
+      feedback.textContent=raw===null?'No saved point.':'Old, invalid or expired point. Clear it or save a new one.'
+      return
+    }
+    seek(saved)
+    feedback.textContent='Resumed at '+stamp(saved)+'.'
+  }
   $('reset').onclick=()=>{
-    try{localStorage.removeItem(storageKey);lastSaved=null}catch{writable=false}
-    clearTimeout(timer)
-    playing=false;following=false;position=0
-    $('resume').textContent='Resume point cleared · play to save again'
-    draw()
+    try{
+      localStorage.removeItem(storageKey)
+      feedback.textContent='Simulation bookmark cleared.'
+    }catch{feedback.textContent='Storage unavailable. Could not clear the bookmark.'}
   }
   $('jump').onclick=()=>{
     seek(Number($('destination').value))

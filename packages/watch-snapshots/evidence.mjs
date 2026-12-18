@@ -39,3 +39,16 @@ export function restore(value) {
   const n=Number(value.slice(9))
   return n<=duration?n:null
 }
+
+// The old automatic save was a bare checkpoint. Only a dated, explicit
+// bookmark is eligible for resume. Expiry limits use, not storage retention.
+export function bookmark(second,now) {
+  return checkpoint(second)+'|'+now
+}
+export function readBookmark(value,now) {
+  if(typeof value!=='string'||value.length>25||!Number.isSafeInteger(now))return null
+  const [point,savedAt,...extra]=value.split('|')
+  if(extra.length||!/^[1-9]\d{12}$/.test(savedAt))return null
+  const age=now-Number(savedAt)
+  return age>=0 && age<86400000 ? restore(point) : null
+}

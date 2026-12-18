@@ -41,3 +41,9 @@ The exact candidate was `41d43461d7242b1d9e868a9ac1b7e9cb8786962d`. The merge at
 ## Synthetic boundaries
 
 The fixed lantern trial uses a separate relative clock. Attempt 2 clears attempt 1 checks and review, keeps the patch and records fresh results. Artifact A9, a simulated signature check, release R3 and eligibility are separate events. Silence longer than 60 exercise seconds clears displayed states. Offline stays unknown until a labeled snapshot reaffirms the earlier history. Only D4 reports receipt by East Pier. The train, bridge and beacon illustrate the selected record and carry no authority.
+
+## Receipt identity during replay
+
+Each station update carries its own run, full candidate head, attempt, station-specific ID and source revision before playback starts. The PR number identifies the opening and merge in their separate stations. Run and attempt on these two entries describe the recording context. For the public archive, the revision is the pinned event time in milliseconds. For the rehearsal, it is the original scripted second plus one. These are local ordering keys within one station and attempt. Neither represents a provider sequence number or a live clock.
+
+Only the scripted retry changes the active attempt. It retains issue and patch history. A delayed receipt keeps its original identity. Mismatches, missing IDs, competing rows for a station, repeats and older revisions cannot update the station or refresh the sample time. Parallel stations are independent. The hold at T+80 is an explicit check with no state change. Only the matching snapshot at T+313 restores the lost branch. The reducer tests use copies of this recording. There is no external input endpoint.

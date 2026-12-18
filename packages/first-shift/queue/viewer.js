@@ -64,7 +64,7 @@ function publicSummary() {
   if (cut.loss) return ['gate', 'Archive unavailable', 'The selected receipts cannot be validated.'];
   if (seen.has('merge')) return ['merge', 'Merged. Deploy unknown.', 'The cached-build change reached master. Delivery has no matching receipt here.'];
   const event = cut.events[0];
-  if (cut.events.length > 1) return ['gate', 'Three parallel lanes', 'Two jobs were created. The self-test was skipped.'];
+  if (cut.events.length === 3) return ['gate', 'Three parallel lanes', 'Two jobs were created. The self-test was skipped.'];
   if (event.key === 'work') return ['work', 'A change arrives', 'A test needs to recognize a cached build. No issue receipt is linked here.'];
   if (event.key === 'gate' && event.state === 'Passed') return ['gate', 'Fast gate passed', 'A passing job cannot move the train. Wait for a merge on this exact revision.'];
   return [event.key, cut.label, event.why];
@@ -79,6 +79,11 @@ function rehearsalSummary() {
   }
   const event = cut.events[0];
   return [event.key, cut.label, event.why];
+}
+
+function summary() {
+  if (frame.cut.noUpdate) return ['gate', frame.cut.label, 'Prior evidence unchanged.'];
+  return frame.synthetic ? rehearsalSummary() : publicSummary();
 }
 
 function checkedLabel() {
@@ -104,7 +109,7 @@ function renderClock() {
 
 function move(index) {
   frame = project(ticket, mode, index);
-  const [key, title, text] = frame.synthetic ? rehearsalSummary() : publicSummary();
+  const [key, title, text] = summary();
   focusKey = key;
   el('headline').textContent = title;
   el('message').textContent = text;
@@ -171,7 +176,7 @@ function sourceRows(stop) {
   }
   if (!event) return [['Source checked', 'None for this station']];
   const rows = [['Source checked', event.checked], ['Repository', 'ashlrai/phantom']];
-  if (event.id) rows.push(['Job', String(event.id)], ['Check', checkNames[stop.key]]);
+  if (checkNames[stop.key]) rows.push(['Job', String(event.id)], ['Check', checkNames[stop.key]]);
   return rows;
 }
 

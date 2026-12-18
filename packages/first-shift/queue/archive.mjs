@@ -40,7 +40,7 @@ function jobEvents(row, spec, checked) {
 
 export function publicTicket(tape, capture) {
   if (!sameSubject(tape, capture)) return null;
-  const pull = { href: web + '/pull/14518', checked: capture.prChecked };
+  const pull = { id: tape.pr, href: web + '/pull/14518', checked: capture.prChecked };
   const events = [
     { ...pull, at: tape.opened, key: 'work', state: 'PR filed', why: 'The PR was opened. There is no issue or worker receipt in this selection.' },
     { ...pull, at: tape.publication.merged_at, key: 'merge', state: 'Merged',
@@ -52,7 +52,11 @@ export function publicTicket(tape, capture) {
     events.push(...rows);
   }
   events.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-  return { title: 'Phantom #14518', head, merge, run, events, checked: capture.checked, prChecked: pull.checked };
+  // The archive pins the PR and the one run attempt before building this timeline.
+  const receipts = events.map(event => Object.freeze({
+    ...event, run, head, attempt: tape.check.run_attempt, sourceRevision: Date.parse(event.at),
+  }));
+  return { title: 'Phantom #14518', head, merge, run, events: receipts, checked: capture.checked, prChecked: pull.checked };
 }
 
 // Append-only evidence IDs. A matching string version is never a join key.

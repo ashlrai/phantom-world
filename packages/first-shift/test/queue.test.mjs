@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { publicTicket, compareSources } from '../queue/archive.mjs';
-import { project, publicCuts, rehearsal } from '../queue/replay.mjs';
+import { project, publicCuts, readEvents, rehearsal } from '../queue/replay.mjs';
 
 const path = name => new URL(name, import.meta.url);
 const load = name => JSON.parse(readFileSync(path(name), 'utf8'));
@@ -77,6 +77,122 @@ test('retry starts with no inherited verdict or old pass and no invented claim',
   assert.equal(stateAt(at(114), 'review'), 'Unknown');
   assert.equal(stateAt(at(130), 'merge'), 'Unknown');
   assert.deepEqual(held, at(80));
+});
+
+const recordingTo = time => structuredClone(rehearsal.filter(cut => cut.second <= time));
+const receipt = (time, key) => rehearsal.find(c => c.second === time).events.find(row => row.key === key);
+const read = cuts => readEvents(cuts, cuts.length - 1, 'exercise');
+
+test('a late attempt 1 pass cannot complete a pending retry or refresh its clock', () => {
+  const cuts = recordingTo(90);
+  const late = receipt(38, 'site');
+  assert.equal(late.state, 'Passed');
+  assert.equal(late.attempt, 1);
+  const before = read(cuts);
+  cuts.push({ second: 91, events: [late] });
+  const after = read(cuts);
+  assert.equal(after.attempt, 2);
+  assert.equal(after.checked, 90);
+  assert.deepEqual(after.accepted, []);
+  assert.deepEqual(after.seen, before.seen);
+  assert.equal(after.seen.get('site').state, 'Queued');
+  assert.equal(after.seen.get('site').attempt, 2);
+});
+
+test('a late attempt 1 failure or retry marker cannot erase a newer success', () => {
+  const cuts = recordingTo(114);
+  const late = receipt(45, 'gate');
+  assert.equal(late.state, 'Failed');
+  const before = read(cuts);
+  cuts.push({ second: 115, events: [late] }, { second: 116, retry: 2, events: [late] });
+  const after = read(cuts);
+  assert.equal(after.checked, 114);
+  assert.equal(after.attempt, 2);
+  assert.deepEqual(after.seen, before.seen);
+  assert.equal(after.seen.get('gate').state, 'Passed');
+  assert.equal(after.seen.get('gate').attempt, 2);
+  assert.deepEqual(read(structuredClone(cuts)), after);
+});
+
+test('missing, ambiguous and mismatched receipt identities cannot populate an unknown station', () => {
+  const valid = receipt(114, 'gate');
+  const cuts = recordingTo(90);
+  cuts.at(-1).events = cuts.at(-1).events.filter(row => row.key !== 'gate');
+  const missing = ['key', 'id', 'run', 'head', 'attempt', 'sourceRevision'].map(field => {
+    const copy = { ...valid };
+    delete copy[field];
+    return copy;
+  });
+  for (const events of [
+    ...missing.map(row => [row]), [null], [valid, valid], [valid, { ...valid, state: 'Failed' }],
+    ...[{ key: 'site' }, { id: receipt(114, 'site').id }, { run: 18 }, { run: '17' },
+      { head: valid.head.slice(0, 12) }, { head: ticket.head }, { attempt: 1 }, { attempt: '2' },
+      { run_attempt: 1 }, { sourceRevision: '115' }, { sourceRevision: 101 },
+      { sourceRevision: NaN }, { sourceRevision: Number.MAX_SAFE_INTEGER + 1 },
+    ].map(change => [{ ...valid, ...change }]),
+  ]) {
+    const after = read([...cuts, { second: 115, events }]);
+    assert.equal(after.seen.has('gate'), false);
+    assert.equal(after.checked, 90);
+  }
+  const mixed = read([...cuts, { second: 115, events: [receipt(45, 'gate'), valid, receipt(114, 'site')] }]);
+  assert.equal(mixed.seen.get('gate').state, 'Passed');
+  assert.equal(mixed.seen.get('site').state, 'Passed');
+  assert.equal(mixed.seen.get('gate').sourceRevision, valid.sourceRevision);
+  assert.equal(mixed.checked, 115);
+  assert.ok(Object.isFrozen(mixed.seen.get('gate')));
+});
+
+test('same-attempt older and repeated versions do not advance the last check or reverse a pass', () => {
+  const cuts = recordingTo(114);
+  const before = read(cuts);
+  for (const row of [receipt(100, 'gate'), receipt(114, 'gate'), { ...receipt(114, 'gate'), state: 'Failed' }]) {
+    const after = read([...cuts, { second: 120, events: [row] }]);
+    assert.deepEqual(after.seen, before.seen);
+    assert.deepEqual(after.accepted, []);
+    assert.equal(after.checked, 114);
+  }
+});
+
+test('late or mismatched recovery cannot make a stale or offline branch current', () => {
+  for (const [time, loss] of [[292, 'Stale'], [300, 'Offline']]) {
+    const cuts = recordingTo(time);
+    for (const row of [receipt(45, 'gate'), receipt(222, 'eligible'), receipt(335, 'deploy'),
+      { ...receipt(313, 'eligible'), attempt: 1 }]) {
+      const after = read([...cuts, { second: 313, recovery: true, events: [row] }]);
+      assert.equal(after.loss, loss);
+      assert.equal(after.seen.size, 0);
+      assert.equal(after.checked, 222);
+    }
+  }
+  assert.deepEqual(read(recordingTo(313)).seen, at(313).seen);
+});
+
+test('public events require their own full identity and source version even after normalization', () => {
+  const gate = ticket.events.find(row => row.key === 'gate' && row.state === 'Passed');
+  assert.ok(Object.isFrozen(gate));
+  for (const change of [{ id: undefined }, { run: 17 }, { head: ticket.merge }, { attempt: 2 },
+    { sourceRevision: undefined }, { sourceRevision: gate.sourceRevision - 1 }, { run_attempt: 2 },
+    { href: gate.href + '/other' }, { at: sample.checked, sourceRevision: Date.parse(sample.checked) }]) {
+    const altered = { ...ticket, events: [{ ...gate, ...change }] };
+    assert.equal(project(altered, 'public', 0).cut.loss, 'Unavailable');
+  }
+  const duplicate = { ...ticket, events: ticket.events.flatMap(row => row === gate ? [row, row] : [row]) };
+  const frame = project(duplicate, 'public', 5);
+  assert.equal(frame.cut.label, 'No new receipt');
+  assert.deepEqual(frame.cut.events, []);
+  assert.equal(stateAt(frame, 'gate'), 'Running');
+  assert.equal(frame.checked, 43);
+});
+
+test('every cut renders identically after backward seek and rebuilding the ticket', () => {
+  for (const mode of ['public', 'exercise']) {
+    const cuts = mode === 'exercise' ? rehearsal : publicCuts(ticket);
+    const frames = cuts.map((_, index) => project(ticket, mode, index));
+    for (let index = cuts.length - 1; index >= 0; index--) {
+      assert.deepEqual(project(publicTicket(tape, sample), mode, index), frames[index]);
+    }
+  }
 });
 
 test('build, signing, release, eligibility and deployment each require their own receipt', () => {

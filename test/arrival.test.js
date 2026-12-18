@@ -1,78 +1,54 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { arrival } from '../public/arrival.js';
+import { firstAction } from '../public/arrival.js';
+import { stations } from '../public/map.js';
 
-// Only the two decorative spans need animation. No renderer, clock or network mock.
-function setup({ kind = 'webgl2', reduce = false, hidden = false } = {}) {
-  const view = new EventTarget();
-  const motion = Object.assign(new EventTarget(), { matches: reduce });
-  const frames = [], effects = [], projected = [];
-  view.matchMedia = () => motion;
-  view.requestAnimationFrame = (run) => frames.push(run);
+// The HUD builds a new action and resets each station label on every mission change.
+function setup({ fine = true, disabled = false } = {}) {
+  const children = [], numbers = [];
   const doc = {
-    defaultView: view, hidden,
-    createElement: () => ({
-      style: {},
+    defaultView: { matchMedia: () => ({ matches: fine }) },
+    createElement: (tag) => ({
+      tag, style: {},
       setAttribute(name, value) { this[name] = value; },
-      animate(keys, timing) {
-        const effect = { node: this, timing };
-        effects.push(effect);
-        return effect;
-      },
-      remove() { this.removed = true; },
     }),
-    getElementById: () => ({ prepend() {} }),
   };
-  const action = {
-    ownerDocument: doc, isConnected: true, style: { position: 'static', overflow: 'visible' },
-    append() {}, animate() {},
-  };
-  const scene = {
-    kind,
-    project(x, y, z) {
-      projected.push([x, y, z]);
-      return [x, z];
-    },
-  };
-  arrival(scene, { x: 1, z: 2 }, { x: 4, z: 6 }, action);
-  return { view, frames, effects, projected, motion, action, scene };
+  const button = doc.createElement('button');
+  Object.assign(button, { ownerDocument: doc, disabled, prepend: (key) => children.unshift(key) });
+  const label = { append: (number) => numbers.push(number) };
+  return { button, label, children, numbers };
 }
 
-test('Atlas, reduced motion and hidden pages never queue the arrival', () => {
-  for (const options of [{ kind: 'atlas' }, { reduce: true }, { hidden: true }]) {
-    assert.equal(setup(options).frames.length, 0);
+test('The operator and scout see their own station number without a new hit target', () => {
+  for (const station of stations.slice(0, 2)) {
+    const { button, label, numbers } = setup();
+    firstAction(button, label, station, 0);
+    assert.equal(numbers.length, 1);
+    assert.equal(numbers[0].textContent, station.glyph);
+    assert.equal(numbers[0]['aria-hidden'], 'true');
+    assert.match(numbers[0].style.cssText, /pointer-events:\s*none/);
+    assert.match(numbers[0].style.cssText, /position:\s*absolute/);
   }
 });
 
-test('First input passes through before projection and prevents a late cue', () => {
-  const { view, frames, effects, projected } = setup();
-  assert.ok(view.dispatchEvent(new Event('keydown', { cancelable: true })));
-  frames.shift()();
-  assert.deepEqual([effects.length, projected.length, frames.length], [0, 0, 0]);
-});
-
-test('One projection per endpoint, no animation loop and no hit targets', () => {
-  const { frames, effects, projected, action } = setup();
-  frames.shift()();
-  assert.deepEqual(projected, [[1, 0, 2], [4, 0, 6]]);
-  assert.equal(frames.length, 0);
-  assert.equal(effects.length, 2);
-  for (const { node, timing } of effects) {
-    assert.equal(node['aria-hidden'], 'true');
-    assert.match(node.style.cssText, /pointer-events:\s*none/);
-    assert.ok((timing.delay ?? 0) + timing.duration <= 1250);
+test('The shortcut stays accessible while touch keeps the original button text', () => {
+  for (const fine of [true, false]) {
+    const { button, label, children } = setup({ fine });
+    firstAction(button, label, stations[0], 0);
+    assert.equal(button['aria-keyshortcuts'], 'E');
+    assert.equal(children.length, fine ? 1 : 0);
+    if (fine) {
+      assert.equal(children[0].textContent, 'E');
+      assert.equal(children[0]['aria-hidden'], 'true');
+    }
   }
-  effects[1].onfinish();
-  assert.ok(effects.every(({ node }) => node.removed));
-  assert.deepEqual(action.style, { position: 'static', overflow: 'visible' });
 });
 
-test('Pointer, keyboard, fallback and live motion changes dismiss the cue immediately', () => {
-  for (const type of ['pointerdown', 'keydown', 'webglcontextlost', 'resize', 'change']) {
-    const { frames, effects, motion, view } = setup();
-    frames.shift()();
-    const target = type === 'change' ? motion : view;
-    assert.ok(target.dispatchEvent(new Event(type, { cancelable: true })));
-    assert.ok(effects.every(({ node }) => node.removed), type);
+test('Walking, ready and later actions keep their ordinary controls', () => {
+  for (const [revision, disabled] of [[0, true], [1, false]]) {
+    const { button, label, children, numbers } = setup({ disabled });
+    firstAction(button, label, stations[0], revision);
+    assert.equal(button['aria-keyshortcuts'], undefined);
+    assert.deepEqual([children, numbers], [[], []]);
   }
 });

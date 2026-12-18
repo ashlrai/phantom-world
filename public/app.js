@@ -1,6 +1,5 @@
 import { stations, suits, shells, tints, signs, distance, onFloor, reach, floor } from './map.js';
 import { request, subscribe } from './net.js';
-import { arrival } from './arrival.js';
 import { createScene } from './art/index.js';
 import { visualState, viewOfMirror } from './projection.js';
 import { chapterCue, instrument } from './sound.js';
@@ -51,6 +50,8 @@ const sound = instrument(
   () => toast('Sound is unavailable in this browser.'),
 );
 let captions = true;
+// The optional marker loads only on request and lasts for this page.
+let firstAction = null;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let state,
   token,
@@ -177,6 +178,27 @@ $('ping').onclick = () => {
 };
 $('sound').onclick = sound.toggle;
 
+function stationGuideSetting() {
+  const guide = button('', async () => {
+    guide.disabled = true;
+    try {
+      firstAction = firstAction ? null : (await import('./arrival.js')).firstAction;
+      showSetting();
+      if (state) updateHud(true);
+    } catch {
+      guide.textContent = 'Guide unavailable · Retry';
+    } finally {
+      guide.disabled = false;
+    }
+  });
+  function showSetting() {
+    guide.setAttribute('aria-pressed', String(Boolean(firstAction)));
+    guide.textContent = 'First station guide · ' + (firstAction ? 'on' : 'off');
+  }
+  showSetting();
+  return guide;
+}
+
 function fillSheet() {
   const page = $('content'),
     active = document.activeElement?.textContent;
@@ -230,6 +252,7 @@ function fillSheet() {
       ),
       viewNote,
     );
+    if (!state?.revision) page.append(stationGuideSetting());
     page.append(el('h3', 'Sound'));
     note(
       'Use the speaker to enable or mute sound. Two knocks mean a game switch stayed closed. The rising bell marks only the recorded Fast gate check.',
@@ -677,40 +700,18 @@ function snapshot(next) {
   if (dialog === 'key' && !state.key) dismiss();
   if (dialog && changed) fillSheet();
   updateHud(changed);
-  if (first && !saved && !dialog && !state.revision) {
-    const action = $('mission').querySelector('[aria-keyshortcuts="E"]');
-    const station = assignment();
-    if (action && station) arrival(scene, myActor(), dock(station), action);
-  }
-}
-
-function assignment() {
-  return state.game.turn === state.seat ? target() : stations[state.game.support?.next];
-}
-
-function dock(s) {
-  const side = state.seat ? 1 : -1;
-  // Approach from inside the curve, keeping the two operators off the rails.
-  return s.z > 0
-    ? { x: s.x - Math.sign(s.x) * 1.06, z: s.z + side * 0.48 }
-    : { x: s.x + side * 0.5, z: s.z + 1.07 };
 }
 
 function travel(s) {
-  if (s && online) send({ type: 'walk', ...dock(s) });
+  if (!s || !online) return;
+  const side = state.seat ? 1 : -1;
+  // Approach from inside the curve, keeping the two operators off the rails.
+  const dock =
+    s.z > 0
+      ? { x: s.x - Math.sign(s.x) * 1.06, z: s.z + side * 0.48 }
+      : { x: s.x + side * 0.5, z: s.z + 1.07 };
+  send({ type: 'walk', ...dock });
 }
-
-function firstAction(btn) {
-  if (state.revision || btn.disabled || myActor().target) return;
-  btn.setAttribute('aria-keyshortcuts', 'E');
-  if (matchMedia('(pointer: fine)').matches) {
-    const key = el('kbd', 'E');
-    key.setAttribute('aria-hidden', 'true');
-    key.style.borderColor = '#54300780';
-    btn.prepend(key);
-  }
-}
-
 for (const [i, s] of stations.entries()) {
   const label = button(s.name, () => travel(s));
   label.dataset.station = s.id;
@@ -880,7 +881,7 @@ function updateHud(force = false) {
       true,
     );
     btn.disabled = !!walking;
-    firstAction(btn);
+    firstAction?.(btn, labels[game.step], station, state.revision);
     card.append(actions(btn));
   } else if (!operator) {
     card.append(actions(button('Show second seat key', () => openSheet('key'), true)));
@@ -899,7 +900,7 @@ function updateHud(force = false) {
       true,
     );
     go.disabled = game.support.ready;
-    firstAction(go);
+    firstAction?.(go, labels[game.support.next], scout, state.revision);
     card.append(
       actions(
         go,
@@ -927,7 +928,8 @@ window.addEventListener('keydown', (e) => {
   }
   shiftTap = false;
   if (dialog || !online) return;
-  if (e.code === 'KeyE' && !e.repeat) travel(assignment());
+  if (e.code === 'KeyE' && !e.repeat)
+    travel(state.game.turn === state.seat ? target() : stations[state.game.support?.next]);
   if (keyMap[e.code]) {
     keys.add(e.code);
     e.preventDefault();

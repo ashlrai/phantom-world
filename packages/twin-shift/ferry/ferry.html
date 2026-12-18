@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src @SCRIPT_HASH@; style-src @STYLE_HASH@; base-uri 'none'; form-action 'none'"
+    />
+    <title>Last Ferry · Twin Shift</title>
+    @STYLE@
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <span class="over">SYNTHETIC REHEARSAL</span>
+          <h1>Last Ferry</h1>
+        </div>
+        <div class="dial"><strong id="time">08:20</strong><span>until dawn</span></div>
+      </header>
+      <div class="sea" aria-hidden="true">@SEA@</div>
+      <ol id="lights" aria-label="Five island lights"></ol>
+      <section class="story">
+        <div class="row">
+          <h2 id="place">The harbor</h2>
+          <strong id="countdown"></strong>
+        </div>
+        <p id="tale"></p>
+      </section>
+      <section class="desk">
+        <div class="row"><b id="role"></b><span id="bag"></span></div>
+        <div id="signal"></div>
+        <h3 id="prompt" aria-live="polite">Connecting local desks…</h3>
+        <p id="clue"></p>
+        <label id="wager" hidden
+          ><input type="checkbox" id="rush" />Rush · 2 sparks if clean in 16s, else 0</label
+        >
+        <div id="choices"></div>
+        <p id="note" role="status"></p>
+      </section>
+      <div id="score"></div>
+      <nav>
+        <button id="pause">Pause</button><button id="guide">Guide</button><button id="book">Mail log</button>
+      </nav>
+      <p id="connection"></p>
+      <footer>Two local desks · Fictional cargo · No work or approvals</footer>
+    </main>
+    <dialog aria-labelledby="title">
+      <div class="row">
+        <h2 id="title">Field guide</h2>
+        <button id="close" autofocus>Close</button>
+      </div>
+      <section id="rules">
+        <h3>Four lights guide you home</h3>
+        <p>
+          Five islands, 100 seconds each. Earn three sparks at an island to light it. Light four before dawn.
+          Six sparks at one island draw a constellation. Extra bags earn points and keep your streak alive.
+          The tide takes unfinished bags.
+        </p>
+        <h3>1 · Route sends a channel</h3>
+        <p>
+          Find the shallowest open lane deep enough for the boat. Steady cargo earns one spark even after
+          corrections. Tick Rush before choosing to wager on two sparks. Any mistake on that bag or 16 seconds
+          from the channel signal costs both. Finish to clear it.
+        </p>
+        <h3>2 · Inspect checks the seal</h3>
+        <p>
+          Match channel, revision and attempt. Send Fresh start for ages up to 60 seconds. Check only means
+          one passing check. Matched merge requires the same revision. Send Hold for everything else,
+          including a stale start.
+        </p>
+        <h3>3 · Route lands the bag</h3>
+        <p>
+          Power rail on Fresh start. Cross bridge on Matched merge. Wait at buoy for Hold or Check only. A
+          safe wait earns cargo credit too.
+        </p>
+        <p>
+          1–4 choose. Tab and Enter work everywhere. Pause holds both clocks. Reload to return to this desk.
+          Escape closes the book. The clock runs while reading unless paused.
+        </p>
+      </section>
+      <section id="ledger"></section>
+    </dialog>
+    @SCRIPT@
+  </body>
+</html>

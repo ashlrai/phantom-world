@@ -10,7 +10,11 @@
     "start": "node play.mjs",
     "solo": "node play.mjs --solo",
     "build": "node build.mjs > Twin-Shift.html",
-    "test": "node --test test/shift.test.mjs",
+    "ferry": "node ferry/play.mjs",
+    "ferry:check": "node test/ferry-browser.mjs",
+    "ferry:resume": "node test/ferry-resume.mjs",
+    "ferry:wall": "node test/ferry-browser.mjs --wall",
+    "test": "node --test test/shift.test.mjs test/ferry.test.mjs",
     "test:browser": "node test/browser.mjs"
   }
 }

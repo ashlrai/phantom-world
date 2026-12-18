@@ -59,6 +59,9 @@ async function pairTest() {
     assert.notEqual(a.context().browser(), b.context().browser());
     await both('footer', 'Offline replay');
     await both('footer', 'No live actions');
+    // The second hello repaints the first desk. Wait for its visible invitation
+    // so that repaint cannot replace the focused Take button before Enter.
+    await has(a, '#crew', 'Dawn · invited');
     await shot(a, '01-entry');
     await use(a, 'Take Inspect');
     await has(a, '#prompt', 'Waiting');

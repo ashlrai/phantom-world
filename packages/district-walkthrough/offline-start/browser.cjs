@@ -6,14 +6,21 @@ const flags=process.argv.slice(2);
 if(flags.some(flag=>flag!=='--extracted' && flag!=='--proof') || new Set(flags).size!==flags.length) {
   throw Error('Only --extracted and --proof are supported. Folder arguments are not accepted.');
 }
-const root=flags.includes('--extracted') ? resolve('review','Phantom-World-Offline') : resolve('Phantom-World-Offline');
-const {chromium}=require('playwright');
+function readEdition(name) {
+  const built=readFileSync(resolve('Phantom-World-Offline',name));
+  if(!flags.includes('--extracted')) return built;
+  const extracted=readFileSync(resolve('review','Phantom-World-Offline',name));
+  assert.ok(extracted.equals(built),'Extracted file differs from build: '+name);
+  return extracted;
+}
 const base='http://127.0.0.1:38219/';
 const start=base+'START.html';
 const trips=['First-Shift','First-Shift-Queue','Local-Co-op','Lantern-Hill'];
 const labels=['Watch First Shift','Job Queue','Local co-op setup','Lantern Hill'];
 const allowed=['START.html',...trips.concat('Twin-Shift').map(name=>'Trips/'+name+'.html')];
-const files=new Map(allowed.map(name=>[base+name,readFileSync(resolve(root,name))]));
+const files=new Map(allowed.map(name=>[base+name,readEdition(name)]));
+readEdition('Trips/LICENSE.txt');
+const {chromium}=require('playwright');
 async function fits(page) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),page.url());
 }

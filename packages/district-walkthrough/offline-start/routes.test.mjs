@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs';
+import {cpSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
@@ -62,6 +62,13 @@ test('Single offline folder, explicit routes, unchanged offline editions and no 
   assert.match(desks,/npm --prefix packages\/twin-shift run ferry/);
   assert.match(run(cwd).stderr,/EEXIST/);
   assert.equal(readFileSync(entry,'utf8'),html);
+
+  const copy=join(cwd,'review','Phantom-World-Offline');
+  cpSync(folder,copy,{recursive:true});
+  writeFileSync(join(copy,'Trips','Lantern-Hill.html'),'stale copy');
+  const mismatch=spawnSync(process.execPath,[source('browser.cjs'),'--extracted'],{cwd,encoding:'utf8'});
+  assert.equal(mismatch.status,1);
+  assert.match(mismatch.stderr,/Extracted file differs from build: Trips\/Lantern-Hill\.html/);
 });
 
 test('Browser proof accepts only named flags and refuses folder arguments before loading the archive',t=>{

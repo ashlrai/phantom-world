@@ -2,13 +2,15 @@
 import { foundryPanel } from './panel.mjs';
 import { fromWorkshop } from './workshop.mjs';
 import { chromium } from 'playwright-core';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readFile, mkdtemp, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 const root=fileURLToPath(new URL('.',import.meta.url));
-const output=process.argv[2]||'checks';
-await mkdir(output,{recursive:true});
+const output=await mkdtemp(join(tmpdir(),'signal-foundry-'));
+console.log('Review files',output);
 const html=execFileSync(process.execPath,[root+'portable.mjs'],{maxBuffer:8<<20,encoding:'utf8'});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',
   args:['--disable-webgl','--disable-background-networking','--mute-audio']});

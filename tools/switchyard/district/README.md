@@ -54,9 +54,9 @@ Use existing Node 24, playwright-core and Chromium for the browser checks. Set C
 ```sh
 node --test bench.test.mjs
 node portable.mjs > /tmp/Upgrade-Trials.html
-node browser.mjs /tmp/foundry-check
+node browser.mjs
 # Optional regeneration in a disposable worktree
 node bake.mjs
 ```
 
-The paired screen compares a frozen waiting image to proof-driven swaps in the same harness. Inputs, images resident in memory, proof and text remain the same. Two alternating pairs per viewport, each with 24 trusted Enter presses. The second animation callback is a paint opportunity, not measured presentation. The thresholds are p95 at most 50 ms and no more than one 60 Hz refresh above control. The tool checks camera keys, touch, proof and resets separately from timing. The low-power screen uses emulated 320 px touch, reduced motion and disabled WebGL. The offline browser route fulfills only allowlisted files in memory.
+The browser check creates and prints a fresh temporary output directory. It accepts no destination argument. The paired screen compares a frozen waiting image to proof-driven swaps in the same harness. Inputs, images resident in memory, proof and text remain the same. Two alternating pairs per viewport, each with 24 trusted Enter presses. The second animation callback is a paint opportunity, not measured presentation. The thresholds are p95 at most 50 ms and no more than one 60 Hz refresh above control. The tool checks camera keys, touch, proof and resets separately from timing. The low-power screen uses emulated 320 px touch, reduced motion and disabled WebGL. The offline browser route fulfills only allowlisted files in memory.

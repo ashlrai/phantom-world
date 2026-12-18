@@ -37,8 +37,8 @@ function drive(m, phase) {
       m.post(x,1+j*.23,z+.56,.41,.41,.184,j%2?blue:brass);
       m.post(x,1+j*.23,z+.56,.423,.423,.041,j<(power?7:error?1:3)?lit:oil,hot);
     }
-    for(const b of [0,.24,.38]){
-      m.post(x,y+b,z,.42,.42,.12,b===.24?lit:brass,b===.24?hot:0);
+    for(const [band,b] of [0,.24,.38].entries()){
+      m.post(x,y+b,z,.42,.42,.12,band===1?lit:brass,band===1?hot:0);
     }
     m.post(x,y+.46,z,.42,.27,.12,iron);
     m.gem(x,y+.78,z,.15,.45,lit,hot,6);

@@ -10,7 +10,8 @@ const pin = (content) => "'sha256-" + createHash('sha256').update(content).diges
 function build(trials, integration) {
   const route = Boolean(integration);
   const add = integration || { scripts: '', styles: '', code: '' };
-  const css = ['workshop.css', ...(trials ? ['trials.css'] : []), ...(route ? ['route.css'] : [])].map(read).join('\n');
+  let css = ['workshop.css', ...(trials ? ['trials.css'] : []), ...(route ? ['route.css'] : [])].map(read).join('\n');
+  if (route) css = css.replace('overlook.svg', 'data:image/svg+xml;base64,' + Buffer.from(read('overlook.svg')).toString('base64'));
   const parts = [read('charter.js'), read('workshop.js')];
   if (trials) parts.push(read('trial-engine.js'), read('proposal.js'), ...(route ? [add.code] : []), read('trials.js'));
   const code = parts.join('\n');
@@ -21,7 +22,8 @@ function build(trials, integration) {
     .replace('<link rel="stylesheet" href="workshop.css">', () => '<style>' + css + '</style>')
     .replace('  <link rel="stylesheet" href="trials.css">\n', '')
     .replace(/  <script defer src="(?:charter|workshop|trial-engine|proposal|trials)\.js"><\/script>\n/g, '');
-  if (trials) html = html.replace('<body>', '<body data-start="trials">');
+  if (route) html = html.replace('<body>', () => '<body class="on-trial">' + add.opening);
+  else if (trials) html = html.replace('<body>', '<body data-start="trials">');
   else html = html.replace(/^  .*id="(?:open-trials|trials)".*\n/gm, '');
   return html.replace('</body>', () => '<script>' + code + '</script>\n</body>');
 }

@@ -1,9 +1,7 @@
-function createWorkshopRoute(film, district, brief, fromWorkshop) {
+function createWorkshopRoute(district, brief, fromWorkshop) {
   'use strict';
   const root = document.getElementById('trials');
-  const shell = document.createElement('section');
-  shell.id = 'journey';
-  document.body.append(shell);
+  const shell = document.getElementById('journey');
   const stage = document.createElement('div');
   const shadow = stage.attachShadow({ mode: 'open' });
   shadow.innerHTML = district;
@@ -12,20 +10,13 @@ function createWorkshopRoute(film, district, brief, fromWorkshop) {
   const { workerId: worker, transcript, scope: { repositories: [sample] } } = brief;
 
   function watch(enter) {
-    document.body.classList.add('on-trial');
-    shell.innerHTML = `<div class="lookout"><div><strong>Overlook · North Relay</strong>
-      <p>Offline broadcast · Starts in rehearsal</p></div>
-      <button id="meet">Meet Kit →</button></div>`;
-    const scene = document.createElement('iframe');
-    scene.title = 'North Relay · Offline broadcast';
-    scene.setAttribute('sandbox', 'allow-scripts');
-    scene.srcdoc = film;
-    shell.append(scene);
-    $('meet').onclick = () => {
+    const meet = $('meet');
+    meet.onclick = () => {
       shell.replaceChildren();
       shell.hidden = true;
       enter();
     };
+    meet.disabled = false;
   }
 
   function assign() {

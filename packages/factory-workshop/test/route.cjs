@@ -49,6 +49,24 @@ async function verifyAdapter() {
   console.log('PASS #46 adapter with current, stale, cleared, historical, rejected and extra-field cases');
 }
 
+// Hold back the host script so the opening frame cannot race a fast browser.
+async function opening(browser, width) {
+  const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 840 }, offline: true });
+  const start = body.indexOf('<script>');
+  assert.ok(start > 0);
+  await page.setContent(body.subarray(0, start).toString());
+  assert.equal(await page.locator('body > :is(header,main,footer):visible').count(), 0);
+  assert.equal(await page.locator('#meet').isDisabled(), true);
+  const scene = page.locator('#journey iframe');
+  assert.ok(await scene.isVisible());
+  assert.equal(await scene.getAttribute('sandbox'), 'allow-scripts');
+  const film = execFileSync(process.execPath, [join(__dirname, '../../broadcast-desk/build.mjs'), '--stdout']);
+  assert.equal(await scene.getAttribute('srcdoc'), film.toString());
+  assert.equal(await page.frameLocator('#journey iframe').locator('#mode').inputValue(), 'S1');
+  await page.close();
+  console.log('PASS North Relay before the host script, original film and hidden Workshop', width);
+}
+
 async function walk(browser, width, keyboard) {
   const page = await browser.newPage({
     viewport: { width, height: width === 320 ? 568 : 840 }, offline: true,
@@ -99,7 +117,12 @@ async function walk(browser, width, keyboard) {
   assert.match(await relay.locator('#code').innerText(), /^S1\./);
   assert.equal(await relay.locator('#mode').inputValue(), 'S1');
   assert.equal(await find('#journey iframe').getAttribute('sandbox'), 'allow-scripts');
+  if (keyboard) {
+    await key('Tab');
+    assert.equal(await find('#meet:focus').count(), 1);
+  }
   await pick('#meet');
+  assert.equal(await find('#mission-focus:focus').count(), 1);
   assert.equal(page.frames().length, 1);
   const note = await find('#crew-note').innerText();
   for (const value of [brief.workerId, brief.scope.repositories[0], brief.transcript]) assert.ok(note.includes(value));
@@ -159,6 +182,8 @@ async function walk(browser, width, keyboard) {
   const executablePath = process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   const browser = await chromium.launch({ executablePath });
   try {
+    await opening(browser, 320);
+    await opening(browser, 1280);
     await walk(browser, 320, true);
     await walk(browser, 320, false);
     await walk(browser, 1280, false);

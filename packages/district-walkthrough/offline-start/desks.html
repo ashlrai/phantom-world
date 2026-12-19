@@ -1,0 +1,25 @@
+<main class="desks">
+  <header><b>Phantom World</b><span>Local play</span></header>
+  <h1>Local co-op setup</h1>
+  <p>Two people, one computer. The signals come from a public recording. Your choices and points stay in this game. No room or invite is created here.</p>
+  <section>
+    <h2>Share one keyboard</h2>
+    <p>Choose <b>Play both desks</b>. Inspect the first signal together, then pass the keyboard to choose a route. Read <b>Receipt book</b> and use browser Back to return here.</p>
+    <a href="Twin-Shift.html">Open Twin Shift</a>
+    <details>
+      <summary>After the first stop, what did we change?</summary>
+      <p><b>Recorded</b> · First Shift and Job Queue show a past GitHub job. At Intake the job was queued. It had no start receipt yet.</p>
+      <p><b>Local practice</b> · Choosing <b>Awaiting start</b> and <b>Hold here</b> earns a game receipt. Your move changes the train and your score. It cannot start a job, approve a merge or reveal current activity.</p>
+    </details>
+  </section>
+  <section>
+    <h2>Use two windows</h2>
+    <p>For separate desks you need the Phantom World source folder, a graphical desktop, Node 22+, Playwright for Node and Chromium already installed. The offline ZIP alone runs the shared keyboard option.</p>
+    <p>From the source root run one command. Arrange the windows side by side and take Inspect and Route separately. Closing either window ends play.</p>
+    <h3>Twin Shift · public replay</h3>
+    <code>npm --prefix packages/twin-shift start</code>
+    <h3>Last Ferry · fictional timed game</h3>
+    <code>npm --prefix packages/twin-shift run ferry</code>
+  </section>
+  <a href="../START.html">All routes</a>
+</main>

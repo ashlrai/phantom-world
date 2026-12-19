@@ -54,6 +54,8 @@ test('one reproducible offline page pins both its script and its style', () => {
   const render = () => execFileSync(process.execPath, [build], { encoding: 'utf8' });
   const html = render();
   assert.equal(html, render());
+  assert.ok(html.includes(`<h2><span id="icon" aria-hidden="true"></span><span id="title">${score[0].title}</span></h2>`),
+    'The built heading must name the first signal before the script runs');
   for (const pattern of [/<script type="module">([\s\S]*?)<\/script>/, /<style>([\s\S]*?)<\/style>/]) {
     const digest = createHash('sha256').update(html.match(pattern)[1]).digest('base64');
     assert.ok(html.includes("'sha256-" + digest + "'"));

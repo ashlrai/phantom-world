@@ -34,7 +34,17 @@ On a steady crossing, fix mistakes and still earn one spark. Select **Rush** bef
 
 Both players see the same ticket and return flag. Either can pause. A paused desk can choose Reconnect or reload its own window. Reloading keeps that seat while the writer is alive. If a desk stops reporting, at most four seconds of active time pass before the clock holds. If both lose contact, both must resume. A slow or backgrounded browser may trigger this behavior. Repeating the last accepted move never pays twice. Closing a window ends the rehearsal and discards the room.
 
-At dawn compare the lights, bag count, stars and longest streak. Both players can vote to swap. That starts a new deck, resets the clocks, and saves the previous score for comparison.
+At dawn compare the lights, bag count, stars and longest streak. Read your next job before choosing **Swap & replay**. One vote waits. The second starts a new deck, resets the clocks and keeps the last score for comparison. Stay in your own window. The new Route player sends first.
+
+## First playtest with two people
+
+Give each player a window. Let them try a steady crossing without reading out the answers above. If one window covers the other, tile them side by side. The clock starts when the second player takes a seat.
+
+- Follow **Send → Match → Flag → Land**. Ask whose turn it is at each handoff. Notice any turn where both players wait, reach for the same window or need a hint.
+- Open **Mail log** after the first bag. Compare Sent, Flag and Landed on both desks. These are whole seconds of active shift time shown as minutes and seconds. Pauses and setup time are excluded. The last six entries stay in memory for this run.
+- At dawn have just one player vote, then reload that player's window. Confirm both players see one vote. Ask who sends first next time. Have the other player vote, then land one more bag in the new roles.
+
+Keep anonymous notes on delays, corrections and where help was needed. The game sends no measurements anywhere.
 
 ## What is real
 

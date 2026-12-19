@@ -40,6 +40,22 @@ function say(title, hint) {
   set('prompt', title);
   set('clue', hint);
 }
+const steps = { chart: '1 · Send', bag: '2 · Match', flag: '3 · Flag', land: '4 · Land' };
+const tally = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's');
+function handoff(s) {
+  const partner = 1 - s.seat;
+  if (!s.links[s.seat]) return 'Clock held · Reconnect here';
+  if (!s.ready[partner]) return 'Tile both windows side by side';
+  if (!s.links[partner]) return 'Clock held · ' + crew[partner] + ' must reconnect';
+  if (!s.ready[s.seat]) return crew[partner] + ' ready · Your seat starts play';
+  if (s.phase === 'end') {
+    if (!s.votes.length) return '0/2 votes · Trade jobs';
+    if (s.votes.includes(s.seat)) return '1/2 votes · You voted to swap';
+    return '1/2 votes · ' + crew[partner] + ' voted to swap';
+  }
+  const turn = s.active ? 'Your turn' : s.turn + '’s turn';
+  return steps[s.phase] + ' · ' + turn;
+}
 function ending(s) {
   const { won, lit, mail, chain, score, stars } = s.summary;
   const delta = s.previous ? score - s.previous.score : 0;
@@ -50,14 +66,17 @@ function ending(s) {
       ? 'The lightkeepers welcome both of you home.'
       : 'Four beacons lead home. Try steady bags on the next voyage.',
   );
-  set('signal', lit + ' lights · ' + stars + ' stars · ' + mail + ' bags · Best streak ' + chain);
+  const totals = [tally(lit, 'light'), tally(stars, 'star'), tally(mail, 'bag'), 'Best streak ' + chain];
+  set('signal', totals.join(' · '));
   say(
     won ? 'The coast sings back.' : 'Try another tide.',
     score +
       ' points' +
       (s.previous ? ' · ' + (delta > 0 ? '+' : '') + delta + ' since last run' : '') +
-      '. Both players can vote to trade desks.',
+      '. Your next job is ' +
+      (s.role === 'Inspect' ? 'Route. You send first.' : 'Inspect. You check the bag.'),
   );
+  set('note', 'The second vote starts a fresh 08:20 shift. Stay in this window.');
   if (s.votes.includes(s.seat)) set('prompt', 'Waiting for your partner’s vote.');
   else pick(['Swap & replay'], s);
 }
@@ -72,17 +91,13 @@ function play(s) {
       );
       $('wager').hidden = false;
       pick(s.chart.map(depth), s);
-    } else say('Watch for the channel.', 'Preview the seals. ' + s.bags.map(marks).join(' / '));
+    } else say('Watch for the channel.', 'Next, match all three marks. ' + s.bags.map(marks).join(' / '));
   }
   if (s.phase === 'bag') {
     if (s.active) {
       say('Find the matching bag.', 'Match channel, revision (R) and attempt (A) above.');
       pick(s.bags.map(marks), s);
-    } else
-      say(
-        'Channel sent to ' + s.turn + '.',
-        'Wait for the return flag. Fresh starts power the rail. Only matching merges cross.',
-      );
+    } else say('Channel sent to ' + s.turn + '.', 'Wait for the return flag, then choose where to land.');
   }
   if (s.phase === 'flag') {
     if (s.active) {
@@ -117,18 +132,22 @@ function actions(s) {
     say(
       reader ? 'You check the cargo.' : 'You steer the ferry.',
       reader
-        ? 'Route sends a channel. Match all three marks on a bag, then signal what its seal proves.'
-        : 'Send a safe channel, then use the return flag to land each bag. Start with a steady crossing.',
+        ? 'Dawn sends a ticket. Match its three marks and send a flag back. Dawn lands the bag.'
+        : 'You go first. Pick a channel, wait for Rook’s flag, then land the bag. Try steady first.',
     );
     button('Take ' + s.role, () => send({ type: 'take' }));
   } else if (!s.ready[1 - self])
-    say('Waiting for ' + crew[1 - self] + '.', 'The clock starts when both players take a seat.');
+    say(
+      'Waiting for ' + crew[1 - self] + '.',
+      'Choose Take ' + (reader ? 'Route' : 'Inspect') + ' in the other window to start.',
+    );
   else if (!s.links[1 - self]) say('Partner paused.', 'Time is held. They can reconnect or reload.');
   else if (s.phase === 'end') ending(s);
   else play(s);
 }
 function render(s) {
   if (state && s.version <= state.version) return;
+  if (state) syncLedger(s);
   state = s;
   const end = s.phase === 'end',
     light = s.seals[s.port];
@@ -145,11 +164,13 @@ function render(s) {
           (inRush ? ' · ' + (s.rush && !s.errors ? 'Rush ' + s.rush + 's' : 'Rush lost') : ''),
   );
   $('bag').classList.toggle('hot', inRush);
-  // A partner's arrival must not replace a seat button under a finger or keyboard focus.
+  // Partner activity must not replace a focused invitation or vote under a finger.
+  set('handoff', handoff(s));
+  $('handoff').classList.toggle('mine', s.active);
   const key =
     !s.ready[s.seat] && s.links[s.seat]
       ? 'invitation'
-      : [s.id, s.links.join(), s.ready.join(), s.votes.join(), s.returns, s.repeats].join('/');
+      : [s.id, s.links.join(), s.ready.join(), s.votes.includes(s.seat), s.returns, s.repeats].join('/');
   if (key === lastKey) return;
   lastKey = key;
   const focus = $('choices').contains(document.activeElement) || document.activeElement === $('rush');
@@ -158,6 +179,7 @@ function render(s) {
   $('wager').hidden = true;
   $('pause').hidden = !s.links[s.seat] || !s.ready[s.seat] || end;
   set('role', s.name + ' / ' + s.role);
+  if (s.run > 1 && !s.summary.mail && !end) set('role', s.name + ' / Now ' + s.role);
   document.title = s.role + ' · Last Ferry';
   set('score', s.summary.lit + '/5 lit · ' + s.summary.score + ' pts · Streak ' + s.chain);
   set('signal', '');
@@ -205,36 +227,47 @@ async function send(op) {
     if (op.type !== 'view') pending = false;
   }
 }
+function syncLedger(s) {
+  const reading = dialog.open && !$('ledger').hidden;
+  if (s.run !== state.run) {
+    if (reading) dialog.close();
+    $('ledger').replaceChildren();
+  } else if (reading && s.summary.mail !== state.summary.mail) {
+    // The last six rows roll over, but the receipt count grows throughout a run.
+    renderLedger(s);
+  }
+}
+function renderLedger(s) {
+  const bags = tally(s.summary.mail, 'bag');
+  $('ledger').replaceChildren(element('p', 'Practice only · elapsed shift time · ' + bags + ' finished'));
+  for (const item of s.log.slice().reverse()) {
+    const row = document.createElement('article');
+    row.append(
+      element('b', item.island + ' #' + item.bag + ' · +' + tally(item.sparks, 'spark')),
+      element(
+        'p',
+        'Sent ' + clock(item.ticket.at) + ' → Flag ' + clock(item.pennant.at) + ' → Landed ' + clock(item.at),
+      ),
+      element('p', marks(item.ticket) + ' → ' + item.pennant.label + ' → ' + item.berth),
+      element(
+        'p',
+        (item.express ? 'Rush' : 'Steady') +
+          ' · ' +
+          tally(item.errors, 'correction') +
+          ' · ' +
+          item.points +
+          ' pts. ' +
+          item.lesson,
+      ),
+    );
+    $('ledger').append(row);
+  }
+}
 function book(guide) {
   set('title', guide ? 'Field guide' : 'Last six bags');
   $('rules').hidden = !guide;
   $('ledger').hidden = guide;
-  if (!guide) {
-    $('ledger').replaceChildren(
-      element('p', 'Practice only · elapsed shift time · ' + state.summary.mail + ' bags finished'),
-    );
-    for (const item of state.log.slice().reverse()) {
-      const row = document.createElement('article');
-      row.append(
-        element(
-          'b',
-          clock(item.at) + ' · ' + item.island + ' #' + item.bag + ' · +' + item.sparks + ' sparks',
-        ),
-        element('p', marks(item.ticket) + ' → ' + item.pennant.label + ' → ' + item.berth),
-        element(
-          'p',
-          (item.express ? 'Rush' : 'Steady') +
-            ' · ' +
-            item.errors +
-            ' corrections · ' +
-            item.points +
-            ' pts. ' +
-            item.lesson,
-        ),
-      );
-      $('ledger').append(row);
-    }
-  }
+  if (!guide) renderLedger(state);
   dialog.showModal();
   dialog.scrollTop = 0;
 }

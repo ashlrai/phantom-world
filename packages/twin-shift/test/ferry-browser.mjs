@@ -46,6 +46,59 @@ async function press(p, el) {
   }
 }
 const button = (p, name) => press(p, p.getByRole('button', { name, exact: true }));
+async function turn(actor, partner, step, name) {
+  await wait(actor, 'handoff', step + ' · Your turn');
+  await wait(partner, 'handoff', step + ' · ' + name + '’s turn');
+  assert.equal(await partner.locator('#choices button').count(), 0);
+}
+async function swapDesks() {
+  await both((p) => wait(p, 'handoff', '0/2 votes'));
+  await wait(rook, 'clue', 'Your next job is Route');
+  await wait(dawn, 'clue', 'Your next job is Inspect');
+  const vote = await dawn.getByRole('button', { name: 'Swap & replay' }).elementHandle();
+  await vote.focus();
+  const before = await vote.boundingBox();
+  await button(rook, 'Swap & replay');
+  await wait(rook, 'prompt', 'Waiting for your partner');
+  await wait(dawn, 'handoff', '1/2 votes · Rook voted to swap');
+  assert.ok(await vote.evaluate((b) => b.isConnected && b === document.activeElement));
+  assert.deepEqual(await vote.boundingBox(), before);
+  await rook.reload();
+  await wait(rook, 'handoff', '1/2 votes · You voted to swap');
+  assert.equal(await rook.locator('#choices button').count(), 0);
+  assert.equal((await state(dawn)).run, 1);
+  await shot(dawn, 'swap');
+  await button(rook, 'Mail log');
+  assert.equal(await rook.locator('#ledger article').count(), 6);
+  await button(dawn, 'Swap & replay');
+  await wait(rook, 'role', 'Now Route');
+  await wait(dawn, 'role', 'Now Inspect');
+  assert.ok(await rook.locator('dialog').isHidden());
+  assert.equal(await rook.evaluate(() => document.activeElement.id), 'book');
+  await button(rook, 'Mail log');
+  await wait(rook, 'ledger', '0 bags finished');
+  assert.equal(await rook.locator('#ledger article').count(), 0);
+  await rook.keyboard.press('Escape');
+  await turn(rook, dawn, '1 · Send', 'Rook');
+}
+async function firstSwappedBag() {
+  await button(rook, 'Moon · 7 m');
+  await turn(dawn, rook, '2 · Match', 'Dawn');
+  await button(dawn, 'Moon · R77 · A2');
+  await turn(dawn, rook, '3 · Flag', 'Dawn');
+  await wait(dawn, 'prompt', 'One check failed');
+  await button(dawn, 'Hold');
+  await turn(rook, dawn, '4 · Land', 'Rook');
+  await button(rook, 'Wait at buoy');
+  await turn(rook, dawn, '1 · Send', 'Rook');
+  const [left, right] = await both(state);
+  assert.deepEqual(left.log, right.log);
+  assert.equal(left.summary.mail, 1);
+  assert.equal(left.summary.score, 60);
+  assert.equal(await view(rook, 'role'), 'Rook / Route');
+  assert.equal(await view(dawn, 'role'), 'Dawn / Inspect');
+  console.log('PASS one vote held through reload, next roles announced, swapped crew landed one steady bag');
+}
 async function jump(ms) {
   assert.ok(!wall);
   while (ms > 0) {
@@ -73,6 +126,7 @@ async function bag({ rush = false, reload = false, late = false, miss = false } 
   if (rush) await dawn.locator('#wager').tap();
   await button(dawn, channel);
   await wait(rook, 'prompt', 'matching bag');
+  if (reload) await turn(rook, dawn, '2 · Match', 'Rook');
   const ticket = await view(rook, 'signal');
   assert.ok(ticket.startsWith(channel.split(' · ')[0]));
   if (miss) {
@@ -82,6 +136,7 @@ async function bag({ rush = false, reload = false, late = false, miss = false } 
   }
   await button(rook, ticket);
   await wait(rook, 'clue', 'Send the flag');
+  if (reload) await turn(rook, dawn, '3 · Flag', 'Rook');
   const flag = await inspectFlag();
   await button(rook, flag);
   await wait(dawn, 'prompt', 'ashore');
@@ -97,6 +152,7 @@ async function bag({ rush = false, reload = false, late = false, miss = false } 
     assert.equal((await state(rook)).remaining, paused.remaining);
     await dawn.reload();
     await wait(dawn, 'prompt', 'ashore');
+    await turn(dawn, rook, '4 · Land', 'Dawn');
     await wait(rook, 'connection', 'rejoined');
     const after = await state(dawn);
     assert.deepEqual(after.pennant, before.pennant);
@@ -144,8 +200,11 @@ try {
     assert.equal(first.source, 'synthetic rehearsal');
   }
   await shot(rook, 'entry');
+  await both((p) => wait(p, 'handoff', 'Tile both windows'));
   await button(rook, 'Take Inspect');
   await wait(rook, 'prompt', 'Waiting for Dawn');
+  await wait(rook, 'clue', 'Take Route in the other window');
+  await wait(dawn, 'handoff', 'Rook ready');
   await button(dawn, 'Take Route');
   const start = performance.now();
   console.log(
@@ -154,6 +213,7 @@ try {
     rook.context().browser().version(),
   );
   await wait(dawn, 'prompt', 'Send a channel');
+  await turn(dawn, rook, '1 · Send', 'Dawn');
   await shot(dawn, 'chart');
   for (let i = 0; i < 5; i++) {
     if (!wall && i === 0) await bag({ rush: true, late: true });
@@ -195,16 +255,23 @@ try {
   await both((p) => button(p, 'Mail log'));
   assert.equal(await view(rook, 'ledger'), await view(dawn, 'ledger'));
   assert.equal(await dawn.locator('article').count(), 6);
+  const stamp = (seconds) => new Date(seconds * 1000).toISOString().slice(14, 19);
+  const { ticket, pennant, at } = a.lastMail;
+  assert.ok(
+    (await view(rook, 'ledger')).includes(
+      'Sent ' + stamp(ticket.at) + ' → Flag ' + stamp(pennant.at) + ' → Landed ' + stamp(at),
+    ),
+  );
   await both((p) => p.keyboard.press('Escape'));
-  await button(rook, 'Swap & replay');
-  await wait(rook, 'prompt', 'Waiting for your partner');
-  await button(dawn, 'Swap & replay');
-  await wait(rook, 'role', 'Route');
-  await wait(dawn, 'role', 'Inspect');
+  await swapDesks();
   assert.deepEqual((await state(rook)).previous, a.summary);
+  await firstSwappedBag();
   if (!wall) {
     for (let i = 0; i < 5; i++) await tideEnd(i);
     await both((p) => wait(p, 'place', 'Lost in the fog'));
+    await both((p) => wait(p, 'signal', '0 lights · 0 stars · 1 bag · Best streak 1'));
+    await wait(dawn, 'clue', 'Your next job is Route');
+    await wait(rook, 'clue', 'Your next job is Inspect');
     await shot(dawn, 'fog');
     assert.equal((await state(rook)).summary.won, false);
   }
